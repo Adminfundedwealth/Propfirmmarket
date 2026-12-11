@@ -119,6 +119,7 @@ export function TopFirmsPreview() {
             className={`rf-tab ${tab === t.id ? `active ${t.id}` : ''}`}
             onClick={() => setTab(t.id)}
           >
+            {t.id === 'india' && <span className="rf-glow-dot" aria-hidden="true" />}
             {t.icon} {t.label} <span className="rf-tab-cnt">{t.list.length}</span>
           </button>
         ))}

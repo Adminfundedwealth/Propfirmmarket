@@ -2975,3 +2975,8 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
   .nav-aff, .nav-cta-btn { font-size: 12px !important; padding: 8px 12px !important; }
   .nav-login-btn, .nav-signup-btn { font-size: 12.5px; padding: 8px 16px; }
 }
+
+/* Glowing dot on the Indian Market listing tab */
+.rf-glow-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--g1); box-shadow: 0 0 6px var(--g1), 0 0 12px rgba(0,232,123,.6); animation: rfGlow 1.6s ease-in-out infinite; flex-shrink: 0; }
+@keyframes rfGlow { 0%,100% { opacity: 1; transform: scale(1); box-shadow: 0 0 6px var(--g1), 0 0 12px rgba(0,232,123,.6); } 50% { opacity: .55; transform: scale(.8); box-shadow: 0 0 2px var(--g1); } }
+@media (prefers-reduced-motion: reduce) { .rf-glow-dot { animation: none; } }

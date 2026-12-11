@@ -8,7 +8,7 @@ interface Props {
   onSearch: (q: string) => void;
 }
 
-const POPULAR = ['FTMO', 'The 5%ers', 'Funded Next', 'True Forex', 'Funder Pro', 'FXIFY'];
+const POPULAR = ['FundedWealth', 'FTMO', 'The 5%ers', 'Funded Next', 'True Forex', 'Funder Pro', 'FXIFY'];
 
 function HeroSearch({ onSearch }: { onSearch: (q: string) => void }) {
   const [query, setQuery] = useState('');
