@@ -145,11 +145,11 @@ export function Hero({ onNavTo, onOpenAI, onSearch }: Props) {
     forex: firms.filter(f => f.market === 'forex').length,
     futures: firms.filter(f => f.market === 'futures').length,
     crypto: firms.filter(f => f.market === 'crypto').length,
+    india: firms.filter(f => f.market === 'india').length,
   };
 
   const handleMarket = (key: string) => {
     setActiveMarket(key === activeMarket ? null : key);
-    if (key === 'india') return; // no Indian-exchange firms listed yet; keep the segment list in view
     setTimeout(() => {
       const el = document.getElementById('filterSec');
       el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -164,7 +164,7 @@ export function Hero({ onNavTo, onOpenAI, onSearch }: Props) {
         <div className="bm-label">BROWSE BY MARKET</div>
         <div className="bm-tabs">
           {MARKETS.map(m => {
-            const cnt = m.key === 'india' ? null : counts[m.key as keyof typeof counts];
+            const cnt = counts[m.key as keyof typeof counts];
             const isActive = activeMarket === m.key;
             return (
               <button
@@ -176,9 +176,8 @@ export function Hero({ onNavTo, onOpenAI, onSearch }: Props) {
                 <div className="bm-tab-top">
                   <span className="bm-icon">{m.icon}</span>
                   <span className="bm-tab-label">{m.label}</span>
-                  {cnt === null
-                    ? <span className="bm-new">NEW</span>
-                    : <span className="bm-cnt" style={{ color: m.color }}>{cnt}</span>}
+                  {m.key === 'india' && <span className="bm-new">NEW</span>}
+                  <span className="bm-cnt" style={{ color: m.color }}>{cnt}</span>
                   {isActive && <span className="bm-hot">HOT</span>}
                 </div>
                 <div className="bm-tab-desc">{m.desc}</div>
@@ -194,7 +193,7 @@ export function Hero({ onNavTo, onOpenAI, onSearch }: Props) {
             </div>
             <div className="bm-showing">
               <span className="bm-dot" />
-              Prop firms for Indian exchanges are coming soon
+              Showing {counts.india} Indian market prop firms
               <button className="bm-clear" onClick={() => setActiveMarket(null)}>✕ Clear</button>
             </div>
           </div>

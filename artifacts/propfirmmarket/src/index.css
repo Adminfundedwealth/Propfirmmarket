@@ -258,6 +258,8 @@ button, input, select { font-family: inherit; outline: none; }
 .rf-tab:hover { border-color: var(--bdr2); color: var(--t2); }
 .rf-tab.active.forex { border-color: var(--purple); background: rgba(139,92,246,.08); color: var(--purple); }
 .rf-tab.active.futures { border-color: var(--orange); background: rgba(249,115,22,.08); color: var(--orange); }
+.rf-tab.active.india { border-color: var(--g1); background: rgba(0,232,123,.08); color: var(--g1); }
+.rf-tab.active.crypto { border-color: var(--cyan); background: rgba(0,212,255,.08); color: var(--cyan); }
 .rf-tab-cnt { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 50px; background: rgba(255,255,255,.06); }
 
 .rf-header-row { display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 9px; font-weight: 700; color: var(--t3); text-transform: uppercase; letter-spacing: .8px; border-bottom: 1px solid var(--bdr); margin-bottom: 6px; }
@@ -2480,19 +2482,26 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
 }
 
 .hero-sponsors-wrap { position: relative; }
-.hs-card {
+.hs-col {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.hs-card {
   width: 220px;
   background: linear-gradient(135deg, rgba(10,15,12,0.95), rgba(8,12,10,0.98));
   border: 1px solid rgba(255,255,255,0.06);
   border-radius: 14px;
-  padding: 16px 14px;
-  z-index: 10;
+  padding: 14px;
   box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px var(--hs-glow);
   backdrop-filter: blur(12px);
 }
+/* Two cards per side: keep each one compact */
+.hs-col .hs-tagline, .hs-col .hs-platforms { display: none; }
 .hs-left { left: 12px; }
 .hs-right { right: 12px; }
 .hs-market-tag {
@@ -2601,7 +2610,7 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
   .hs-metric-val { font-size: 12px; }
 }
 @media (max-width: 1350px) {
-  .hs-card { display: none; }
+  .hs-card, .hs-col { display: none; }
 }
 
 .ff-card {

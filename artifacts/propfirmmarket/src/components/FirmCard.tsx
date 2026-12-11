@@ -7,6 +7,7 @@ const MARKET_LABELS: Record<Firm['market'], string> = {
   forex: 'Forex',
   futures: 'Futures',
   crypto: 'Crypto',
+  india: 'Indian Market',
 };
 
 const CHALLENGE_LABELS: Record<Firm['ctype'], string> = {

@@ -6,6 +6,17 @@ import { getFirmPath, hasListedPromoCode } from '../lib/firmService';
 
 const TOP_FOREX = firms.filter((firm) => firm.market === 'forex').slice(0, 5);
 const TOP_FUTURES = firms.filter((firm) => firm.market === 'futures').slice(0, 5);
+const TOP_INDIA = firms.filter((firm) => firm.market === 'india').slice(0, 9);
+const TOP_CRYPTO = firms.filter((firm) => firm.market === 'crypto').slice(0, 5);
+
+type ListingTab = 'forex' | 'futures' | 'india' | 'crypto';
+
+const LISTING_TABS: { id: ListingTab; label: string; icon: string; list: Firm[] }[] = [
+  { id: 'forex', label: 'Forex Listings', icon: '💱', list: TOP_FOREX },
+  { id: 'futures', label: 'Futures Listings', icon: '📈', list: TOP_FUTURES },
+  { id: 'india', label: 'Indian Market Listings', icon: '₹', list: TOP_INDIA },
+  { id: 'crypto', label: 'Crypto Listings', icon: '₿', list: TOP_CRYPTO },
+];
 
 function PlatformBadge({ p }: { p: string }) {
   const map: Record<string, { bg: string; text: string; label: string }> = {
@@ -51,7 +62,7 @@ function TopFirmRow({ firm }: { firm: Firm }) {
         <div className="rf-reviews">{firm.inrPrice === 0 ? 'INR not listed' : `₹${firm.inrPrice.toLocaleString('en-IN')}`} · {firm.split}% split listed</div>
       </div>
       <div className="rf-country">
-        <span className="rf-cc">{firm.market.toUpperCase()}</span>
+        <span className="rf-cc">{firm.market === 'india' ? 'INDIA' : firm.market.toUpperCase()}</span>
       </div>
       <div className="rf-years">
         <span className="rf-years-num">{firm.ctype}</span>
@@ -75,8 +86,8 @@ function TopFirmRow({ firm }: { firm: Firm }) {
 }
 
 export function TopFirmsPreview() {
-  const [tab, setTab] = useState<'forex' | 'futures'>('forex');
-  const list = tab === 'forex' ? TOP_FOREX : TOP_FUTURES;
+  const [tab, setTab] = useState<ListingTab>('forex');
+  const list = LISTING_TABS.find((t) => t.id === tab)!.list;
 
   return (
     <section className="dual-sec" id="topFirmsSec">
@@ -87,18 +98,15 @@ export function TopFirmsPreview() {
       </div>
 
       <div className="rf-tabs">
-        <button
-          className={`rf-tab ${tab === 'forex' ? 'active forex' : ''}`}
-          onClick={() => setTab('forex')}
-        >
-          💱 Forex Listings <span className="rf-tab-cnt">{TOP_FOREX.length}</span>
-        </button>
-        <button
-          className={`rf-tab ${tab === 'futures' ? 'active futures' : ''}`}
-          onClick={() => setTab('futures')}
-        >
-          📈 Futures Listings <span className="rf-tab-cnt">{TOP_FUTURES.length}</span>
-        </button>
+        {LISTING_TABS.map((t) => (
+          <button
+            key={t.id}
+            className={`rf-tab ${tab === t.id ? `active ${t.id}` : ''}`}
+            onClick={() => setTab(t.id)}
+          >
+            {t.icon} {t.label} <span className="rf-tab-cnt">{t.list.length}</span>
+          </button>
+        ))}
       </div>
 
       <div className="rf-header-row">

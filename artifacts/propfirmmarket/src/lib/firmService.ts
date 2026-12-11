@@ -22,7 +22,7 @@ export function getFirmPath(firm: Firm): string {
 }
 
 export function getFirmSummary(firm: Firm): string {
-  const market = firm.market[0].toUpperCase() + firm.market.slice(1);
+  const market = firm.market === 'india' ? 'Indian market' : firm.market[0].toUpperCase() + firm.market.slice(1);
   const challenge = ({ '1step': '1-Step', '2step': '2-Step', instant: 'Instant', '24h': '24-Hour' })[firm.ctype];
   const platforms = firm.platforms.length > 0 ? firm.platforms.join(', ') : 'not listed';
   return `${market} profile with a ${challenge} challenge. Platforms listed: ${platforms}. Confirm current availability and terms directly with ${firm.name}.`;

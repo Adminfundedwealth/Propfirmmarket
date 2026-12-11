@@ -5,7 +5,6 @@ import { Navbar } from './components/Navbar';
 import { Ticker } from './components/Ticker';
 import { Hero } from './components/Hero';
 import { TopFirmsPreview } from './components/TopFirmsPreview';
-import { FeaturedFirmCard } from './components/FeaturedFirmCard';
 import { HeroSponsors } from './components/HeroSponsors';
 import { ChallengeCompare } from './components/ChallengeCompare';
 import { FirmsSection } from './components/FirmsSection';
@@ -31,7 +30,6 @@ import { UnlistedFirms } from './components/UnlistedFirms';
 import { CrossPlatformSection } from './components/CrossPlatformSection';
 import { Footer } from './components/Footer';
 import { HomeSchema } from './components/SchemaMarkup';
-import { firms } from './data/firms';
 import { BlogListPage } from './pages/BlogListPage';
 import { BlogPostPage } from './pages/BlogPostPage';
 import { ChallengeDirectoryPage } from './pages/ChallengeDirectoryPage';
@@ -48,7 +46,6 @@ import { showWelcomePopup, initExitIntent } from './utils/popup';
 import { analytics } from './lib/analytics';
 import './index.css';
 
-const featuredFirm = firms.find((firm) => firm.name === 'FTMO');
 
 function scrollToSection(id: string) {
   const map: Record<string, string> = {
@@ -104,7 +101,6 @@ function HomePage() {
           <Hero onNavTo={scrollToSection} onOpenAI={() => setSmartFinderOpen(true)} onSearch={setHeroSearch} />
           <HeroSponsors />
         </div>
-        {featuredFirm && <FeaturedFirmCard firm={featuredFirm} />}
         <TopFirmsPreview />
         <FirmsSection externalSearch={heroSearch} />
         <ChallengeCompare />

@@ -4,8 +4,17 @@ import { FirmLogo } from './FirmLogo';
 import { firms, type Firm } from '../data/firms';
 import { getFirmPath, getFirmSummary, hasListedPromoCode } from '../lib/firmService';
 
-const FOREX_PROFILE = firms.find((firm) => firm.name === 'FTMO')!;
-const FUTURES_PROFILE = firms.find((firm) => firm.name === 'Apex Trader')!;
+const byName = (name: string) => firms.find((firm) => firm.name === name)!;
+
+const MARKET_STYLE: Record<Firm['market'], { accent: string; end: string; glow: string; icon: string; label: string }> = {
+  india:   { accent: '#f97316', end: '#ea580c', glow: 'rgba(249,115,22,0.15)', icon: '₹', label: 'Indian market' },
+  forex:   { accent: '#fbbf24', end: '#f97316', glow: 'rgba(251,191,36,0.15)', icon: '💱', label: 'forex' },
+  futures: { accent: '#a78bfa', end: '#7c3aed', glow: 'rgba(167,139,250,0.15)', icon: '📈', label: 'futures' },
+  crypto:  { accent: '#22d3ee', end: '#0891b2', glow: 'rgba(34,211,238,0.15)', icon: '₿', label: 'crypto' },
+};
+
+const LEFT_PROFILES = [byName('FundedWealth'), byName('FundingPips')];
+const RIGHT_PROFILES = [byName('Apex Trader'), byName('Crypto Fund Trader')];
 
 function CopyBtn({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
@@ -21,14 +30,15 @@ function CopyBtn({ code }: { code: string }) {
   );
 }
 
-function SponsorCard({ firm, side }: { firm: Firm; side: 'left' | 'right' }) {
-  const accentColor = side === 'left' ? '#fbbf24' : '#a78bfa';
-  const glowColor = side === 'left' ? 'rgba(251,191,36,0.15)' : 'rgba(167,139,250,0.15)';
+function SponsorCard({ firm }: { firm: Firm }) {
+  const style = MARKET_STYLE[firm.market];
+  const accentColor = style.accent;
+  const glowColor = style.glow;
 
   return (
-    <div className={`hs-card hs-${side}`} style={{ '--hs-accent': accentColor, '--hs-glow': glowColor } as React.CSSProperties}>
+    <div className="hs-card" style={{ '--hs-accent': accentColor, '--hs-glow': glowColor } as React.CSSProperties}>
       <div className="hs-market-tag" style={{ background: accentColor, color: '#000' }}>
-        {side === 'left' ? '💱' : '📈'} {firm.market}
+        {style.icon} {style.label}
       </div>
       <div className="hs-sponsored" style={{ color: accentColor }}>PUBLIC PROFILE</div>
 
@@ -68,7 +78,7 @@ function SponsorCard({ firm, side }: { firm: Firm; side: 'left' | 'right' }) {
         <CopyBtn code={firm.code} />
       </div>}
 
-      <Link className="hs-cta" href={getFirmPath(firm)} style={{ background: `linear-gradient(135deg, ${accentColor}, ${side === 'left' ? '#f97316' : '#7c3aed'})` }}>
+      <Link className="hs-cta" href={getFirmPath(firm)} style={{ background: `linear-gradient(135deg, ${accentColor}, ${style.end})` }}>
         View {firm.name} profile →
       </Link>
     </div>
@@ -78,8 +88,12 @@ function SponsorCard({ firm, side }: { firm: Firm; side: 'left' | 'right' }) {
 export function HeroSponsors() {
   return (
     <>
-      <SponsorCard firm={FOREX_PROFILE} side="left" />
-      <SponsorCard firm={FUTURES_PROFILE} side="right" />
+      <div className="hs-col hs-left">
+        {LEFT_PROFILES.map((firm) => <SponsorCard key={firm.id} firm={firm} />)}
+      </div>
+      <div className="hs-col hs-right">
+        {RIGHT_PROFILES.map((firm) => <SponsorCard key={firm.id} firm={firm} />)}
+      </div>
     </>
   );
 }
