@@ -92,8 +92,8 @@ export function TopFirmsPreview() {
   return (
     <section className="dual-sec" id="topFirmsSec">
       <div className="dual-header">
-        <h2>Browse <span className="grad">Firm Profiles</span></h2>
-        <p className="dual-sub">Directory listings by market. Profiles are not ranked; confirm current terms with each firm.</p>
+        <h2>Best-Selling <span className="grad">Prop Partner Firms</span></h2>
+        <p className="dual-sub">Explore our partner firms, sorted by their Best Sellers ranking on Prop Firm Market.</p>
         <Link className="pf-home-directory-link" href="/firms">View all firms →</Link>
       </div>
 
