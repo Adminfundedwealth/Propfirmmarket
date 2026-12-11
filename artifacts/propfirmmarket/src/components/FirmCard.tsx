@@ -2,6 +2,7 @@ import { Link } from 'wouter';
 import type { Firm } from '@/data/firms';
 import { getFirmPath, getFirmSummary, hasListedPromoCode } from '@/lib/firmService';
 import { FirmLogo, firmDomains } from './FirmLogo';
+import { PlatformChip } from './PlatformIcon';
 
 const MARKET_LABELS: Record<Firm['market'], string> = {
   forex: 'Forex',
@@ -50,7 +51,7 @@ export function FirmCard({ firm }: { firm: Firm }) {
         <div>
           <span className="pf-meta-label">Platforms</span>
           <div className="pf-chip-row">
-            {firm.platforms.map((platform) => <span className="pf-chip" key={platform}>{platform}</span>)}
+            {firm.platforms.map((platform) => <PlatformChip key={platform} p={platform} className="pf-chip plat-chip" />)}
           </div>
         </div>
         {hasListedPromoCode(firm) && (

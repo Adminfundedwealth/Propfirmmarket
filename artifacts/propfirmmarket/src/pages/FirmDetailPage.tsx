@@ -9,6 +9,7 @@ import { firmDomains } from '@/components/FirmLogo';
 import { analytics } from '@/lib/analytics';
 import { challengeService, type PublicChallenge } from '@/lib/challengeService';
 import { firmService, getFirmPath, getFirmSummary, hasListedPromoCode } from '@/lib/firmService';
+import { PlatformChip } from '../components/PlatformIcon';
 
 type FirmState =
   | { status: 'loading' }
@@ -189,7 +190,7 @@ export function FirmDetailPage() {
                 <section className="pf-detail-panel" aria-labelledby="pf-platforms-title">
                   <h2 id="pf-platforms-title">Platforms and payments</h2>
                   <div className="pf-detail-columns">
-                    <div><h3>Platforms</h3><div className="pf-chip-row">{firm.platforms.map((item) => <span className="pf-chip" key={item}>{item}</span>)}</div></div>
+                    <div><h3>Platforms</h3><div className="pf-chip-row">{firm.platforms.map((item) => <PlatformChip key={item} p={item} className="pf-chip plat-chip" />)}</div></div>
                     <div><h3>Payment methods listed</h3><div className="pf-chip-row">{firm.payment.map((item) => <span className="pf-chip" key={item}>{item.toUpperCase()}</span>)}</div></div>
                   </div>
                 </section>

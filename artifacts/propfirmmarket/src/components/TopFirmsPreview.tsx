@@ -3,6 +3,7 @@ import { Link } from 'wouter';
 import { firms, type Firm } from '../data/firms';
 import { FirmLogo } from './FirmLogo';
 import { getFirmPath, hasListedPromoCode } from '../lib/firmService';
+import { PlatformIcon } from './PlatformIcon';
 
 const TOP_FOREX = firms.filter((firm) => firm.market === 'forex').slice(0, 5);
 const TOP_FUTURES = firms.filter((firm) => firm.market === 'futures').slice(0, 5);
@@ -89,7 +90,7 @@ function TopFirmRow({ firm, rank }: { firm: Firm; rank: number }) {
       </div>
       <div className="pfl-platforms">
         {platforms.map((p) => (
-          <span key={p} className="pfl-plat" title={p}>{p.slice(0, 2).toUpperCase()}</span>
+          <PlatformIcon key={p} p={p} className="pfl-plat" />
         ))}
         {firm.platforms.length > platforms.length && <span className="pfl-plat pfl-plat-more">+{firm.platforms.length - platforms.length}</span>}
       </div>

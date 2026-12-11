@@ -2980,3 +2980,10 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
 .rf-glow-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--g1); box-shadow: 0 0 6px var(--g1), 0 0 12px rgba(0,232,123,.6); animation: rfGlow 1.6s ease-in-out infinite; flex-shrink: 0; }
 @keyframes rfGlow { 0%,100% { opacity: 1; transform: scale(1); box-shadow: 0 0 6px var(--g1), 0 0 12px rgba(0,232,123,.6); } 50% { opacity: .55; transform: scale(.8); box-shadow: 0 0 2px var(--g1); } }
 @media (prefers-reduced-motion: reduce) { .rf-glow-dot { animation: none; } }
+
+/* Platform icons */
+.plat-icon { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-family: 'Space Grotesk', sans-serif; font-weight: 900; flex-shrink: 0; box-shadow: 0 0 0 2px var(--card), 0 2px 8px rgba(0,0,0,.35); }
+.pfl-plat.plat-icon { margin-left: -7px; border: none; }
+.pfl-plat.plat-icon:first-child { margin-left: 0; }
+.plat-chip { display: inline-flex !important; align-items: center; gap: 6px; }
+.plat-chip .plat-icon { box-shadow: none; }

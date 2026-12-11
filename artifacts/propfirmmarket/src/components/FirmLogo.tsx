@@ -202,6 +202,7 @@ const localLogos: Record<number, string> = {
   73: '/logos/ftuk.png',
   74: '/logos/propshoptrader.png',
   75: '/logos/fundedfirm.png',
+  100: '/logos/fundedwealth.png',
 };
 
 const localLogosByName: Record<string, string> = {

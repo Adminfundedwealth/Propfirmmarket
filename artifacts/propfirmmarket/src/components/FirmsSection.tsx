@@ -4,6 +4,7 @@ import { firms } from '../data/firms';
 import { FirmLogo, firmDomains } from './FirmLogo';
 import { getFirmPath, getFirmSummary, hasListedPromoCode } from '../lib/firmService';
 import { showAffiliatePopup } from '../utils/popup';
+import { PlatformChip } from './PlatformIcon';
 
 function showToast(msg: string) {
   const el = document.getElementById('toast');
@@ -276,7 +277,7 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
                     <div className="fc-exp-section">
                       <div className="fc-exp-title">🖥️ Platforms</div>
                       <div className="fc-best-for">
-                        {f.platforms.map(p => <span key={p} className="fc-plat-chip">{p.toUpperCase()}</span>)}
+                        {f.platforms.map(p => <PlatformChip key={p} p={p} className="fc-plat-chip plat-chip" />)}
                       </div>
                     </div>
                     <div className="fc-exp-section">
