@@ -6,6 +6,8 @@ import helmet from "helmet";
 import pinoHttp from "pino-http";
 import rateLimit from "express-rate-limit";
 import router from "./routes";
+import { renderSitemapXml } from "./routes/sitemap.js";
+import { prerender } from "./lib/prerender.js";
 import { logger } from "./lib/logger";
 import { startCronJobs } from "./lib/cron.js";
 
@@ -81,7 +83,12 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
-app.use(express.static(publicDirectory));
+app.get("/sitemap.xml", async (_req, res) => {
+  res.set("Content-Type", "application/xml");
+  res.set("Cache-Control", "public, max-age=3600, s-maxage=3600");
+  res.send(await renderSitemapXml());
+});
+app.use(express.static(publicDirectory, { index: false }));
 app.use((req, res, next) => {
   if (
     req.method !== "GET" ||
@@ -92,7 +99,17 @@ app.use((req, res, next) => {
     return;
   }
 
-  res.sendFile(path.join(publicDirectory, "index.html"));
+  const indexPath = path.join(publicDirectory, "index.html");
+  prerender(req.hostname, req.path, indexPath).then(
+    (page) => {
+      if (!page) {
+        res.sendFile(indexPath);
+        return;
+      }
+      res.status(page.status).type("html").send(page.html);
+    },
+    next,
+  );
 });
 
 if (process.env.NODE_ENV !== "test") {

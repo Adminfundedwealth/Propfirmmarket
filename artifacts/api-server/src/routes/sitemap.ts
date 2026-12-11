@@ -1,19 +1,30 @@
 import { Router, type IRouter } from "express";
-import { db } from "@workspace/db";
+import { db, isDbConfigured } from "@workspace/db";
 import { blogsTable } from "@workspace/db/schema";
 import { firms } from "../../../propfirmmarket/src/data/firms";
 import { getFirmSlug } from "../../../propfirmmarket/src/lib/firmService";
 import { challengeService } from "../../../propfirmmarket/src/lib/challengeService";
+import { getFallbackBlogSummaries } from "../lib/blog-content.js";
+import { logger } from "../lib/logger.js";
 
 const router: IRouter = Router();
 
 const SITE = "https://propfirmmarket.in";
 
+export interface SitemapEntry {
+  loc: string;
+  lastmod: string;
+  changefreq: string;
+  priority: string;
+}
+
 const STATIC_PAGES = [
   { loc: "/", priority: "1.0", changefreq: "daily" },
   { loc: "/firms", priority: "0.9", changefreq: "daily" },
   { loc: "/challenges", priority: "0.9", changefreq: "daily" },
+  { loc: "/compare", priority: "0.8", changefreq: "weekly" },
   { loc: "/blog", priority: "0.8", changefreq: "daily" },
+  { loc: "/reviews", priority: "0.5", changefreq: "monthly" },
 ];
 
 function escapeXml(str: string): string {
@@ -25,89 +36,87 @@ function escapeXml(str: string): string {
     .replace(/'/g, "&apos;");
 }
 
-function toW3CDate(date: Date | string | null): string {
-  if (!date) return new Date().toISOString().split("T")[0];
-  const d = typeof date === "string" ? new Date(date) : date;
-  return d.toISOString().split("T")[0];
+function toW3CDate(date: Date | string | null | undefined): string {
+  const d = date ? new Date(date) : new Date();
+  return Number.isNaN(d.getTime())
+    ? new Date().toISOString().split("T")[0]
+    : d.toISOString().split("T")[0];
+}
+
+async function loadBlogs(): Promise<Array<{ slug: string; date: Date | string | null }>> {
+  if (!isDbConfigured) {
+    return getFallbackBlogSummaries().map((b) => ({ slug: b.slug, date: b.publishedAt }));
+  }
+  const rows = (await db
+    .select({
+      slug: blogsTable.slug,
+      publishedAt: blogsTable.publishedAt,
+      createdAt: blogsTable.createdAt,
+    })
+    .from(blogsTable)) as Array<{
+    slug: string;
+    publishedAt: Date | string | null;
+    createdAt: Date | string | null;
+  }>;
+  return rows.map((b) => ({ slug: b.slug, date: b.publishedAt || b.createdAt }));
+}
+
+/** Every public, indexable URL path. Each source is isolated so one failure can't empty the sitemap. */
+export async function getSitemapEntries(): Promise<SitemapEntry[]> {
+  const today = toW3CDate(null);
+  const entries: SitemapEntry[] = STATIC_PAGES.map((p) => ({ ...p, lastmod: today }));
+
+  try {
+    for (const firm of firms) {
+      entries.push({ loc: `/firm/${getFirmSlug(firm)}`, lastmod: today, priority: "0.8", changefreq: "weekly" });
+    }
+  } catch (err) {
+    logger.error({ err }, "sitemap: failed to list firms");
+  }
+
+  try {
+    for (const challenge of await challengeService.list()) {
+      entries.push({ loc: `/challenge/${challenge.slug}`, lastmod: today, priority: "0.7", changefreq: "weekly" });
+    }
+  } catch (err) {
+    logger.error({ err }, "sitemap: failed to list challenges");
+  }
+
+  try {
+    for (const blog of await loadBlogs()) {
+      entries.push({ loc: `/blog/${blog.slug}`, lastmod: toW3CDate(blog.date), priority: "0.7", changefreq: "weekly" });
+    }
+  } catch (err) {
+    logger.error({ err }, "sitemap: failed to list blogs");
+  }
+
+  const seen = new Set<string>();
+  return entries.filter((e) => (seen.has(e.loc) ? false : (seen.add(e.loc), true)));
+}
+
+export async function renderSitemapXml(): Promise<string> {
+  const entries = await getSitemapEntries();
+  const urls = entries
+    .map(
+      (e) => `  <url>
+    <loc>${escapeXml(SITE + e.loc)}</loc>
+    <lastmod>${e.lastmod}</lastmod>
+    <changefreq>${e.changefreq}</changefreq>
+    <priority>${e.priority}</priority>
+  </url>`,
+    )
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>`;
 }
 
 router.get("/sitemap.xml", async (_req, res) => {
-  try {
-    const blogs = (await db
-      .select({
-        slug: blogsTable.slug,
-        publishedAt: blogsTable.publishedAt,
-        createdAt: blogsTable.createdAt,
-      })
-      .from(blogsTable)) as Array<{
-      slug: string;
-      publishedAt: Date | string | null;
-      createdAt: Date | string | null;
-    }>;
-
-    const firmUrls = firms.map((firm) => ({
-      loc: `/firm/${getFirmSlug(firm)}`,
-      lastmod: new Date().toISOString().split("T")[0],
-      priority: "0.8",
-      changefreq: "weekly",
-    }));
-
-    const challengeUrls = (await challengeService.list()).map((challenge) => ({
-      loc: `/challenge/${challenge.slug}`,
-      lastmod: new Date().toISOString().split("T")[0],
-      priority: "0.7",
-      changefreq: "weekly",
-    }));
-
-    const blogUrls = blogs.map((blog) => ({
-      loc: `/blog/${blog.slug}`,
-      lastmod: toW3CDate(blog.publishedAt || blog.createdAt),
-      priority: "0.7",
-      changefreq: "weekly",
-    }));
-
-    const today = new Date().toISOString().split("T")[0];
-
-    let xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-`;
-
-    for (const page of STATIC_PAGES) {
-      xml += `  <url>
-    <loc>${escapeXml(SITE + page.loc)}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${page.changefreq}</changefreq>
-    <priority>${page.priority}</priority>
-  </url>
-`;
-    }
-
-    for (const entry of [...firmUrls, ...challengeUrls, ...blogUrls]) {
-      xml += `  <url>
-    <loc>${escapeXml(SITE + entry.loc)}</loc>
-    <lastmod>${entry.lastmod}</lastmod>
-    <changefreq>${entry.changefreq}</changefreq>
-    <priority>${entry.priority}</priority>
-  </url>
-`;
-    }
-
-    xml += `</urlset>`;
-
-    res.set("Content-Type", "application/xml");
-    res.set("Cache-Control", "public, max-age=3600, s-maxage=3600");
-    res.send(xml);
-  } catch (err) {
-    res.status(500).set("Content-Type", "application/xml").send(
-      `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${SITE}/</loc>
-    <priority>1.0</priority>
-  </url>
-</urlset>`
-    );
-  }
+  const xml = await renderSitemapXml();
+  res.set("Content-Type", "application/xml");
+  res.set("Cache-Control", "public, max-age=3600, s-maxage=3600");
+  res.send(xml);
 });
 
 export default router;

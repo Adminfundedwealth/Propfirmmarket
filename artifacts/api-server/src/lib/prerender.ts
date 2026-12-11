@@ -1,0 +1,493 @@
+/**
+ * Server-side prerendering for public pages.
+ *
+ * The frontend is a client-rendered SPA, so the HTML shell has no content or links for crawlers.
+ * For each public route this fills the shell with the page's real metadata (title, description,
+ * canonical, Open Graph, JSON-LD) and a semantic HTML version of its content inside #root.
+ * React's createRoot replaces #root on load, so visitors still get the normal app.
+ */
+import { readFile } from "node:fs/promises";
+import { db, isDbConfigured } from "@workspace/db";
+import { blogsTable } from "@workspace/db/schema";
+import { desc, eq } from "drizzle-orm";
+import { firms, type Firm } from "../../../propfirmmarket/src/data/firms";
+import { findFirmBySlug, getFirmPath, getFirmSummary } from "../../../propfirmmarket/src/lib/firmService";
+import { challengeService, type PublicChallenge } from "../../../propfirmmarket/src/lib/challengeService";
+import { getFallbackBlogBySlug, getFallbackBlogSummaries } from "./blog-content.js";
+import { logger } from "./logger.js";
+
+const SITE = "https://propfirmmarket.in";
+const DEFAULT_IMAGE = `${SITE}/opengraph.jpg`;
+
+/** Hosts that serve the main public site. Other hosts (terminal, championships) get the plain shell. */
+const MAIN_SITE_HOSTS = new Set(["propfirmmarket.in", "www.propfirmmarket.in", "localhost", "127.0.0.1"]);
+
+/** Paths the SPA handles itself that should not be prerendered or 404'd. */
+const PASSTHROUGH_PATHS = new Set(["/seo-dashboard", "/terminal"]);
+
+interface PageData {
+  status: number;
+  title: string;
+  description: string;
+  path: string;
+  noIndex?: boolean;
+  jsonLd?: object[];
+  body: string;
+}
+
+export interface PrerenderResult {
+  status: number;
+  html: string;
+}
+
+// ---------- helpers ----------
+
+export function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const TYPE_LABELS: Record<Firm["ctype"], string> = {
+  "1step": "1-Step",
+  "2step": "2-Step",
+  instant: "Instant",
+  "24h": "24-Hour",
+};
+
+const MARKET_LABELS: Record<Firm["market"], string> = {
+  forex: "Forex",
+  futures: "Futures",
+  crypto: "Crypto",
+  india: "Indian market",
+};
+
+function link(href: string, text: string): string {
+  return `<a href="${escapeHtml(href)}">${escapeHtml(text)}</a>`;
+}
+
+function facts(rows: Array<[string, string | number | null | undefined]>): string {
+  const items = rows
+    .filter(([, v]) => v !== null && v !== undefined && v !== "")
+    .map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`)
+    .join("");
+  return `<dl>${items}</dl>`;
+}
+
+function nav(): string {
+  return `<nav aria-label="Main">${[
+    link("/", "Home"),
+    link("/firms", "Prop firms"),
+    link("/challenges", "Challenges"),
+    link("/blog", "Guides"),
+    link("/reviews", "Reviews policy"),
+  ].join(" · ")}</nav>`;
+}
+
+function breadcrumb(items: Array<[string, string]>): object {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map(([name, path], i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name,
+      item: SITE + path,
+    })),
+  };
+}
+
+/** Minimal, escape-first markdown → HTML for blog bodies (headings, lists, paragraphs, bold, links). */
+export function markdownToSafeHtml(md: string): string {
+  const inline = (text: string) =>
+    escapeHtml(text)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\[([^\]]+)\]\((\/[^)\s]*|https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+
+  const out: string[] = [];
+  let list: string[] = [];
+  const flushList = () => {
+    if (list.length) out.push(`<ul>${list.map((li) => `<li>${inline(li)}</li>`).join("")}</ul>`);
+    list = [];
+  };
+
+  for (const raw of md.split(/\r?\n/)) {
+    const line = raw.trim();
+    const heading = line.match(/^(#{1,6})\s+(.*)$/);
+    const item = line.match(/^[-*]\s+(.*)$/) ?? line.match(/^\d+\.\s+(.*)$/);
+    if (item) {
+      list.push(item[1]);
+      continue;
+    }
+    flushList();
+    if (!line) continue;
+    if (heading) {
+      // The page already has its own h1, so body headings start at h2.
+      const level = Math.min(Math.max(heading[1].length, 2), 4);
+      out.push(`<h${level}>${inline(heading[2])}</h${level}>`);
+    } else {
+      out.push(`<p>${inline(line)}</p>`);
+    }
+  }
+  flushList();
+  return out.join("\n");
+}
+
+// ---------- data access ----------
+
+interface BlogSummary {
+  title: string;
+  slug: string;
+  metaDescription: string;
+  publishedAt: Date | string | null;
+}
+
+interface BlogFull extends BlogSummary {
+  content: string;
+  category: string;
+}
+
+async function listBlogs(): Promise<BlogSummary[]> {
+  try {
+    if (!isDbConfigured) return getFallbackBlogSummaries();
+    return (await db
+      .select({
+        title: blogsTable.title,
+        slug: blogsTable.slug,
+        metaDescription: blogsTable.metaDescription,
+        publishedAt: blogsTable.publishedAt,
+      })
+      .from(blogsTable)
+      .orderBy(desc(blogsTable.publishedAt))
+      .limit(50)) as BlogSummary[];
+  } catch (err) {
+    logger.error({ err }, "prerender: failed to list blogs");
+    return getFallbackBlogSummaries();
+  }
+}
+
+async function getBlog(slug: string): Promise<BlogFull | null> {
+  try {
+    if (isDbConfigured) {
+      const [row] = (await db.select().from(blogsTable).where(eq(blogsTable.slug, slug)).limit(1)) as BlogFull[];
+      if (row) return row;
+    }
+  } catch (err) {
+    logger.error({ err }, "prerender: failed to load blog");
+  }
+  return getFallbackBlogBySlug(slug);
+}
+
+function formatDate(value: Date | string | null): string {
+  if (!value) return "";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "" : d.toISOString().split("T")[0];
+}
+
+// ---------- page builders ----------
+
+function challengeTitle(c: PublicChallenge): string {
+  return `${c.firmName} ${TYPE_LABELS[c.challengeType]}`;
+}
+
+function challengeListItems(challenges: PublicChallenge[]): string {
+  return `<ul>${challenges
+    .map(
+      (c) =>
+        `<li>${link(`/challenge/${c.slug}`, `${challengeTitle(c)} challenge rules`)} – from $${escapeHtml(
+          c.firmListedPrice.usd,
+        )}, max drawdown ${escapeHtml(c.maximumDrawdownPercent)}%, profit split ${escapeHtml(c.profitSplitPercent)}%</li>`,
+    )
+    .join("")}</ul>`;
+}
+
+function firmListItems(list: Firm[]): string {
+  return `<ul>${list
+    .map(
+      (f) =>
+        `<li>${link(getFirmPath(f), f.name)} – ${escapeHtml(MARKET_LABELS[f.market])}, ${escapeHtml(
+          TYPE_LABELS[f.ctype],
+        )} challenge from $${escapeHtml(f.price)} (₹${escapeHtml(f.inrPrice)}), ${escapeHtml(f.split)}% profit split</li>`,
+    )
+    .join("")}</ul>`;
+}
+
+function blogListItems(blogs: BlogSummary[]): string {
+  return `<ul>${blogs
+    .map((b) => `<li>${link(`/blog/${b.slug}`, b.title)} – ${escapeHtml(b.metaDescription)}</li>`)
+    .join("")}</ul>`;
+}
+
+async function homePage(): Promise<PageData> {
+  const blogs = (await listBlogs()).slice(0, 6);
+  const challenges = await challengeService.list();
+  return {
+    status: 200,
+    path: "/",
+    title: "PropFirmMarket | Prop Firm Directory, Challenges & Trading Guides",
+    description:
+      "Browse listed prop firm profiles, challenge rule profiles, and practical trading guides on PropFirmMarket.",
+    body: `<h1>PropFirmMarket – Prop Firm Directory, Challenges &amp; Trading Guides</h1>
+<p>Compare ${firms.length} listed prop trading firms and ${challenges.length} challenge rule profiles: prices in USD and INR, profit targets, drawdown limits, profit splits, payout timing and platforms. Confirm current terms with each firm before you buy.</p>
+<section><h2>Listed prop firms</h2>${firmListItems(firms.slice(0, 30))}<p>${link("/firms", `See all ${firms.length} prop firms`)}</p></section>
+<section><h2>Challenge rule profiles</h2>${challengeListItems(challenges.slice(0, 12))}<p>${link("/challenges", "Browse all challenge rules")}</p></section>
+${blogs.length ? `<section><h2>Latest trading guides</h2>${blogListItems(blogs)}<p>${link("/blog", "Read all guides")}</p></section>` : ""}`,
+  };
+}
+
+function firmsPage(): PageData {
+  return {
+    status: 200,
+    path: "/firms",
+    title: "Prop Trading Firm Directory | PropFirmMarket",
+    description:
+      "Browse the PropFirmMarket firm directory. Search and filter listed firms by market, challenge type, platform and price.",
+    jsonLd: [breadcrumb([["Home", "/"], ["Prop firms", "/firms"]])],
+    body: `<h1>Prop Trading Firm Directory</h1>
+<p>${firms.length} listed prop firms with market, challenge type, listed price and profit split.</p>
+${firmListItems(firms)}`,
+  };
+}
+
+async function firmPage(slug: string): Promise<PageData | null> {
+  const firm = findFirmBySlug(slug);
+  if (!firm) return null;
+  const challenges = await challengeService.listByFirmId(firm.id);
+  const path = getFirmPath(firm);
+  return {
+    status: 200,
+    path,
+    title: `${firm.name} details | PropFirmMarket`,
+    description: getFirmSummary(firm),
+    jsonLd: [breadcrumb([["Home", "/"], ["Prop firms", "/firms"], [firm.name, path]])],
+    body: `<h1>${escapeHtml(firm.name)}</h1>
+<p>${escapeHtml(getFirmSummary(firm))}</p>
+${facts([
+  ["Market", MARKET_LABELS[firm.market]],
+  ["Challenge type", TYPE_LABELS[firm.ctype]],
+  ["Listed price", `$${firm.price} (₹${firm.inrPrice})`],
+  ["Profit split", `${firm.split}%`],
+  ["Maximum account", firm.maxAccount],
+  ["Payout interval", firm.payoutDays ? `${firm.payoutDays} days` : null],
+  ["Founded", firm.founded || null],
+  ["Platforms", firm.platforms.join(", ")],
+  ["Payment methods", firm.payment.join(", ")],
+  ["Scaling plan", firm.scalingPlan],
+  ["Free demo", firm.freeDemo ? "Yes" : "No"],
+])}
+${challenges.length ? `<h2>${escapeHtml(firm.name)} challenge rules</h2>${challengeListItems(challenges)}` : ""}
+<p>${link("/firms", "Back to all prop firms")}</p>`,
+  };
+}
+
+async function challengesPage(): Promise<PageData> {
+  const challenges = await challengeService.list();
+  return {
+    status: 200,
+    path: "/challenges",
+    title: "Challenge Rules Directory | PropFirmMarket",
+    description:
+      "Browse challenge rule profiles currently listed by PropFirmMarket. Search firms, challenge types, markets, platforms and listed prices.",
+    jsonLd: [breadcrumb([["Home", "/"], ["Challenges", "/challenges"]])],
+    body: `<h1>Challenge Rules Directory</h1>
+<p>${challenges.length} challenge rule profiles from listed prop firms.</p>
+${challengeListItems(challenges)}`,
+  };
+}
+
+async function challengePage(slug: string): Promise<PageData | null> {
+  const c = await challengeService.getBySlug(slug);
+  if (!c) return null;
+  const name = challengeTitle(c);
+  const path = `/challenge/${c.slug}`;
+  const target = c.profitTarget.kind === "phased" ? c.profitTarget.percentages.map((p) => `${p}%`).join(" / ") : "None";
+  const daily = c.dailyDrawdown.kind === "percent" ? `${c.dailyDrawdown.value}%` : "None";
+  return {
+    status: 200,
+    path,
+    title: `${name} rules | PropFirmMarket`,
+    description: `${name} rules profile from current PropFirmMarket listing data.`,
+    jsonLd: [breadcrumb([["Home", "/"], ["Challenges", "/challenges"], [name, path]])],
+    body: `<h1>${escapeHtml(name)} challenge rules</h1>
+${facts([
+  ["Firm", c.firmName],
+  ["Challenge type", TYPE_LABELS[c.challengeType]],
+  ["Listed price", `$${c.firmListedPrice.usd} (₹${c.firmListedPrice.inr})`],
+  ["Profit target", target],
+  ["Maximum drawdown", `${c.maximumDrawdownPercent}%`],
+  ["Daily drawdown", daily],
+  ["Profit split", `${c.profitSplitPercent}%`],
+  ["Payout interval", `${c.payoutIntervalDays} days`],
+  ["Leverage", c.leverage],
+  ["Minimum trading days", c.minimumTradingDays],
+  ["Maximum trading days", c.maximumTradingDays],
+  ["Platforms", c.platforms.join(", ")],
+  ["News trading", c.rules.newsTradingAllowed ? "Allowed" : "Not allowed"],
+  ["Weekend holding", c.rules.weekendHoldingAllowed ? "Allowed" : "Not allowed"],
+  ["Refundable fee", c.rules.refundable ? "Yes" : "No"],
+])}
+<p>${link(c.firmProfilePath, `${c.firmName} firm profile`)} · ${link("/challenges", "All challenge rules")}</p>`,
+  };
+}
+
+async function blogListPage(): Promise<PageData> {
+  const blogs = await listBlogs();
+  return {
+    status: 200,
+    path: "/blog",
+    title: "Prop Trading Guides & News | PropFirmMarket",
+    description:
+      "Read published prop trading guides, firm comparison notes, and practical funding strategy articles on PropFirmMarket.",
+    jsonLd: [breadcrumb([["Home", "/"], ["Guides", "/blog"]])],
+    body: `<h1>Prop Trading Guides &amp; News</h1>${blogListItems(blogs)}`,
+  };
+}
+
+async function blogPostPage(slug: string): Promise<PageData | null> {
+  const blog = await getBlog(slug);
+  if (!blog) return null;
+  const path = `/blog/${blog.slug}`;
+  const published = formatDate(blog.publishedAt);
+  return {
+    status: 200,
+    path,
+    title: `${blog.title} | PropFirmMarket`,
+    description: blog.metaDescription,
+    jsonLd: [
+      breadcrumb([["Home", "/"], ["Guides", "/blog"], [blog.title, path]]),
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: blog.title,
+        description: blog.metaDescription,
+        ...(published ? { datePublished: published } : {}),
+        mainEntityOfPage: SITE + path,
+        image: DEFAULT_IMAGE,
+        publisher: { "@type": "Organization", name: "PropFirmMarket", logo: { "@type": "ImageObject", url: `${SITE}/favicon.png` } },
+      },
+    ],
+    // Body markdown carries its own "# Title" heading; drop it since the page renders the h1.
+    body: `<article><h1>${escapeHtml(blog.title)}</h1>${published ? `<p><time datetime="${published}">${published}</time></p>` : ""}
+${markdownToSafeHtml(blog.content.replace(/^\s*#\s+.*\n/, ""))}</article>
+<p>${link("/blog", "All guides")}</p>`,
+  };
+}
+
+function reviewsPage(): PageData {
+  return {
+    status: 200,
+    path: "/reviews",
+    title: "Reviews & Trust Policy | PropFirmMarket",
+    description: "Review and trust data status for PropFirmMarket's public firm directory.",
+    body: `<h1>Reviews &amp; Trust Policy</h1><p>How PropFirmMarket handles review and trust data for its public firm directory.</p>`,
+  };
+}
+
+function comparePage(): PageData {
+  return {
+    status: 200,
+    path: "/compare",
+    title: "Challenge Comparison | PropFirmMarket",
+    description: "Compare selected PropFirmMarket challenge rule profiles side by side.",
+    noIndex: true,
+    body: `<h1>Challenge Comparison</h1><p>${link("/challenges", "Choose challenges to compare")}</p>`,
+  };
+}
+
+function notFoundPage(path: string): PageData {
+  return {
+    status: 404,
+    path,
+    title: "Page Not Found | PropFirmMarket",
+    description: "The page you requested could not be found on PropFirmMarket.",
+    noIndex: true,
+    body: `<h1>Page not found</h1><p>${link("/", "Go to the PropFirmMarket homepage")}</p>`,
+  };
+}
+
+async function resolvePage(pathname: string): Promise<PageData> {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  let decoded = path;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {
+    return notFoundPage(path);
+  }
+
+  if (decoded === "/") return homePage();
+  if (decoded === "/firms") return firmsPage();
+  if (decoded === "/challenges") return challengesPage();
+  if (decoded === "/blog") return blogListPage();
+  if (decoded === "/reviews") return reviewsPage();
+  if (decoded === "/compare") return comparePage();
+
+  const detail = decoded.match(/^\/(firm|challenge|blog)\/([^/]+)$/);
+  if (detail) {
+    const [, kind, slug] = detail;
+    const page =
+      kind === "firm" ? await firmPage(slug) : kind === "challenge" ? await challengePage(slug) : await blogPostPage(slug);
+    if (page) return page;
+  }
+  return notFoundPage(path);
+}
+
+// ---------- shell injection ----------
+
+function setTag(html: string, pattern: RegExp, replacement: string): string {
+  return pattern.test(html) ? html.replace(pattern, replacement) : html.replace("</head>", `${replacement}\n</head>`);
+}
+
+export function injectPage(template: string, page: PageData): string {
+  const url = SITE + page.path;
+  const t = escapeHtml(page.title);
+  const d = escapeHtml(page.description);
+  let html = template;
+
+  html = setTag(html, /<title>[\s\S]*?<\/title>/, `<title>${t}</title>`);
+  html = setTag(html, /<meta name="description"[^>]*>/, `<meta name="description" content="${d}" />`);
+  html = setTag(
+    html,
+    /<meta name="robots"[^>]*>/,
+    `<meta name="robots" content="${page.noIndex ? "noindex, follow" : "index, follow"}" />`,
+  );
+  html = setTag(html, /<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${escapeHtml(url)}" />`);
+  html = setTag(html, /<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${escapeHtml(url)}" />`);
+  html = setTag(html, /<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${t}" />`);
+  html = setTag(html, /<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${d}" />`);
+  html = setTag(html, /<meta name="twitter:title"[^>]*>/, `<meta name="twitter:title" content="${t}" />`);
+  html = setTag(html, /<meta name="twitter:description"[^>]*>/, `<meta name="twitter:description" content="${d}" />`);
+
+  if (page.jsonLd?.length) {
+    const scripts = page.jsonLd
+      .map((obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`)
+      .join("\n");
+    html = html.replace("</head>", `${scripts}\n</head>`);
+  }
+
+  const content = `<div class="pfm-prerender" style="max-width:960px;margin:0 auto;padding:24px 16px">${nav()}<main>${page.body}</main></div>`;
+  return html.replace(/<div id="root">\s*<\/div>/, `<div id="root">${content}</div>`);
+}
+
+let templateCache: string | null = null;
+
+async function loadTemplate(indexPath: string): Promise<string> {
+  if (templateCache && process.env.NODE_ENV === "production") return templateCache;
+  templateCache = await readFile(indexPath, "utf8");
+  return templateCache;
+}
+
+/** Returns prerendered HTML for a main-site page, or null to fall back to the plain SPA shell. */
+export async function prerender(hostname: string, pathname: string, indexPath: string): Promise<PrerenderResult | null> {
+  if (!MAIN_SITE_HOSTS.has(hostname.toLowerCase())) return null;
+  if (PASSTHROUGH_PATHS.has(pathname.replace(/\/+$/, "") || "/")) return null;
+  try {
+    const [template, page] = await Promise.all([loadTemplate(indexPath), resolvePage(pathname)]);
+    return { status: page.status, html: injectPage(template, page) };
+  } catch (err) {
+    logger.error({ err, pathname }, "prerender failed; serving plain shell");
+    return null;
+  }
+}

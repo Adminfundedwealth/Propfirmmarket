@@ -27,6 +27,7 @@ import { PropFirmTV } from './components/PropFirmTV';
 import { UnlistedFirms } from './components/UnlistedFirms';
 import { Footer } from './components/Footer';
 import { HomeSchema } from './components/SchemaMarkup';
+import { PageMetadata } from './components/PageMetadata';
 import { BlogListPage } from './pages/BlogListPage';
 import { BlogPostPage } from './pages/BlogPostPage';
 import { ChallengeDirectoryPage } from './pages/ChallengeDirectoryPage';
@@ -94,6 +95,11 @@ function HomePage() {
         <Navbar onNavTo={scrollToSection} onOpenAI={() => setAiOpen(true)} onOpenSmartFinder={() => setSmartFinderOpen(true)} />
         <Ticker />
         <HomeSchema />
+        <PageMetadata
+          title="PropFirmMarket | Prop Firm Directory, Challenges & Trading Guides"
+          description="Browse listed prop firm profiles, challenge rule profiles, and practical trading guides on PropFirmMarket."
+          url="https://propfirmmarket.in/"
+        />
         <div className="hero-sponsors-wrap">
           <Hero onNavTo={scrollToSection} onOpenAI={() => setSmartFinderOpen(true)} onSearch={setHeroSearch} />
           <HeroSponsors />
