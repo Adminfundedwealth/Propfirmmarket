@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FirmLogo } from './FirmLogo';
+import { trackCopy } from '../lib/track';
 
 type Market = 'forex' | 'futures';
 type Highlight = 'gold' | 'green' | 'cyan' | 'purple';
@@ -108,10 +109,11 @@ function showToast(msg: string) {
   setTimeout(() => el.classList.remove('show'), 2500);
 }
 
-function CopyCode({ code }: { code: string }) {
+function CopyCode({ firm, code }: { firm: Firm; code: string }) {
   const [copied, setCopied] = useState(false);
   const copy = () => {
     navigator.clipboard.writeText(code).catch(() => {});
+    trackCopy(firm, code);
     setCopied(true);
     showToast(`📋 Code "${code}" copied! Use at checkout.`);
     setTimeout(() => setCopied(false), 2000);
@@ -183,7 +185,7 @@ function FirmCard({ f }: { f: Firm }) {
         </div>
       </div>
 
-      <CopyCode code={f.code} />
+      <CopyCode firm={f} code={f.code} />
 
       <div className="sp-actions">
         <a className={`btn sp-cta-btn sp-cta-${f.highlight}`} onClick={() => showToast(`🚀 Opening ${f.name}...`)}>

@@ -3,6 +3,7 @@ import { Link } from 'wouter';
 import { FirmLogo } from './FirmLogo';
 import { firms, type Firm } from '../data/firms';
 import { getFirmPath, getFirmSummary, hasListedPromoCode } from '../lib/firmService';
+import { trackCopy } from '../lib/track';
 
 const byName = (name: string) => firms.find((firm) => firm.name === name)!;
 
@@ -16,10 +17,11 @@ const MARKET_STYLE: Record<Firm['market'], { accent: string; end: string; glow: 
 const LEFT_PROFILES = [byName('FundedWealth'), byName('FundingPips')];
 const RIGHT_PROFILES = [byName('Apex Trader'), byName('Crypto Fund Trader')];
 
-function CopyBtn({ code }: { code: string }) {
+function CopyBtn({ firm, code }: { firm: Firm; code: string }) {
   const [copied, setCopied] = useState(false);
   const handleCopy = () => {
     navigator.clipboard.writeText(code).catch(() => {});
+    trackCopy(firm, code);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
@@ -75,7 +77,7 @@ function SponsorCard({ firm }: { firm: Firm }) {
 
       {hasListedPromoCode(firm) && <div className="hs-code-row">
         <span className="hs-code-label">Listed code:</span>
-        <CopyBtn code={firm.code} />
+        <CopyBtn firm={firm} code={firm.code} />
       </div>}
 
       <Link className="hs-cta" href={getFirmPath(firm)} style={{ background: `linear-gradient(135deg, ${accentColor}, ${style.end})` }}>

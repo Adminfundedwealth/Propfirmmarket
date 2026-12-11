@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { forexFirms, futuresFirms, type RichFirm } from '../data/firms';
 import { FirmLogo } from './FirmLogo';
+import { trackCopy } from '../lib/track';
 
 function fmtFollowers(n: number) {
   if (n >= 1000) return (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1) + 'K';
@@ -32,11 +33,12 @@ function PlatformBadge({ p }: { p: string }) {
   );
 }
 
-function CopyBtn({ code }: { code: string }) {
+function CopyBtn({ firm, code }: { firm: RichFirm; code: string }) {
   const [copied, setCopied] = useState(false);
   const copy = (e: React.MouseEvent) => {
     e.stopPropagation();
     navigator.clipboard.writeText(code).catch(() => {});
+    trackCopy(firm, code);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
@@ -98,7 +100,7 @@ function RichFirmRow({ firm, rank }: { firm: RichFirm; rank: number }) {
 
       <div className="rf-actions">
         <div className="rf-discount-badge">{firm.discount}</div>
-        <CopyBtn code={firm.code} />
+        <CopyBtn firm={firm} code={firm.code} />
         <button className="rf-firm-btn" onClick={showToast}>Firm →</button>
       </div>
     </div>

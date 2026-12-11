@@ -4,6 +4,7 @@ import { firms, type Firm } from '../data/firms';
 import { FirmLogo } from './FirmLogo';
 import { getFirmPath, hasListedPromoCode } from '../lib/firmService';
 import { PlatformIcon } from './PlatformIcon';
+import { trackCopy } from '../lib/track';
 
 const TOP_FOREX = firms.filter((firm) => firm.market === 'forex').slice(0, 5);
 const TOP_FUTURES = firms.filter((firm) => firm.market === 'futures').slice(0, 5);
@@ -50,6 +51,7 @@ function PromoPill({ firm }: { firm: Firm }) {
   }
   const copy = () => {
     navigator.clipboard.writeText(firm.code).catch(() => {});
+    trackCopy(firm, firm.code);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };

@@ -26,6 +26,10 @@ export interface Firm {
   scalingPlan: string;
   countries: string[];
   maxAllocation: string;
+  /** Set when the firm came from /api/catalog. */
+  slug?: string;
+  /** From /api/catalog; not rendered yet (the /logos/* assets are still used). */
+  logoUrl?: string;
 }
 
 export const firms: Firm[] = [

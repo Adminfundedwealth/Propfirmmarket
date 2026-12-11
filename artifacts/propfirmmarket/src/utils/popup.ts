@@ -76,7 +76,8 @@ function bindClose() {
 
 function safeUrl(url: string): string {
   try {
-    const parsed = new URL(url);
+    // Relative paths (e.g. the /go/<slug> redirect) resolve against the current page.
+    const parsed = new URL(url, window.location.href);
     return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? url : '#';
   } catch {
     return '#';

@@ -1,5 +1,6 @@
 import { firms, type Firm } from '../data/firms';
 import { getFirmPath, normalizeFirmSlug } from './firmService';
+import { getRemoteProfiles } from '../data/catalogStore';
 
 export interface ChallengeRuleProfileSource {
   firmId: number;
@@ -147,7 +148,8 @@ function normalizeChallenge(source: ChallengeRuleProfileSource, firm: Firm): Pub
   };
 }
 
-const normalizedChallenges = challengeRuleProfiles.flatMap((profile) => {
+// Evaluated after hydrateCatalog(): main.tsx imports App (and so this module) dynamically.
+const normalizedChallenges = (getRemoteProfiles() ?? challengeRuleProfiles).flatMap((profile) => {
   const firm = firms.find((item) => item.id === profile.firmId);
   return firm ? [normalizeChallenge(profile, firm)] : [];
 });

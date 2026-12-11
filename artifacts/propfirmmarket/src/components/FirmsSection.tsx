@@ -4,6 +4,8 @@ import { firms } from '../data/firms';
 import { FirmLogo, firmDomains } from './FirmLogo';
 import { getFirmPath, getFirmSummary, hasListedPromoCode } from '../lib/firmService';
 import { showAffiliatePopup } from '../utils/popup';
+import { hasAffiliateLink } from '../data/hydrate';
+import { goUrl } from '../lib/track';
 import { PlatformChip } from './PlatformIcon';
 
 function showToast(msg: string) {
@@ -310,7 +312,7 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
                     onClick={() => showAffiliatePopup(
                       f.name,
                       hasListedPromoCode(f) ? f.code : '',
-                      `https://${firmDomains[f.id] || 'propfirmmarket.com'}`
+                      hasAffiliateLink(f) ? goUrl(f) : `https://${firmDomains[f.id] || 'propfirmmarket.com'}`
                     )}
                     style={{ cursor: 'pointer' }}
                   >Visit Firm</a>

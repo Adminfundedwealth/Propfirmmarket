@@ -10,6 +10,8 @@ import { analytics } from '@/lib/analytics';
 import { challengeService, type PublicChallenge } from '@/lib/challengeService';
 import { firmService, getFirmPath, getFirmSummary, hasListedPromoCode } from '@/lib/firmService';
 import { PlatformChip } from '../components/PlatformIcon';
+import { hasAffiliateLink } from '@/data/hydrate';
+import { goUrl, trackCopy } from '@/lib/track';
 
 type FirmState =
   | { status: 'loading' }
@@ -114,6 +116,7 @@ export function FirmDetailPage() {
     try {
       await navigator.clipboard.writeText(firm.code);
       setCodeCopied(true);
+      trackCopy(firm, firm.code);
       analytics.track('promo_copy', {
         firm_id: firm.id,
         firm_slug: slug,
@@ -248,7 +251,7 @@ export function FirmDetailPage() {
                 {domain ? (
                   <a
                     className="btn btn-g pf-full-button"
-                    href={`https://${domain}`}
+                    href={hasAffiliateLink(firm) ? goUrl(firm) : `https://${domain}`}
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => {
