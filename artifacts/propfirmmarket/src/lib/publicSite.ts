@@ -9,7 +9,6 @@ export const PUBLIC_SITE_PATHS = {
   challengeDetail: '/challenge/:slug',
   compare: '/compare',
   reviews: '/reviews',
-  tools: '/tools',
   notFound: '*',
 } as const;
 
@@ -24,5 +23,4 @@ export const PUBLIC_SITE_ROUTES = [
   { path: PUBLIC_SITE_PATHS.challengeDetail, label: 'Challenge rules profile', section: 'directory' },
   { path: PUBLIC_SITE_PATHS.compare, label: 'Compare', section: 'compare' },
   { path: PUBLIC_SITE_PATHS.reviews, label: 'Reviews', section: 'reviews' },
-  { path: PUBLIC_SITE_PATHS.tools, label: 'Tools', section: 'tools' },
 ] as const;
