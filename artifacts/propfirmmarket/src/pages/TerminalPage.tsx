@@ -3,7 +3,6 @@ import { EcosystemBar } from '../components/EcosystemBar';
 import { Navbar } from '../components/Navbar';
 import { Ticker } from '../components/Ticker';
 import { PageMetadata } from '@/components/PageMetadata';
-import { DataDashboard } from '../components/DataDashboard';
 import { EconomicCalendar } from '../components/EconomicCalendar';
 import { PassCalculator } from '../components/PassCalculator';
 import { ScamDetector } from '../components/ScamDetector';
@@ -25,7 +24,6 @@ function scrollToSection(id: string) {
 }
 
 const TOOLS = [
-  { icon: '📊', label: 'Industry Data', id: 'dataDashSec', color: '#00e87b' },
   { icon: '📅', label: 'Economic Calendar', id: 'calendarSec', color: '#00d4ff' },
   { icon: '🧮', label: 'Pass Calculator', id: 'passCalcSec', color: '#fbbf24' },
   { icon: '🛡️', label: 'Scam Detector', id: 'scamSec', color: '#ef4444' },
@@ -83,8 +81,6 @@ export function TerminalPage() {
             </div>
           </div>
         </section>
-
-        <DataDashboard />
         <EconomicCalendar />
         <PassCalculator />
         <ScamDetector />
