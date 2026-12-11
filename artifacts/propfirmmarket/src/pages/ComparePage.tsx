@@ -85,6 +85,12 @@ export function ComparePage() {
     });
   }, [urlReady]);
 
+  // compare_used: a real comparison (2+ challenges) is shown; once per distinct selection.
+  useEffect(() => {
+    if (!urlReady || selectedIds.length < 2) return;
+    analytics.track('compare_used', { tool: 'challenge_compare_page', comparison_count: selectedIds.length });
+  }, [urlReady, idsKey]);
+
   useEffect(() => {
     if (!urlReady) return;
     const canonical = createComparisonUrl(selectedIds);

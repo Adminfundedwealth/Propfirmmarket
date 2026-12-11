@@ -3,6 +3,9 @@ import type { Firm } from '@/data/firms';
 import { getFirmPath, getFirmSummary, hasListedPromoCode } from '@/lib/firmService';
 import { FirmLogo, firmDomains } from './FirmLogo';
 import { PlatformChip } from './PlatformIcon';
+import { analytics } from '@/lib/analytics';
+import { OUTBOUND_FIRM_REL } from '@/lib/sitePages';
+import { visitUrl } from '@/lib/track';
 
 const MARKET_LABELS: Record<Firm['market'], string> = {
   forex: 'Forex',
@@ -18,9 +21,12 @@ const CHALLENGE_LABELS: Record<Firm['ctype'], string> = {
   '24h': '24-Hour',
 };
 
-export function FirmCard({ firm }: { firm: Firm }) {
+/** `sponsored` adds the "Sponsored" label and a tracked Visit link (used by SponsoredFirms). */
+export function FirmCard({ firm, sponsored = false }: { firm: Firm; sponsored?: boolean }) {
+  const visitHref = sponsored ? visitUrl(firm) : '';
   return (
-    <article className="pf-firm-card">
+    <article className={`pf-firm-card${sponsored ? ' pf-firm-card-sponsored' : ''}`}>
+      {sponsored && <span className="pf-sponsored-badge">Sponsored</span>}
       <div className="pf-firm-card-heading">
         <FirmLogo
           domain={firmDomains[firm.id]}
@@ -61,7 +67,22 @@ export function FirmCard({ firm }: { firm: Firm }) {
 
       <div className="pf-firm-card-actions">
         <Link className="btn btn-g" href={getFirmPath(firm)}>View firm details</Link>
-        <a className="btn btn-o" href="/#compareSec">Compare</a>
+        {visitHref ? (
+          <a
+            className="btn btn-o"
+            href={visitHref}
+            target="_blank"
+            rel={`${OUTBOUND_FIRM_REL} noreferrer`}
+            onClick={() => analytics.track('affiliate_click', {
+              firm: firm.slug ?? firm.name,
+              firm_id: firm.id,
+              placement: 'sponsored_box',
+              page: analytics.getCurrentPath(),
+            })}
+          >
+            Visit firm
+          </a>
+        ) : <a className="btn btn-o" href="/#compareSec">Compare</a>}
       </div>
     </article>
   );

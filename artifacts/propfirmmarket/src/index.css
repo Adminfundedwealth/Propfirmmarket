@@ -2796,6 +2796,19 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
 .pf-code-note strong { color: var(--gold); }
 .pf-firm-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 16px; }
 .pf-firm-card-actions .btn { justify-content: center; min-height: 38px; padding: 8px 12px; border-radius: 6px; font-size: 12px; }
+.pf-sponsored-badge { display: inline-flex; align-self: flex-start; padding: 2px 7px; border: 1px solid rgba(251,191,36,.35); border-radius: 4px; color: var(--gold); background: rgba(251,191,36,.06); font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.pf-firm-card-sponsored > .pf-sponsored-badge, .pf-challenge-card-sponsored > .pf-sponsored-badge { margin-bottom: 10px; }
+.pf-firm-card-sponsored, .pf-challenge-card-sponsored { border-color: rgba(251,191,36,.28); }
+.pf-sponsored-box { margin: 0 0 22px; padding: 16px; border: 1px solid rgba(251,191,36,.22); border-radius: 8px; background: rgba(251,191,36,.025); }
+.pf-sponsored-box-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.pf-sponsored-box-head h2 { color: var(--t1); font-size: 16px; }
+.pf-sponsored-box > .pf-affiliate-note { margin: 0 0 12px; }
+.pf-ad-slot { display: block; width: 100%; margin: 18px auto; }
+.pf-ad-label { display: block; margin-bottom: 4px; color: var(--t3); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.pf-ad-link, .bpp-content a.pf-ad-link { display: block; line-height: 0; text-decoration: none; }
+.pf-ad-link img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 6px; }
+.pf-ad-slot-home { width: calc(100% - 32px); }
+.pf-ad-slot-aside { margin: 18px 0 0; }
 .pf-state { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 30px 0; color: var(--t2); }
 .pf-state h1, .pf-state h2 { color: var(--t1); font-size: 21px; }
 .pf-state p { max-width: 620px; font-size: 14px; }

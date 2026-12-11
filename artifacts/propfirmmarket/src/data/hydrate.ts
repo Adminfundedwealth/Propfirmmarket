@@ -1,5 +1,6 @@
 import { firms, type Firm } from './firms';
 import { setCatalogMode, setRemoteProfiles, type CatalogMode } from './catalogStore';
+import { parseAdsPayload, setBanners } from './adStore';
 import type { ChallengeRuleProfileSource } from '../lib/challengeService';
 
 interface CatalogPayload {
@@ -39,7 +40,15 @@ export async function hydrateCatalog(
   return mode;
 }
 
-async function loadCatalog(fetchImpl: typeof fetch, timeoutMs: number): Promise<CatalogMode> {
+/**
+ * GETs a JSON endpoint, giving up after timeoutMs. Resolves null on timeout, non-2xx or any
+ * error; never rejects.
+ */
+async function fetchJsonWithTimeout(
+  fetchImpl: typeof fetch,
+  url: string,
+  timeoutMs: number,
+): Promise<unknown> {
   const controller = typeof AbortController === 'undefined' ? undefined : new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<null>((resolve) => {
@@ -50,15 +59,25 @@ async function loadCatalog(fetchImpl: typeof fetch, timeoutMs: number): Promise<
   });
 
   try {
-    const load = (async (): Promise<CatalogPayload | null> => {
-      const res = await fetchImpl('/api/catalog', {
+    const load = (async (): Promise<unknown> => {
+      const res = await fetchImpl(url, {
         headers: { Accept: 'application/json' },
         signal: controller?.signal,
       });
       if (!res.ok) return null;
-      return (await res.json()) as CatalogPayload;
+      return (await res.json()) as unknown;
     })();
-    const payload = await Promise.race([load, timeout]);
+    return await Promise.race([load, timeout]);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function loadCatalog(fetchImpl: typeof fetch, timeoutMs: number): Promise<CatalogMode> {
+  try {
+    const payload = (await fetchJsonWithTimeout(fetchImpl, '/api/catalog', timeoutMs)) as CatalogPayload | null;
     if (!payload || !Array.isArray(payload.firms) || payload.firms.length === 0) return 'fallback';
 
     firms.splice(0, firms.length, ...orderLikeBundled(payload.firms));
@@ -66,7 +85,20 @@ async function loadCatalog(fetchImpl: typeof fetch, timeoutMs: number): Promise<
     return 'remote';
   } catch {
     return 'fallback';
-  } finally {
-    clearTimeout(timer);
+  }
+}
+
+/**
+ * Loads the running ad banners into the ad store (same timeout as the catalog, run in
+ * parallel with it). Any failure leaves no banners, so no ad slot renders. Returns the count.
+ */
+export async function hydrateAds(fetchImpl: typeof fetch = fetch, timeoutMs = 3000): Promise<number> {
+  try {
+    const banners = parseAdsPayload(await fetchJsonWithTimeout(fetchImpl, '/api/ads', timeoutMs));
+    setBanners(banners);
+    return banners.length;
+  } catch {
+    setBanners([]);
+    return 0;
   }
 }

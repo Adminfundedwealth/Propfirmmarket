@@ -2,6 +2,7 @@ import { Router, type IRouter, type Request } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import type { Catalog, CatalogRepo } from "../lib/catalog-repo";
+import { createCachedLoader } from "../lib/cached-loader";
 import { logger } from "../lib/logger";
 
 const CACHE_TTL_MS = 60_000;
@@ -11,11 +12,20 @@ const FALLBACK_LOCATION = "/#firms";
 const SLUG_RE = /^[a-z0-9-]{1,120}$/;
 
 /**
- * Paths the app-wide limiter skips: /go and /api/catalog are hit by every visitor and are
- * cheap (cached / single lookup). /api/clicks keeps its own limiter.
+ * Paths the app-wide limiter skips: /go, /ad, /api/catalog and /api/ads are hit by every visitor
+ * and are cheap (cached / single lookup). /api/clicks keeps its own limiter, as does /api/ad-events.
  */
 export function isGlobalRateLimitExempt(path: string): boolean {
-  return path === "/go" || path.startsWith("/go/") || path === "/api/catalog";
+  return (
+    path === "/go" ||
+    path.startsWith("/go/") ||
+    path === "/api/catalog" ||
+    path === "/ad" ||
+    path.startsWith("/ad/") ||
+    path === "/api/ads" ||
+    // Has its own limiter (impressions: up to 3 per page view).
+    path === "/api/ad-events"
+  );
 }
 
 const clickBody = z.object({
@@ -31,43 +41,16 @@ export function createCatalogRouter(
   now: () => number = Date.now,
 ): IRouter {
   const router = Router();
-  let cache: { value: Catalog; at: number } | null = null;
-  let inFlight: Promise<Catalog> | null = null;
-
-  // One refresh at a time: concurrent requests share the same promise.
-  function refresh(): Promise<Catalog> {
-    if (!inFlight) {
-      inFlight = repo
-        .getCatalog()
-        .then(
-          (value) => {
-            cache = { value, at: now() };
-            return value;
-          },
-          (err: unknown) => {
-            logger.error({ err }, "catalog: repo failed");
-            if (cache) {
-              // Keep serving stale, but don't hit a down DB on every request.
-              cache.at = now() - CACHE_TTL_MS + RETRY_BACKOFF_MS;
-              return cache.value;
-            }
-            throw err;
-          },
-        )
-        .finally(() => {
-          inFlight = null;
-        });
-    }
-    return inFlight;
-  }
+  const catalog = createCachedLoader<Catalog>(() => repo.getCatalog(), {
+    ttlMs: CACHE_TTL_MS,
+    retryBackoffMs: RETRY_BACKOFF_MS,
+    now,
+    onError: (err) => logger.error({ err }, "catalog: repo failed"),
+  });
 
   router.get("/catalog", async (_req, res) => {
-    if (cache && now() - cache.at < CACHE_TTL_MS) {
-      res.set("Cache-Control", "public, max-age=60").json(cache.value);
-      return;
-    }
     try {
-      const value = await refresh();
+      const value = await catalog.get();
       res.set("Cache-Control", "public, max-age=60").json(value);
     } catch {
       res.status(503).json({ error: "catalog_unavailable" });

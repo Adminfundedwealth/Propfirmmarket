@@ -12,6 +12,8 @@ import { logger } from "./lib/logger";
 import { startCronJobs } from "./lib/cron.js";
 import { createGoRouter, isGlobalRateLimitExempt } from "./routes/catalog";
 import { catalogRepo } from "./lib/catalog-instance";
+import { createAdRedirectRouter } from "./routes/ads";
+import { adsRepo } from "./lib/ads-instance";
 
 const app: Express = express();
 const publicDirectory = path.resolve(
@@ -87,6 +89,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
 app.use("/go", createGoRouter(catalogRepo));
+app.use("/ad", createAdRedirectRouter(adsRepo));
 app.get("/sitemap.xml", async (_req, res) => {
   res.set("Content-Type", "application/xml");
   res.set("Cache-Control", "public, max-age=3600, s-maxage=3600");

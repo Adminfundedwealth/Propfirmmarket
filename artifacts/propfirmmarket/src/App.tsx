@@ -6,6 +6,7 @@ import { Ticker } from './components/Ticker';
 import { Hero } from './components/Hero';
 import { TopFirmsPreview } from './components/TopFirmsPreview';
 import { HeroSponsors } from './components/HeroSponsors';
+import { AdSlot } from './components/AdSlot';
 import { ChallengeCompare } from './components/ChallengeCompare';
 import { FirmsSection } from './components/FirmsSection';
 import { CompareSection } from './components/CompareSection';
@@ -109,6 +110,7 @@ function HomePage() {
           <Hero onNavTo={scrollToSection} onOpenAI={() => setSmartFinderOpen(true)} onSearch={setHeroSearch} />
           <HeroSponsors />
         </div>
+        <AdSlot slot="home_top" className="pf-ad-slot-home" />
         <TopFirmsPreview />
         <FirmsSection externalSearch={heroSearch} />
         <ChallengeCompare />

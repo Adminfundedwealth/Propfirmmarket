@@ -5,6 +5,15 @@ import { Navbar } from '../components/Navbar';
 import { PageMetadata } from '@/components/PageMetadata';
 import { BlogPostSchema } from '../components/SchemaMarkup';
 import { analytics } from '@/lib/analytics';
+import { AdSlot } from '@/components/AdSlot';
+import type { AdSlotName } from '@/data/adStore';
+import { splitHtmlAfterBlocks } from '@/lib/htmlBlocks';
+
+/** In-content ad slots: after the 2nd and the 5th top-level block of the article. */
+const IN_CONTENT_SLOTS: { after: number; slot: AdSlotName }[] = [
+  { after: 2, slot: 'in_content_1' },
+  { after: 5, slot: 'in_content_2' },
+];
 
 const API_BASE = '/api';
 
@@ -112,6 +121,10 @@ export function BlogPostPage() {
 
   const tags: string[] = (() => { try { return JSON.parse(blog.tags); } catch { return []; } })();
   const htmlContent = markdownToHtml(blog.content);
+  const { segments, cutAt } = splitHtmlAfterBlocks(
+    DOMPurify.sanitize(htmlContent),
+    IN_CONTENT_SLOTS.map((s) => s.after),
+  );
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
@@ -166,10 +179,19 @@ export function BlogPostPage() {
             <span>✅ PropFirmMarket.com</span>
           </div>
 
-          <article
-            className="bpp-content"
-            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(htmlContent) }}
-          />
+          <article className="bpp-content">
+            {segments.map((html, i) => {
+              const slot = IN_CONTENT_SLOTS.find((s) => s.after === cutAt[i])?.slot;
+              return (
+                <div key={i}>
+                  <div dangerouslySetInnerHTML={{ __html: html }} />
+                  {slot && <AdSlot slot={slot} />}
+                </div>
+              );
+            })}
+          </article>
+
+          <AdSlot slot="sidebar" />
 
           <div className="bpp-share">
             <div className="bpp-share-title">📤 Share This Article</div>

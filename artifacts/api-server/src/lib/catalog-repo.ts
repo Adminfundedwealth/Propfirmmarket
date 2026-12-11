@@ -42,6 +42,8 @@ export interface PublicFirm {
   maxAllocation: string;
   slug: string;
   logoUrl: string | undefined;
+  /** In a paid featured period today (public_firms.featured). Never affects order or scores. */
+  featured: boolean;
 }
 
 /** Mirrors the frontend `ChallengeRuleProfileSource` (src/lib/challengeService.ts). */
@@ -118,6 +120,7 @@ export interface FirmRow {
   price_usd: Num;
   price_inr: Num;
   account_size: string | null;
+  featured: boolean | null;
 }
 
 /** Row of the `public_challenges` view (columns used here). */
@@ -274,6 +277,7 @@ export function buildCatalog(rows: CatalogRows, opts: BuildCatalogOptions = {}):
       maxAllocation: f.max_allocation ?? "",
       slug: f.slug,
       logoUrl: logoUrlFor(f.logo_path, opts.supabaseUrl),
+      featured: f.featured === true,
     });
   }
 
@@ -337,7 +341,7 @@ export function createPgCatalogRepo(
                   founded_year, max_account, max_allocation, profit_split, payout_days,
                   payment_methods, platforms, features, countries, tags, profile_tags,
                   strategies, risk_profile, experience_level, free_demo, scaling_plan,
-                  india_banned, step_type, price_usd, price_inr, account_size
+                  india_banned, step_type, price_usd, price_inr, account_size, featured
              from public.public_firms
             order by sort_pin asc nulls last, legacy_id asc nulls last, name asc`,
         ),

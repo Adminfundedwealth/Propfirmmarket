@@ -3,6 +3,9 @@ import { Link } from 'wouter';
 import type { PublicChallenge } from '@/lib/challengeService';
 import { challengeService, getChallengeTitle } from '@/lib/challengeService';
 import { ChallengeCard } from '@/components/ChallengeCard';
+import { AdSlot } from '@/components/AdSlot';
+import { SponsoredChallenges } from '@/components/SponsoredFirms';
+import { firms as catalogFirms } from '@/data/firms';
 import { CompareChallengeButton } from '@/components/CompareChallengeButton';
 import { PageMetadata } from '@/components/PageMetadata';
 import { PublicSiteHeader } from '@/components/PublicSiteHeader';
@@ -206,6 +209,8 @@ export function ChallengeDirectoryPage() {
           </div>
         </section>
 
+        {loadState === 'ready' && <SponsoredChallenges challenges={challenges} firms={catalogFirms} />}
+
         <section className="pf-directory-tools" aria-label="Search and filter challenge profiles">
           <div className="pf-search-row">
             <label className="pf-field pf-search-field" htmlFor="challenge-search">
@@ -320,6 +325,8 @@ export function ChallengeDirectoryPage() {
           </div>
           {comparison.message && <p className="pf-compare-feedback" role="status">{comparison.message}</p>}
         </section>
+
+        <AdSlot slot="directory_top" />
 
         {loadState === 'loading' && <div className="pf-state" role="status"><span className="pf-spinner" /> Loading challenge profiles…</div>}
         {loadState === 'error' && (

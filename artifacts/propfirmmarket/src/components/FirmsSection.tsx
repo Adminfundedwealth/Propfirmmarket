@@ -7,6 +7,7 @@ import { showAffiliatePopup } from '../utils/popup';
 import { trackCopy, visitUrl } from '../lib/track';
 import { AFFILIATE_DISCLOSURE } from '../lib/sitePages';
 import { PlatformChip } from './PlatformIcon';
+import { SponsoredFirms } from './SponsoredFirms';
 
 function showToast(msg: string) {
   const el = document.getElementById('toast');
@@ -242,6 +243,7 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
 
       <section className="firms-sec" id="firms">
         <p className="pf-affiliate-note" style={{ margin: '0 0 10px' }}>{AFFILIATE_DISCLOSURE} <a href="/disclaimer">Disclaimer</a></p>
+        <SponsoredFirms firms={firms} />
         <div className="firms-grid">
           {filtered.map(f => {
             const isExpanded = expandedId === f.id;

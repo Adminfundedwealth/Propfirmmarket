@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { InfoPageLayout, InfoSections } from '@/components/InfoPageLayout';
 import { submitEnquiry } from '@/lib/enquiries';
+import { analytics } from '@/lib/analytics';
 import { AD_PRODUCTS, INFO_PAGES, PARTNER_EMAIL, RATE_PLACEHOLDER } from '@/lib/sitePages';
 
 type SendState = 'idle' | 'sending' | 'sent' | 'failed';
@@ -26,6 +27,12 @@ export function AdvertisePage() {
       message: field('message'),
       hp: field('company_url'),
     });
+    if (ok) {
+      analytics.track('advertise_form_submit', {
+        page: '/advertise',
+        product_count: data.getAll('products').length,
+      });
+    }
     setState(ok ? 'sent' : 'failed');
   }
 

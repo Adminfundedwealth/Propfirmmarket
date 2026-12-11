@@ -45,6 +45,7 @@ function firmRow(overrides: Partial<FirmRow> = {}): FirmRow {
     price_usd: "155",
     price_inr: "12900",
     account_size: "$100K",
+    featured: false,
     ...overrides,
   };
 }
@@ -138,9 +139,27 @@ describe("buildCatalog", () => {
       maxAllocation: "$400K",
       slug: "ftmo",
       logoUrl: undefined,
+      featured: false,
     });
     expect(catalog.firms[1].code).toBe("");
     expect(catalog.generatedAt).toBe("2026-12-11T00:00:00.000Z");
+  });
+
+  it("marks featured firms only when the view says so, without reordering", () => {
+    const catalog = buildCatalog({
+      firms: [
+        firmRow(),
+        firmRow({ id: "uuid-b", legacy_id: 2, slug: "b", name: "B", featured: true }),
+        firmRow({ id: "uuid-c", legacy_id: 3, slug: "c", name: "C", featured: null }),
+      ],
+      challenges: [],
+      codes: [],
+    });
+    expect(catalog.firms.map((f) => [f.slug, f.featured])).toEqual([
+      ["ftmo", false],
+      ["b", true],
+      ["c", false],
+    ]);
   });
 
   it("falls back to max_account and builds the storage logo url", () => {
@@ -529,6 +548,8 @@ describe("pg getCatalog", () => {
     expect(linkSql).toMatch(/affiliate_url/);
     expect(linkSql).toMatch(/website_url/);
     expect(linkSql).toMatch(/status = 'published'/);
+    const firmSql = query.mock.calls.map((c) => c[0]).find((sql) => /from public\.public_firms/.test(sql));
+    expect(firmSql).toMatch(/\bfeatured\b/);
   });
 });
 

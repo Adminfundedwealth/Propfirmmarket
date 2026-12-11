@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Firm } from '@/data/firms';
 import { FirmCard } from '@/components/FirmCard';
+import { AdSlot } from '@/components/AdSlot';
+import { SponsoredFirms } from '@/components/SponsoredFirms';
 import { PageMetadata } from '@/components/PageMetadata';
 import { PublicSiteHeader } from '@/components/PublicSiteHeader';
 import { analytics } from '@/lib/analytics';
@@ -144,6 +146,8 @@ export function FirmDirectoryPage() {
           <p className="pf-affiliate-note">{AFFILIATE_DISCLOSURE} <a href="/disclaimer">Disclaimer</a></p>
         </section>
 
+        {loadState === 'ready' && <SponsoredFirms firms={firms} />}
+
         <section className="pf-directory-tools" aria-label="Search and filter firms">
           <div className="pf-search-row">
             <label className="pf-field pf-search-field" htmlFor="firm-search">
@@ -218,6 +222,8 @@ export function FirmDirectoryPage() {
             {hasFilters && <button type="button" className="pf-reset-button" onClick={clearFilters}>Clear filters</button>}
           </div>
         </section>
+
+        <AdSlot slot="directory_top" />
 
         {loadState === 'loading' && (
           <div className="pf-state" role="status"><span className="pf-spinner" /> Loading firm records…</div>

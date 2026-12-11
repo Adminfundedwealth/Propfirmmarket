@@ -5,6 +5,7 @@ import { FirmLogo } from '@/components/FirmLogo';
 import { PageMetadata } from '@/components/PageMetadata';
 import { PublicSiteHeader } from '@/components/PublicSiteHeader';
 import { ChallengeCard } from '@/components/ChallengeCard';
+import { AdSlot } from '@/components/AdSlot';
 import { firmDomains } from '@/components/FirmLogo';
 import { analytics } from '@/lib/analytics';
 import { challengeService, type PublicChallenge } from '@/lib/challengeService';
@@ -267,6 +268,7 @@ export function FirmDetailPage() {
                     rel={`${OUTBOUND_FIRM_REL} noreferrer`}
                     onClick={() => {
                       analytics.track('affiliate_click', {
+                        firm: firm?.slug ?? firm?.name,
                         firm_id: firm?.id,
                         firm_slug: slug,
                         destination_type: 'firm_website',
@@ -287,6 +289,7 @@ export function FirmDetailPage() {
                 <Link className="btn btn-o pf-full-button" href="/challenges">Browse challenge profiles</Link>
                 <a className="btn btn-o pf-full-button" href="/#compareSec">Compare firms</a>
                 <Link className="pf-back-link" href="/firms">← Back to firm directory</Link>
+                <AdSlot slot="sidebar" className="pf-ad-slot-aside" />
               </aside>
             </div>
           </>

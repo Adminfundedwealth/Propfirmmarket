@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { InfoPageLayout, InfoSections } from '@/components/InfoPageLayout';
 import { submitEnquiry } from '@/lib/enquiries';
+import { analytics } from '@/lib/analytics';
 import { INFO_PAGES, SUPPORT_EMAIL } from '@/lib/sitePages';
 
 type SendState = 'idle' | 'sending' | 'sent' | 'failed';
@@ -22,6 +23,7 @@ export function ContactPage() {
       message: field('message'),
       hp: field('company_website'),
     });
+    if (ok) analytics.track('contact_form_submit', { page: '/contact' });
     setState(ok ? 'sent' : 'failed');
   }
 

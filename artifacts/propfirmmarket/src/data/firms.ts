@@ -30,6 +30,11 @@ export interface Firm {
   slug?: string;
   /** From /api/catalog; not rendered yet (the /logos/* assets are still used). */
   logoUrl?: string;
+  /**
+   * From /api/catalog: the firm is in a paid featured period today. Only shown in the labelled
+   * "Sponsored" boxes; never changes list order or scores. Bundled firms are never featured.
+   */
+  featured?: boolean;
 }
 
 export const firms: Firm[] = [

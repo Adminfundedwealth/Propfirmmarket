@@ -1,5 +1,6 @@
 import { markExitSeen, hasSeenExit, trackClick } from './ecosystem';
 import { OUTBOUND_FIRM_REL } from '../lib/sitePages';
+import { analytics } from '../lib/analytics';
 
 function injectStyles() {
   if (document.getElementById('pfm-popup-styles')) return;
@@ -149,6 +150,7 @@ export function showAffiliatePopup(firmName: string, code: string, link: string)
   bindClose();
   ctaEl.addEventListener('click', () => {
     trackClick('affiliate_click', firmName);
+    analytics.track('affiliate_click', { firm: firmName, placement: 'firm_popup', page: analytics.getCurrentPath() });
     setTimeout(removeExistingPopup, 300);
   });
 }

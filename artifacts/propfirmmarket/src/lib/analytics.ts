@@ -20,6 +20,10 @@ export const ANALYTICS_EVENT_TAXONOMY = [
   'promo_view',
   'promo_copy',
   'blog_view',
+  'compare_used',
+  'ad_click',
+  'contact_form_submit',
+  'advertise_form_submit',
 ] as const;
 
 const SESSION_CAMPAIGN_KEY = 'pfm_session_campaign_v1';

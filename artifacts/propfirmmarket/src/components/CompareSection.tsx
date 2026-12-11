@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { firms, Firm } from '../data/firms';
 import { FirmLogo, firmDomains } from './FirmLogo';
 import { getFirmPath, resolveFirmsById } from '../lib/firmService';
+import { analytics } from '../lib/analytics';
 
 const METRICS: { key: keyof Firm; label: string; unit?: string; format?: (v: unknown) => string }[] = [
   { key: 'price', label: '💵 Listed price (USD)', format: (v) => v === 0 ? 'Free' : `$${v}` },
@@ -29,6 +30,7 @@ export function CompareSection() {
       return next;
     });
     setShowPicker(null);
+    analytics.track('compare_used', { tool: 'home_firm_compare', firm_id: firmId });
   };
 
   return (
