@@ -5,10 +5,13 @@ import type { Catalog, CatalogRepo } from "../lib/catalog-repo";
 import { logger } from "../lib/logger";
 
 const CACHE_TTL_MS = 60_000;
+/** After a failed refresh with a stale cache, wait this long before retrying the DB. */
+const RETRY_BACKOFF_MS = 15_000;
 const FALLBACK_LOCATION = "/#firms";
+const SLUG_RE = /^[a-z0-9-]{1,120}$/;
 
 const clickBody = z.object({
-  slug: z.string().min(1).max(120),
+  slug: z.string().regex(SLUG_RE),
   kind: z.literal("copy_code"),
   code: z.string().max(120).optional(),
   page: z.string().max(500).optional(),
@@ -21,6 +24,34 @@ export function createCatalogRouter(
 ): IRouter {
   const router = Router();
   let cache: { value: Catalog; at: number } | null = null;
+  let inFlight: Promise<Catalog> | null = null;
+
+  // One refresh at a time: concurrent requests share the same promise.
+  function refresh(): Promise<Catalog> {
+    if (!inFlight) {
+      inFlight = repo
+        .getCatalog()
+        .then(
+          (value) => {
+            cache = { value, at: now() };
+            return value;
+          },
+          (err: unknown) => {
+            logger.error({ err }, "catalog: repo failed");
+            if (cache) {
+              // Keep serving stale, but don't hit a down DB on every request.
+              cache.at = now() - CACHE_TTL_MS + RETRY_BACKOFF_MS;
+              return cache.value;
+            }
+            throw err;
+          },
+        )
+        .finally(() => {
+          inFlight = null;
+        });
+    }
+    return inFlight;
+  }
 
   router.get("/catalog", async (_req, res) => {
     if (cache && now() - cache.at < CACHE_TTL_MS) {
@@ -28,15 +59,9 @@ export function createCatalogRouter(
       return;
     }
     try {
-      const value = await repo.getCatalog();
-      cache = { value, at: now() };
+      const value = await refresh();
       res.set("Cache-Control", "public, max-age=60").json(value);
-    } catch (err) {
-      logger.error({ err }, "catalog: repo failed");
-      if (cache) {
-        res.set("Cache-Control", "public, max-age=60").json(cache.value);
-        return;
-      }
+    } catch {
       res.status(503).json({ error: "catalog_unavailable" });
     }
   });
@@ -95,7 +120,12 @@ export function createGoRouter(repo: CatalogRepo): IRouter {
   const router = Router();
 
   router.get("/:slug", async (req, res) => {
+    res.set("Cache-Control", "no-store");
     const slug = String(req.params.slug ?? "");
+    if (!SLUG_RE.test(slug)) {
+      res.redirect(302, FALLBACK_LOCATION);
+      return;
+    }
     let target: { firmId: string; url: string } | null = null;
     try {
       target = await repo.findRedirect(slug);
@@ -106,7 +136,12 @@ export function createGoRouter(repo: CatalogRepo): IRouter {
     let location: URL | null = null;
     if (target) {
       try {
-        location = new URL(target.url);
+        const parsed = new URL(target.url);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          location = parsed;
+        } else {
+          logger.warn({ slug }, "go: affiliate url is not http(s)");
+        }
       } catch {
         logger.warn({ slug }, "go: affiliate url is not a valid URL");
       }

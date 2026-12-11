@@ -156,6 +156,36 @@ describe("buildCatalog", () => {
     );
   });
 
+  it("skips firms without a published headline or legacy id and reports them", () => {
+    const onSkip = vi.fn();
+    const catalog = buildCatalog(
+      {
+        firms: [
+          firmRow(),
+          firmRow({ id: "u2", legacy_id: 2, slug: "no-headline", step_type: null, price_usd: null }),
+          firmRow({ id: "u3", legacy_id: 3, slug: "no-price", price_usd: null }),
+          firmRow({ id: "u4", legacy_id: null, slug: "no-legacy" }),
+        ],
+        challenges: [challengeRow({ firm_legacy_id: 2 })],
+        codes: [],
+      },
+      { onSkip },
+    );
+    expect(catalog.firms.map((f) => f.slug)).toEqual(["ftmo"]);
+    expect(catalog.profiles.map((p) => p.firmId)).toEqual([]);
+    expect(onSkip).toHaveBeenCalledTimes(1);
+    expect(onSkip).toHaveBeenCalledWith({
+      missingLegacyId: ["no-legacy"],
+      missingHeadline: ["no-headline", "no-price"],
+    });
+  });
+
+  it("does not report when nothing is skipped", () => {
+    const onSkip = vi.fn();
+    buildCatalog({ firms: [firmRow()], challenges: [], codes: [] }, { onSkip });
+    expect(onSkip).not.toHaveBeenCalled();
+  });
+
   it("maps the headline challenge to a rule profile keyed by legacy id", () => {
     const catalog = buildCatalog({
       firms: [firmRow()],
@@ -228,6 +258,48 @@ describe("GET /api/catalog", () => {
     expect(repo.getCatalog).toHaveBeenCalledTimes(2);
   });
 
+  it("concurrent requests after expiry share one refresh", async () => {
+    let t = 1_000_000;
+    const repo = fakeRepo();
+    const app = apiApp(repo, () => t);
+    await request(app).get("/api/catalog");
+    t += 61_000;
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    (repo.getCatalog as ReturnType<typeof vi.fn>).mockImplementation(async () => {
+      await gate;
+      return sampleCatalog();
+    });
+    const a = request(app).get("/api/catalog").then((r) => r);
+    const b = request(app).get("/api/catalog").then((r) => r);
+    await new Promise((r) => setTimeout(r, 50));
+    release();
+    const [ra, rb] = await Promise.all([a, b]);
+    expect(ra.status).toBe(200);
+    expect(rb.status).toBe(200);
+    expect(repo.getCatalog).toHaveBeenCalledTimes(2);
+  });
+
+  it("backs off ~15s after a failed refresh when serving stale", async () => {
+    let t = 1_000_000;
+    const getCatalog = vi
+      .fn<() => Promise<Catalog>>()
+      .mockResolvedValueOnce(sampleCatalog())
+      .mockRejectedValue(new Error("db down"));
+    const app = apiApp(fakeRepo({ getCatalog }), () => t);
+    await request(app).get("/api/catalog");
+    t += 61_000;
+    await request(app).get("/api/catalog");
+    expect(getCatalog).toHaveBeenCalledTimes(2);
+    t += 10_000;
+    const res = await request(app).get("/api/catalog");
+    expect(res.status).toBe(200);
+    expect(getCatalog).toHaveBeenCalledTimes(2);
+    t += 6_000;
+    await request(app).get("/api/catalog");
+    expect(getCatalog).toHaveBeenCalledTimes(3);
+  });
+
   it("catalog returns 503 when repo throws", async () => {
     const repo = fakeRepo({
       getCatalog: vi.fn(async () => {
@@ -272,6 +344,15 @@ describe("POST /api/clicks", () => {
     );
   });
 
+  it("clicks rejects a bad slug", async () => {
+    const repo = fakeRepo();
+    const res = await request(apiApp(repo))
+      .post("/api/clicks")
+      .send({ slug: "../FTMO", kind: "copy_code" });
+    expect(res.status).toBe(400);
+    expect(repo.insertClick).not.toHaveBeenCalled();
+  });
+
   it("clicks rejects bad kind", async () => {
     const repo = fakeRepo();
     const res = await request(apiApp(repo))
@@ -304,6 +385,31 @@ describe("GET /go/:slug", () => {
   it("go unknown slug redirects home", async () => {
     const repo = fakeRepo();
     const res = await request(goApp(repo)).get("/go/nope");
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe("/#firms");
+    expect(repo.insertClick).not.toHaveBeenCalled();
+  });
+
+  it("go sets no-store on the redirect", async () => {
+    const res = await request(goApp(fakeRepo())).get("/go/ftmo");
+    expect(res.headers["cache-control"]).toBe("no-store");
+  });
+
+  it("go rejects a bad slug without touching the repo", async () => {
+    const repo = fakeRepo();
+    const res = await request(goApp(repo)).get("/go/FTMO%20x");
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe("/#firms");
+    expect(res.headers["cache-control"]).toBe("no-store");
+    expect(repo.findRedirect).not.toHaveBeenCalled();
+    expect(repo.insertClick).not.toHaveBeenCalled();
+  });
+
+  it("go refuses non-http affiliate urls", async () => {
+    const repo = fakeRepo({
+      findRedirect: vi.fn(async () => ({ firmId: "u", url: "javascript:alert(1)" })),
+    });
+    const res = await request(goApp(repo)).get("/go/ftmo");
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe("/#firms");
     expect(repo.insertClick).not.toHaveBeenCalled();

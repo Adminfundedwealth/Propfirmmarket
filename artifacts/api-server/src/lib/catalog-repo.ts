@@ -150,9 +150,18 @@ export type CatalogRows = {
   codes: CodeRow[];
 };
 
+export type SkippedFirms = {
+  /** Slugs of published firms with no legacy_id. */
+  missingLegacyId: string[];
+  /** Slugs of published firms with no published headline challenge (or no USD price). */
+  missingHeadline: string[];
+};
+
 export type BuildCatalogOptions = {
   supabaseUrl?: string;
   now?: () => Date;
+  /** Called once per build, only when at least one firm was skipped. */
+  onSkip?: (skipped: SkippedFirms) => void;
 };
 
 function num(v: Num | undefined, fallback: number): number {
@@ -193,7 +202,8 @@ function toProfile(firmId: number, c: ChallengeRow): PublicProfile {
 
 /**
  * Pure mapping from view rows to the public catalog. Firms without a legacy_id
- * are skipped (the frontend keys everything by the numeric id). The raw
+ * (the frontend keys everything by the numeric id) or without a published
+ * headline challenge with a USD price are skipped and reported via onSkip. The raw
  * affiliate URL is never copied: `aff` always points at the /go redirect.
  */
 export function buildCatalog(rows: CatalogRows, opts: BuildCatalogOptions = {}): Catalog {
@@ -205,16 +215,24 @@ export function buildCatalog(rows: CatalogRows, opts: BuildCatalogOptions = {}):
     if (!firstCode.has(c.firm_legacy_id)) firstCode.set(c.firm_legacy_id, c.code);
   }
 
+  const skipped: SkippedFirms = { missingLegacyId: [], missingHeadline: [] };
   const firms: PublicFirm[] = [];
   for (const f of rows.firms) {
-    if (f.legacy_id === null || f.legacy_id === undefined) continue;
+    if (f.legacy_id === null || f.legacy_id === undefined) {
+      skipped.missingLegacyId.push(f.slug);
+      continue;
+    }
+    if (!f.step_type || numOrNull(f.price_usd) === null) {
+      skipped.missingHeadline.push(f.slug);
+      continue;
+    }
     firms.push({
       id: f.legacy_id,
       name: f.name,
       logo: f.logo_abbr ?? f.name.slice(0, 2).toUpperCase(),
       color: f.brand_color ?? "#1a3c5e",
       market: f.market,
-      ctype: f.step_type ?? "2step",
+      ctype: f.step_type,
       price: num(f.price_usd, 0),
       inrPrice: num(f.price_inr, 0),
       split: num(f.profit_split, 0),
@@ -254,6 +272,10 @@ export function buildCatalog(rows: CatalogRows, opts: BuildCatalogOptions = {}):
     if (firmIds.has(firmId)) profiles.push(toProfile(firmId, c));
   }
 
+  if (opts.onSkip && (skipped.missingLegacyId.length || skipped.missingHeadline.length)) {
+    opts.onSkip(skipped);
+  }
+
   return { firms, profiles, generatedAt: now().toISOString() };
 }
 
@@ -268,7 +290,7 @@ function unavailable(): never {
  */
 export function createPgCatalogRepo(
   pool: DbPool | null,
-  opts: { supabaseUrl?: string } = {},
+  opts: { supabaseUrl?: string; onSkip?: (skipped: SkippedFirms) => void } = {},
 ): CatalogRepo {
   return {
     async getCatalog() {
@@ -299,7 +321,7 @@ export function createPgCatalogRepo(
       ]);
       return buildCatalog(
         { firms: firms.rows, challenges: challenges.rows, codes: codes.rows },
-        { supabaseUrl: opts.supabaseUrl },
+        { supabaseUrl: opts.supabaseUrl, onSkip: opts.onSkip },
       );
     },
 
