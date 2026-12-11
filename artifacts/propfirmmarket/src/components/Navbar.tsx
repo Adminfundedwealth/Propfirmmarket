@@ -139,10 +139,10 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
           )}
 
           <button className="nav-aff" onClick={() => onNavTo('affiliate')}>Affiliate preview</button>
-          <button className="btn btn-g" style={{ fontSize: '11px', padding: '7px 14px' }} onClick={onOpenSmartFinder}>
+          <button className="btn btn-g nav-cta-btn" onClick={onOpenSmartFinder}>
             🎯 AI Match
           </button>
-          <button className="btn btn-p" style={{ fontSize: '11px', padding: '7px 14px' }} onClick={onOpenAI}>
+          <button className="btn btn-p nav-cta-btn" onClick={onOpenAI}>
             ✦ AI Chat
           </button>
 
