@@ -340,8 +340,13 @@ describe("global rate limit exemption for ads", () => {
   it("exempts /ad, /api/ads and /api/ad-events (own limiter)", () => {
     expect(isGlobalRateLimitExempt(`/ad/${ID}`)).toBe(true);
     expect(isGlobalRateLimitExempt("/api/ads")).toBe(true);
+    expect(isGlobalRateLimitExempt("/assets/index-abc.js")).toBe(true);
+    expect(isGlobalRateLimitExempt("/logos/ftmo.png")).toBe(true);
+    expect(isGlobalRateLimitExempt("/firm/ftmo-1")).toBe(true);
+    expect(isGlobalRateLimitExempt("/api/enquiries")).toBe(false);
+    expect(isGlobalRateLimitExempt("/api/blog")).toBe(false);
     expect(isGlobalRateLimitExempt("/api/ad-events")).toBe(true);
-    expect(isGlobalRateLimitExempt("/advertise")).toBe(false);
+    expect(isGlobalRateLimitExempt("/advertise")).toBe(true);
     expect(isGlobalRateLimitExempt("/api/enquiries")).toBe(false);
   });
 });

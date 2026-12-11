@@ -16,6 +16,10 @@ const SLUG_RE = /^[a-z0-9-]{1,120}$/;
  * and are cheap (cached / single lookup). /api/clicks keeps its own limiter, as does /api/ad-events.
  */
 export function isGlobalRateLimitExempt(path: string): boolean {
+  // The global limiter protects the API only. Pages, static assets (JS, CSS,
+  // ~75 firm logos per page) and redirects must never count against it, or a
+  // couple of page loads would exhaust a visitor's budget.
+  if (path !== "/api" && !path.startsWith("/api/")) return true;
   return (
     path === "/go" ||
     path.startsWith("/go/") ||

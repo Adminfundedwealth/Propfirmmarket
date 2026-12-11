@@ -620,7 +620,7 @@ describe("global rate limit exemption", () => {
     expect(isGlobalRateLimitExempt("/api/catalog")).toBe(true);
     expect(isGlobalRateLimitExempt("/api/clicks")).toBe(false);
     expect(isGlobalRateLimitExempt("/api/blog")).toBe(false);
-    expect(isGlobalRateLimitExempt("/goal")).toBe(false);
-    expect(isGlobalRateLimitExempt("/")).toBe(false);
+    expect(isGlobalRateLimitExempt("/goal")).toBe(true); // pages are never API-limited
+    expect(isGlobalRateLimitExempt("/")).toBe(true);
   });
 });
