@@ -1,0 +1,99 @@
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
+import { prerender } from "./prerender";
+import { getSitemapEntries } from "../routes/sitemap";
+
+const TEMPLATE = `<!doctype html><html><head>
+<title>PropFirmMarket</title>
+<meta name="description" content="default" />
+<link rel="canonical" href="https://propfirmmarket.in/" />
+<meta property="og:url" content="https://propfirmmarket.in/" />
+<meta property="og:title" content="default" />
+<meta property="og:description" content="default" />
+</head><body><div id="root"></div></body></html>`;
+
+let indexPath = "";
+
+beforeAll(async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "pfm-prerender-"));
+  indexPath = path.join(dir, "index.html");
+  await writeFile(indexPath, TEMPLATE, "utf8");
+});
+
+function jsonLd(html: string): Array<Record<string, unknown>> {
+  return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+}
+
+const INFO_PAGES: Array<[string, string, string, string]> = [
+  ["/privacy-policy", "Privacy Policy | PropFirmMarket", "Third-party vendors, including Google, use cookies to serve ads", "WebPage"],
+  ["/terms", "Terms of Use | PropFirmMarket", "governed by the laws of India", "WebPage"],
+  ["/disclaimer", "Disclaimer &amp; Affiliate Disclosure | PropFirmMarket", "NOT registered with the Securities and Exchange Board of India", "WebPage"],
+  ["/about", "About PropFirmMarket &amp; How We Review Prop Firms", "How we review firms", "AboutPage"],
+  ["/contact", "Contact PropFirmMarket", "support@propfirmmarket.in", "ContactPage"],
+  ["/advertise", "Advertise on PropFirmMarket | Prop Firm Advertising", "₹____ / month", "WebPage"],
+];
+
+describe("prerender info pages", () => {
+  it.each(INFO_PAGES)("%s renders 200 with its own metadata, content and JSON-LD", async (route, title, text, type) => {
+    const page = await prerender("localhost", route, indexPath);
+    expect(page?.status).toBe(200);
+    const html = page!.html;
+    expect(html).toContain(`<title>${title}</title>`);
+    expect(html).toContain(`<link rel="canonical" href="https://propfirmmarket.in${route}" />`);
+    expect(html).toContain(`<meta property="og:url" content="https://propfirmmarket.in${route}" />`);
+    expect(html).toContain('<meta name="robots" content="index, follow" />');
+    expect(html).toContain(text);
+    const types = jsonLd(html).map((o) => o["@type"]);
+    expect(types).toEqual(expect.arrayContaining(["Organization", "BreadcrumbList", type]));
+  });
+
+  it("privacy policy carries the Google ad cookie notice, opt-out links and effective date", async () => {
+    const html = (await prerender("localhost", "/privacy-policy", indexPath))!.html;
+    expect(html).toContain(
+      "Google&#39;s use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the Internet.",
+    );
+    expect(html).toContain('href="https://www.google.com/settings/ads"');
+    expect(html).toContain('href="https://www.aboutads.info/choices/"');
+    expect(html).toContain('href="https://youronlinechoices.eu"');
+    expect(html).toContain("Effective date: 12 December 2026");
+  });
+
+  it("advertise lists every ad product and the partner email, without traffic numbers", async () => {
+    const html = (await prerender("localhost", "/advertise", indexPath))!.html;
+    for (const name of ["Homepage banner", "Featured firm listing", "Sponsored comparison placement"]) {
+      expect(html).toContain(name);
+    }
+    expect(html).toContain("Media kit on request");
+    expect(html).toContain("partner@propfirmmarket.in");
+  });
+
+  it("links every info page from the footer of other pages", async () => {
+    const html = (await prerender("localhost", "/reviews", indexPath))!.html;
+    for (const href of ["/about", "/contact", "/advertise", "/privacy-policy", "/terms", "/disclaimer"]) {
+      expect(html).toContain(`<a href="${href}">`);
+    }
+  });
+
+  it("still answers 404 for unknown paths", async () => {
+    for (const route of ["/privacy", "/about-us", "/terms/extra", "/does-not-exist"]) {
+      const page = await prerender("localhost", route, indexPath);
+      expect(page?.status).toBe(404);
+      expect(page?.html).toContain('content="noindex, follow"');
+    }
+  });
+
+  it("accepts a trailing slash", async () => {
+    expect((await prerender("localhost", "/terms/", indexPath))?.status).toBe(200);
+  });
+});
+
+describe("sitemap", () => {
+  it("includes the info and legal pages", async () => {
+    const locs = (await getSitemapEntries()).map((e) => e.loc);
+    expect(locs).toEqual(
+      expect.arrayContaining(["/about", "/contact", "/advertise", "/privacy-policy", "/terms", "/disclaimer"]),
+    );
+  });
+});

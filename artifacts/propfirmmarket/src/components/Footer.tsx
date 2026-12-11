@@ -1,4 +1,5 @@
 import logoImg from '/logo.png';
+import { INFO_PAGES, INFO_PAGE_LINKS } from '../lib/sitePages';
 
 interface Props {
   onNavTo: (s: string) => void;
@@ -16,7 +17,7 @@ export function Footer({ onNavTo, onOpenAI }: Props) {
           </div>
           <p className="ft-desc">Independent public comparison platform for prop firms. Built to help traders compare challenge rules, pricing, and payouts transparently.</p>
           <div className="ft-soc">
-            <a>YT</a><a>DC</a><a>IG</a><a>WA</a>
+            <span>YT</span><span>DC</span><span>IG</span><span>WA</span>
           </div>
         </div>
         <div className="ft-col">
@@ -42,7 +43,15 @@ export function Footer({ onNavTo, onOpenAI }: Props) {
             <li><a onClick={() => onNavTo('calc')}>Calculator</a></li>
             <li><a onClick={() => onNavTo('news')}>News</a></li>
             <li><a onClick={() => onNavTo('giveaway')}>Giveaways</a></li>
-            <li><a>Contact</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </div>
+        <div className="ft-col">
+          <h4>Company</h4>
+          <ul className="ft-links">
+            {INFO_PAGE_LINKS.map((key) => (
+              <li key={key}><a href={INFO_PAGES[key].path}>{INFO_PAGES[key].label}</a></li>
+            ))}
           </ul>
         </div>
       </div>

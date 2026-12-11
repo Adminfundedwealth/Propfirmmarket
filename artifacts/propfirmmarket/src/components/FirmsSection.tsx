@@ -5,6 +5,7 @@ import { FirmLogo, firmDomains } from './FirmLogo';
 import { getFirmPath, getFirmSummary, hasListedPromoCode } from '../lib/firmService';
 import { showAffiliatePopup } from '../utils/popup';
 import { trackCopy, visitUrl } from '../lib/track';
+import { AFFILIATE_DISCLOSURE } from '../lib/sitePages';
 import { PlatformChip } from './PlatformIcon';
 
 function showToast(msg: string) {
@@ -240,6 +241,7 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
       </section>
 
       <section className="firms-sec" id="firms">
+        <p className="pf-affiliate-note" style={{ margin: '0 0 10px' }}>{AFFILIATE_DISCLOSURE} <a href="/disclaimer">Disclaimer</a></p>
         <div className="firms-grid">
           {filtered.map(f => {
             const isExpanded = expandedId === f.id;

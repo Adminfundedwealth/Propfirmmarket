@@ -9,6 +9,12 @@ export const PUBLIC_SITE_PATHS = {
   challengeDetail: '/challenge/:slug',
   compare: '/compare',
   reviews: '/reviews',
+  about: '/about',
+  contact: '/contact',
+  advertise: '/advertise',
+  privacy: '/privacy-policy',
+  terms: '/terms',
+  disclaimer: '/disclaimer',
   notFound: '*',
 } as const;
 
@@ -23,4 +29,10 @@ export const PUBLIC_SITE_ROUTES = [
   { path: PUBLIC_SITE_PATHS.challengeDetail, label: 'Challenge rules profile', section: 'directory' },
   { path: PUBLIC_SITE_PATHS.compare, label: 'Compare', section: 'compare' },
   { path: PUBLIC_SITE_PATHS.reviews, label: 'Reviews', section: 'reviews' },
+  { path: PUBLIC_SITE_PATHS.about, label: 'About', section: 'info' },
+  { path: PUBLIC_SITE_PATHS.contact, label: 'Contact', section: 'info' },
+  { path: PUBLIC_SITE_PATHS.advertise, label: 'Advertise', section: 'info' },
+  { path: PUBLIC_SITE_PATHS.privacy, label: 'Privacy Policy', section: 'legal' },
+  { path: PUBLIC_SITE_PATHS.terms, label: 'Terms', section: 'legal' },
+  { path: PUBLIC_SITE_PATHS.disclaimer, label: 'Disclaimer', section: 'legal' },
 ] as const;

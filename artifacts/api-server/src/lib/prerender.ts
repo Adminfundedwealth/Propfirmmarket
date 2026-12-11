@@ -14,6 +14,16 @@ import { firms, type Firm } from "../../../propfirmmarket/src/data/firms";
 import { findFirmBySlug, getFirmPath, getFirmSummary } from "../../../propfirmmarket/src/lib/firmService";
 import { challengeService, type PublicChallenge } from "../../../propfirmmarket/src/lib/challengeService";
 import { FIRM_CHECKLIST, TRUST_CHECKS, getFirmAboutParagraphs } from "../../../propfirmmarket/src/lib/firmContent";
+import {
+  AD_PRODUCTS,
+  INFO_PAGES,
+  INFO_PAGE_LINKS,
+  PARTNER_EMAIL,
+  RATE_PLACEHOLDER,
+  SUPPORT_EMAIL,
+  parseInline,
+  type InfoPage,
+} from "../../../propfirmmarket/src/lib/sitePages";
 import { getFallbackBlogBySlug, getFallbackBlogSummaries } from "./blog-content.js";
 import { logger } from "./logger.js";
 
@@ -90,6 +100,35 @@ function nav(): string {
     link("/blog", "Guides"),
     link("/reviews", "Reviews policy"),
   ].join(" · ")}</nav>`;
+}
+
+/** Site-wide footer links (about, contact, advertise, legal) so crawlers reach them from every page. */
+function footerNav(): string {
+  return `<nav aria-label="Site information">${INFO_PAGE_LINKS.map((key) =>
+    link(INFO_PAGES[key].path, INFO_PAGES[key].label),
+  ).join(" · ")}</nav>`;
+}
+
+function organization(): object {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "PropFirmMarket",
+    url: SITE,
+    logo: `${SITE}/favicon.png`,
+    email: SUPPORT_EMAIL,
+    contactPoint: [
+      { "@type": "ContactPoint", contactType: "customer support", email: SUPPORT_EMAIL },
+      { "@type": "ContactPoint", contactType: "sales", email: PARTNER_EMAIL },
+    ],
+  };
+}
+
+/** Escapes a content string and turns its `[label](href)` links into anchors. */
+function inlineHtml(value: string): string {
+  return parseInline(value)
+    .map((part) => ("href" in part ? link(part.href, part.text) : escapeHtml(part.text)))
+    .join("");
 }
 
 function breadcrumb(items: Array<[string, string]>): object {
@@ -419,6 +458,62 @@ function comparePage(): PageData {
   };
 }
 
+function rateCardTable(): string {
+  const rows = AD_PRODUCTS.map(
+    (p) => `<tr><th scope="row">${escapeHtml(p.name)}</th><td>${escapeHtml(p.description)}</td><td>${escapeHtml(RATE_PLACEHOLDER)}</td></tr>`,
+  ).join("");
+  return `<table><thead><tr><th scope="col">Placement</th><th scope="col">Details</th><th scope="col">Rate</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function infoPage(page: InfoPage): PageData {
+  const sections = page.sections.map(
+    (section) =>
+      `<section id="${escapeHtml(section.id)}"><h2>${escapeHtml(section.heading)}</h2>${section.blocks
+        .map((block) =>
+          "p" in block
+            ? `<p>${inlineHtml(block.p)}</p>`
+            : `<ul>${block.ul.map((item) => `<li>${inlineHtml(item)}</li>`).join("")}</ul>`,
+        )
+        .join("")}</section>`,
+  );
+  if (page.key === "advertise") {
+    sections.splice(
+      1,
+      0,
+      `<section id="rate-card"><h2>Ad products and rate card</h2>${rateCardTable()}<p>Media kit on request. Email ${link(
+        `mailto:${PARTNER_EMAIL}`,
+        PARTNER_EMAIL,
+      )}.</p></section>`,
+    );
+  }
+  return {
+    status: 200,
+    path: page.path,
+    title: page.title,
+    description: page.description,
+    jsonLd: [
+      organization(),
+      breadcrumb([["Home", "/"], [page.label, page.path]]),
+      {
+        "@context": "https://schema.org",
+        "@type": page.schemaType,
+        name: page.h1,
+        description: page.description,
+        url: SITE + page.path,
+        ...(page.effectiveDateIso ? { dateModified: page.effectiveDateIso } : {}),
+        isPartOf: { "@type": "WebSite", name: "PropFirmMarket", url: SITE },
+        publisher: { "@type": "Organization", name: "PropFirmMarket", url: SITE },
+      },
+    ],
+    body: `<h1>${escapeHtml(page.h1)}</h1>
+<p>${escapeHtml(page.intro)}</p>
+${page.effectiveDate ? `<p>Effective date: ${escapeHtml(page.effectiveDate)}</p>` : ""}
+${sections.join("\n")}`,
+  };
+}
+
+const INFO_PAGE_BY_PATH = new Map(INFO_PAGE_LINKS.map((key) => [INFO_PAGES[key].path, INFO_PAGES[key]]));
+
 function notFoundPage(path: string): PageData {
   return {
     status: 404,
@@ -445,6 +540,8 @@ async function resolvePage(pathname: string): Promise<PageData> {
   if (decoded === "/blog") return blogListPage();
   if (decoded === "/reviews") return reviewsPage();
   if (decoded === "/compare") return comparePage();
+  const info = INFO_PAGE_BY_PATH.get(decoded);
+  if (info) return infoPage(info);
 
   const detail = decoded.match(/^\/(firm|challenge|blog)\/([^/]+)$/);
   if (detail) {
@@ -489,7 +586,7 @@ export function injectPage(template: string, page: PageData): string {
     html = html.replace("</head>", `${scripts}\n</head>`);
   }
 
-  const content = `<div class="pfm-prerender" style="max-width:960px;margin:0 auto;padding:24px 16px">${nav()}<main>${page.body}</main></div>`;
+  const content = `<div class="pfm-prerender" style="max-width:960px;margin:0 auto;padding:24px 16px">${nav()}<main>${page.body}</main><footer>${footerNav()}</footer></div>`;
   return html.replace(/<div id="root">\s*<\/div>/, `<div id="root">${content}</div>`);
 }
 

@@ -5,6 +5,7 @@ import { PageMetadata } from '@/components/PageMetadata';
 import { PublicSiteHeader } from '@/components/PublicSiteHeader';
 import { analytics } from '@/lib/analytics';
 import { firmService, hasListedPromoCode } from '@/lib/firmService';
+import { AFFILIATE_DISCLOSURE } from '@/lib/sitePages';
 
 type LoadState = 'loading' | 'ready' | 'error';
 type PriceRange = '' | 'under5k' | '5k-15k' | 'over15k';
@@ -140,6 +141,7 @@ export function FirmDirectoryPage() {
           <div className="pf-directory-count" aria-live="polite">
             {loadState === 'ready' ? `${firms.length} firms listed` : loadState === 'loading' ? 'Loading firms…' : 'Firm list unavailable'}
           </div>
+          <p className="pf-affiliate-note">{AFFILIATE_DISCLOSURE} <a href="/disclaimer">Disclaimer</a></p>
         </section>
 
         <section className="pf-directory-tools" aria-label="Search and filter firms">

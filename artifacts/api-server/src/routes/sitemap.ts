@@ -25,6 +25,12 @@ const STATIC_PAGES = [
   { loc: "/compare", priority: "0.8", changefreq: "weekly" },
   { loc: "/blog", priority: "0.8", changefreq: "daily" },
   { loc: "/reviews", priority: "0.5", changefreq: "monthly" },
+  { loc: "/about", priority: "0.5", changefreq: "monthly" },
+  { loc: "/advertise", priority: "0.4", changefreq: "monthly" },
+  { loc: "/contact", priority: "0.4", changefreq: "yearly" },
+  { loc: "/disclaimer", priority: "0.3", changefreq: "yearly" },
+  { loc: "/privacy-policy", priority: "0.3", changefreq: "yearly" },
+  { loc: "/terms", priority: "0.3", changefreq: "yearly" },
 ];
 
 function escapeXml(str: string): string {

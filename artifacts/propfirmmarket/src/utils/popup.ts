@@ -1,4 +1,5 @@
 import { markExitSeen, hasSeenExit, trackClick } from './ecosystem';
+import { OUTBOUND_FIRM_REL } from '../lib/sitePages';
 
 function injectStyles() {
   if (document.getElementById('pfm-popup-styles')) return;
@@ -134,7 +135,7 @@ export function showAffiliatePopup(firmName: string, code: string, link: string)
 
   const ctaEl = document.createElement('a');
   ctaEl.target = '_blank';
-  ctaEl.rel = 'noopener noreferrer';
+  ctaEl.rel = `${OUTBOUND_FIRM_REL} noreferrer`;
   ctaEl.className = 'pfm-btn-g';
   ctaEl.textContent = `Visit ${firmName}`;
   ctaEl.href = safeUrl(link);

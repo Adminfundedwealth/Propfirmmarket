@@ -12,6 +12,7 @@ import { firmService, getFirmPath, getFirmSummary, hasListedPromoCode } from '@/
 import { FIRM_CHECKLIST, getFirmAboutParagraphs } from '@/lib/firmContent';
 import { PlatformChip } from '../components/PlatformIcon';
 import { trackCopy, visitUrl } from '@/lib/track';
+import { AFFILIATE_DISCLOSURE, OUTBOUND_FIRM_REL } from '@/lib/sitePages';
 
 type FirmState =
   | { status: 'loading' }
@@ -263,7 +264,7 @@ export function FirmDetailPage() {
                     className="btn btn-g pf-full-button"
                     href={visitHref}
                     target="_blank"
-                    rel="noreferrer"
+                    rel={`${OUTBOUND_FIRM_REL} noreferrer`}
                     onClick={() => {
                       analytics.track('affiliate_click', {
                         firm_id: firm?.id,
@@ -282,6 +283,7 @@ export function FirmDetailPage() {
                     Visit firm website
                   </a>
                 ) : <p className="pf-unavailable">External website link is not available in the current site records.</p>}
+                <p className="pf-affiliate-note">{AFFILIATE_DISCLOSURE} <Link href="/disclaimer">Disclaimer</Link></p>
                 <Link className="btn btn-o pf-full-button" href="/challenges">Browse challenge profiles</Link>
                 <a className="btn btn-o pf-full-button" href="/#compareSec">Compare firms</a>
                 <Link className="pf-back-link" href="/firms">← Back to firm directory</Link>

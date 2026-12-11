@@ -599,12 +599,13 @@ button, input, select { font-family: inherit; outline: none; }
 
 /* FOOTER */
 footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px 5% 20px; margin-top: 40px; }
-.ft-top { display: grid; grid-template-columns: 2.5fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 30px; max-width: var(--site-w); margin-left: auto; margin-right: auto; }
+.ft-top { display: grid; grid-template-columns: 2.5fr 1fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 30px; max-width: var(--site-w); margin-left: auto; margin-right: auto; }
 .ft-brand-name { font-family: 'Space Grotesk'; font-size: 18px; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
 .ft-desc { color: var(--t3); font-size: 13px; line-height: 1.7; max-width: 250px; margin-bottom: 12px; }
 .ft-soc { display: flex; gap: 6px; }
-.ft-soc a { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--bdr); display: flex; align-items: center; justify-content: center; color: var(--t3); font-size: 13px; transition: .2s; cursor: pointer; }
-.ft-soc a:hover { border-color: var(--g1); color: var(--g1); }
+.ft-soc a, .ft-soc span { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--bdr); display: flex; align-items: center; justify-content: center; color: var(--t3); font-size: 13px; transition: .2s; cursor: pointer; }
+.ft-soc span { cursor: default; }
+.ft-soc a:hover, .ft-soc span:hover { border-color: var(--g1); color: var(--g1); }
 .ft-col h4 { font-family: 'Space Grotesk'; font-size: 13px; font-weight: 800; margin-bottom: 10px; }
 .ft-links { list-style: none; }
 .ft-links li { margin-bottom: 6px; }
@@ -2824,6 +2825,27 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
 .pf-full-button { display: flex; justify-content: center; width: 100%; margin-top: 9px; padding: 10px; border-radius: 6px; font-size: 12px; text-align: center; }
 .pf-back-link { display: inline-block; margin-top: 16px; color: var(--g1); font-size: 12px; font-weight: 700; }
 .pf-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pf-info-section ul li + li { margin-top: 6px; }
+.pf-info-section a, .pf-enquiry-form a, .pf-rate-table + .pf-detail-copy a, .pf-affiliate-note a { color: var(--g1); }
+.pf-info-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--bdr); font-size: 12px; }
+.pf-info-links a { color: var(--t3); font-weight: 650; }
+.pf-info-links a:hover, .pf-info-links a[aria-current="page"] { color: var(--g1); }
+.pf-enquiry-form { display: grid; gap: 14px; max-width: 760px; }
+.pf-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pf-field textarea { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--bdr2); border-radius: 6px; color: var(--t1); background: var(--bg2); font: inherit; font-size: 13px; resize: vertical; }
+.pf-field textarea:focus-visible, .pf-enquiry-form button:focus-visible { outline: 2px solid var(--g1); outline-offset: 2px; }
+.pf-checkbox-group { display: flex; flex-wrap: wrap; gap: 0 18px; border: 0; padding: 0; margin: 0; }
+.pf-checkbox-group legend { margin-bottom: 4px; color: var(--t2); font-size: 12px; font-weight: 700; }
+.pf-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.pf-form-status { font-size: 13px; }
+.pf-form-success { color: var(--g1); font-weight: 700; }
+.pf-table-wrap { overflow-x: auto; }
+.pf-rate-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pf-rate-table th, .pf-rate-table td { padding: 10px 12px; border-bottom: 1px solid var(--bdr); color: var(--t2); text-align: left; vertical-align: top; }
+.pf-rate-table thead th { color: var(--t3); font-size: 12px; text-transform: uppercase; }
+.pf-rate-table tbody th { color: var(--t1); font-weight: 700; }
+.pf-rate-table td:last-child { color: var(--gold); white-space: nowrap; }
+.pf-affiliate-note { margin-top: 10px; color: var(--t3); font-size: 11.5px; line-height: 1.5; }
 .dual-header .pf-home-directory-link { display: inline-block; margin-top: 8px; }
 .rf-identity .rf-name { color: inherit; }
 .rf-identity .rf-name:hover { color: var(--g1); }
@@ -2917,6 +2939,7 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
   .pf-detail-heading h1 { font-size: 25px; }
   .pf-detail-layout { grid-template-columns: minmax(0, 1fr); }
   .pf-detail-aside { position: static; }
+  .pf-form-grid { grid-template-columns: minmax(0, 1fr); }
   .pf-detail-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pf-compare-columns { grid-template-columns: minmax(0, 1fr); }
   .pf-compare-intro h1 { font-size: 27px; }
