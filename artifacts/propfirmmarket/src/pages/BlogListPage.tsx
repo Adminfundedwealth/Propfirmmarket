@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
-import { EcosystemBar } from '../components/EcosystemBar';
 import { Navbar } from '../components/Navbar';
 import { PageMetadata } from '@/components/PageMetadata';
 import { BlogListSchema } from '../components/SchemaMarkup';
@@ -93,7 +92,6 @@ export function BlogListPage() {
         url="https://propfirmmarket.in/blog"
       />
       <BlogListSchema />
-      <EcosystemBar />
       <Navbar onNavTo={() => navigate('/')} onOpenAI={() => {}} onOpenSmartFinder={() => {}} />
 
       <div className="blog-list-page">

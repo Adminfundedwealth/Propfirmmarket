@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useParams } from 'wouter';
 import DOMPurify from 'dompurify';
-import { EcosystemBar } from '../components/EcosystemBar';
 import { Navbar } from '../components/Navbar';
 import { PageMetadata } from '@/components/PageMetadata';
 import { BlogPostSchema } from '../components/SchemaMarkup';
@@ -90,7 +89,6 @@ export function BlogPostPage() {
 
   if (loading) return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <EcosystemBar />
       <div style={{ textAlign: 'center', color: 'var(--t2)' }}>
         <div className="blp-spinner" style={{ margin: '0 auto 16px' }} />
         <div>Loading article...</div>
@@ -100,7 +98,6 @@ export function BlogPostPage() {
 
   if (notFound) return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
-      <EcosystemBar />
       <Navbar onNavTo={() => navigate('/')} onOpenAI={() => {}} onOpenSmartFinder={() => {}} />
       <div style={{ maxWidth: 700, margin: '80px auto', textAlign: 'center', padding: '0 20px' }}>
         <div style={{ fontSize: 64, marginBottom: 16 }}>😕</div>
@@ -132,7 +129,6 @@ export function BlogPostPage() {
         category={blog.category}
         tags={blog.tags}
       />
-      <EcosystemBar />
       <Navbar onNavTo={() => navigate('/')} onOpenAI={() => {}} onOpenSmartFinder={() => {}} />
 
       <div className="blog-post-page">

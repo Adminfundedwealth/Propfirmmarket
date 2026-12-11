@@ -131,7 +131,11 @@ const MARKETS = [
   { key: 'forex', label: 'Forex', icon: '💱', desc: 'Currency pairs — MT4, MT5, cTrader', color: '#60a5fa' },
   { key: 'futures', label: 'Futures', icon: '📈', desc: 'CME, NinjaTrader, Rithmic, TST', color: 'var(--gold)' },
   { key: 'crypto', label: 'Crypto', icon: '₿', desc: 'Bitcoin & altcoin prop challenges', color: 'var(--purple)' },
+  { key: 'india', label: 'Indian Market', icon: '₹', desc: 'NSE, BSE, MCX — F&O, commodities, intraday', color: 'var(--orange)' },
 ];
+
+const INDIA_EXCHANGES = ['NSE', 'BSE', 'MCX'];
+const INDIA_SEGMENTS = ['Index Futures & Options', 'Stock Futures & Options', 'Commodities', 'Intraday'];
 
 export function Hero({ onNavTo, onOpenAI, onSearch }: Props) {
   const [activeMarket, setActiveMarket] = useState<string | null>(null);
@@ -145,6 +149,7 @@ export function Hero({ onNavTo, onOpenAI, onSearch }: Props) {
 
   const handleMarket = (key: string) => {
     setActiveMarket(key === activeMarket ? null : key);
+    if (key === 'india') return; // no Indian-exchange firms listed yet; keep the segment list in view
     setTimeout(() => {
       const el = document.getElementById('filterSec');
       el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -159,7 +164,7 @@ export function Hero({ onNavTo, onOpenAI, onSearch }: Props) {
         <div className="bm-label">BROWSE BY MARKET</div>
         <div className="bm-tabs">
           {MARKETS.map(m => {
-            const cnt = counts[m.key as keyof typeof counts];
+            const cnt = m.key === 'india' ? null : counts[m.key as keyof typeof counts];
             const isActive = activeMarket === m.key;
             return (
               <button
@@ -171,7 +176,9 @@ export function Hero({ onNavTo, onOpenAI, onSearch }: Props) {
                 <div className="bm-tab-top">
                   <span className="bm-icon">{m.icon}</span>
                   <span className="bm-tab-label">{m.label}</span>
-                  <span className="bm-cnt" style={{ color: m.color }}>{cnt}</span>
+                  {cnt === null
+                    ? <span className="bm-new">NEW</span>
+                    : <span className="bm-cnt" style={{ color: m.color }}>{cnt}</span>}
                   {isActive && <span className="bm-hot">HOT</span>}
                 </div>
                 <div className="bm-tab-desc">{m.desc}</div>
@@ -179,7 +186,20 @@ export function Hero({ onNavTo, onOpenAI, onSearch }: Props) {
             );
           })}
         </div>
-        {activeMarket && (
+        {activeMarket === 'india' && (
+          <div className="bm-india">
+            <div className="bm-india-row">
+              {INDIA_EXCHANGES.map(x => <span key={x} className="bm-india-chip bm-india-ex">{x}</span>)}
+              {INDIA_SEGMENTS.map(x => <span key={x} className="bm-india-chip">{x}</span>)}
+            </div>
+            <div className="bm-showing">
+              <span className="bm-dot" />
+              Prop firms for Indian exchanges are coming soon
+              <button className="bm-clear" onClick={() => setActiveMarket(null)}>✕ Clear</button>
+            </div>
+          </div>
+        )}
+        {activeMarket && activeMarket !== 'india' && (
           <div className="bm-showing">
             <span className="bm-dot" />
             Showing {counts[activeMarket as keyof typeof counts]} {activeMarket === 'all' ? '' : activeMarket} prop firms

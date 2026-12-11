@@ -172,7 +172,7 @@ button, input, select { font-family: inherit; outline: none; }
 /* BROWSE BY MARKET */
 .browse-market-bar { background: var(--card); border: 1px solid var(--bdr); border-radius: 16px; padding: 16px 20px; margin-bottom: 28px; animation: fu .4s both; }
 .bm-label { font-size: 9px; font-weight: 800; letter-spacing: 2px; color: var(--t3); text-transform: uppercase; margin-bottom: 12px; }
-.bm-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.bm-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 .bm-tab { background: var(--bg3); border: 1.5px solid var(--bdr); border-radius: 12px; padding: 12px 14px; text-align: left; cursor: pointer; transition: .2s; color: inherit; }
 .bm-tab:hover { border-color: var(--bm-color, var(--g1)); background: rgba(0,232,123,.03); }
 .bm-tab.active { border-color: var(--bm-color, var(--g1)); background: rgba(0,232,123,.05); box-shadow: 0 0 16px rgba(0,232,123,.08); }
@@ -182,6 +182,11 @@ button, input, select { font-family: inherit; outline: none; }
 .bm-cnt { font-family: 'Space Grotesk'; font-size: 18px; font-weight: 900; line-height: 1; }
 .bm-hot { font-size: 8px; font-weight: 800; padding: 2px 6px; border-radius: 50px; background: rgba(0,232,123,.12); color: var(--g1); border: 1px solid var(--bdr2); animation: pulse .8s alternate infinite; }
 .bm-tab-desc { font-size: 10px; color: var(--t3); line-height: 1.4; }
+.bm-new { font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 50px; color: var(--orange); background: rgba(249,115,22,.12); border: 1px solid rgba(249,115,22,.35); }
+.bm-india { margin-top: 12px; text-align: left; }
+.bm-india-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.bm-india-chip { font-size: 11px; font-weight: 600; color: var(--t2); padding: 4px 10px; border-radius: 50px; border: 1px solid var(--bdr); background: var(--bg3); }
+.bm-india-ex { color: var(--orange); border-color: rgba(249,115,22,.35); font-weight: 800; }
 .bm-showing { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 11px; color: var(--t2); }
 .bm-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--g1); animation: pulse .8s alternate infinite; flex-shrink: 0; }
 .bm-clear { margin-left: auto; background: none; border: 1px solid var(--bdr); color: var(--t3); font-size: 10px; padding: 3px 10px; border-radius: 50px; cursor: pointer; transition: .2s; }
@@ -314,6 +319,7 @@ button, input, select { font-family: inherit; outline: none; }
 }
 @media (max-width: 600px) {
   .bm-tabs { grid-template-columns: repeat(2, 1fr); }
+  .bm-tab:last-child { grid-column: 1 / -1; }
   .rf-platforms { display: none; }
 }
 

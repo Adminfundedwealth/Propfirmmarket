@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Router, Route, Switch, useLocation } from 'wouter';
 import { BgCanvas } from './components/BgCanvas';
-import { EcosystemBar } from './components/EcosystemBar';
 import { Navbar } from './components/Navbar';
 import { Ticker } from './components/Ticker';
 import { Hero } from './components/Hero';
@@ -98,7 +97,6 @@ function HomePage() {
     <>
       <BgCanvas />
       <div style={{ position: 'relative', zIndex: 1 }}>
-        <EcosystemBar />
         <Navbar onNavTo={scrollToSection} onOpenAI={() => setAiOpen(true)} onOpenSmartFinder={() => setSmartFinderOpen(true)} />
         <Ticker />
         <HomeSchema />

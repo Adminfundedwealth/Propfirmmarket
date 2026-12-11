@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'wouter';
-import { EcosystemBar } from '../components/EcosystemBar';
 import { Navbar } from '../components/Navbar';
 import { PageMetadata } from '@/components/PageMetadata';
 
@@ -264,7 +263,6 @@ export function SeoDashboard() {
         url="https://propfirmmarket.in/seo-dashboard"
         noIndex
       />
-      <EcosystemBar />
       <Navbar onNavTo={() => navigate('/')} onOpenAI={() => {}} onOpenSmartFinder={() => {}} />
 
       <div className="seo-dashboard">
