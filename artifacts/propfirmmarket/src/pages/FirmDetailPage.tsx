@@ -9,6 +9,7 @@ import { firmDomains } from '@/components/FirmLogo';
 import { analytics } from '@/lib/analytics';
 import { challengeService, type PublicChallenge } from '@/lib/challengeService';
 import { firmService, getFirmPath, getFirmSummary, hasListedPromoCode } from '@/lib/firmService';
+import { FIRM_CHECKLIST, getFirmAboutParagraphs } from '@/lib/firmContent';
 import { PlatformChip } from '../components/PlatformIcon';
 import { trackCopy, visitUrl } from '@/lib/track';
 
@@ -173,6 +174,11 @@ export function FirmDetailPage() {
 
             <div className="pf-detail-layout">
               <div className="pf-detail-sections">
+                <section className="pf-detail-panel" aria-labelledby="pf-about-title">
+                  <h2 id="pf-about-title">About {firm.name}</h2>
+                  {getFirmAboutParagraphs(firm).map((text) => <p className="pf-detail-copy" key={text}>{text}</p>)}
+                </section>
+
                 <section className="pf-detail-panel" aria-labelledby="pf-overview-title">
                   <h2 id="pf-overview-title">Overview</h2>
                   <dl className="pf-detail-facts">
@@ -209,6 +215,11 @@ export function FirmDetailPage() {
                   <h2 id="pf-rules-title">Program notes</h2>
                   <p className="pf-detail-copy">{firm.scalingPlan || 'No scaling plan is listed.'}</p>
                   <p className="pf-detail-copy">The firm listing does not distinguish rules by account size. Any available rule profile is shown separately below.</p>
+                </section>
+
+                <section className="pf-detail-panel" aria-labelledby="pf-checklist-title">
+                  <h2 id="pf-checklist-title">Before you buy from {firm.name}</h2>
+                  <ul className="pf-detail-copy" style={{ paddingLeft: '1.25rem' }}>{FIRM_CHECKLIST.map((item) => <li key={item}>{item}</li>)}</ul>
                 </section>
 
                 <section className="pf-detail-panel" aria-labelledby="pf-trust-review-title">

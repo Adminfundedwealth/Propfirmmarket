@@ -13,6 +13,7 @@ import { desc, eq } from "drizzle-orm";
 import { firms, type Firm } from "../../../propfirmmarket/src/data/firms";
 import { findFirmBySlug, getFirmPath, getFirmSummary } from "../../../propfirmmarket/src/lib/firmService";
 import { challengeService, type PublicChallenge } from "../../../propfirmmarket/src/lib/challengeService";
+import { FIRM_CHECKLIST, TRUST_CHECKS, getFirmAboutParagraphs } from "../../../propfirmmarket/src/lib/firmContent";
 import { getFallbackBlogBySlug, getFallbackBlogSummaries } from "./blog-content.js";
 import { logger } from "./logger.js";
 
@@ -75,6 +76,10 @@ function facts(rows: Array<[string, string | number | null | undefined]>): strin
     .map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`)
     .join("");
   return `<dl>${items}</dl>`;
+}
+
+function bullets(items: string[]): string {
+  return `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
 }
 
 function nav(): string {
@@ -227,7 +232,7 @@ async function homePage(): Promise<PageData> {
   return {
     status: 200,
     path: "/",
-    title: "PropFirmMarket | Prop Firm Directory, Challenges & Trading Guides",
+    title: "PropFirmMarket: Prop Firm Directory & Challenge Rules",
     description:
       "Browse listed prop firm profiles, challenge rule profiles, and practical trading guides on PropFirmMarket.",
     body: `<h1>PropFirmMarket – Prop Firm Directory, Challenges &amp; Trading Guides</h1>
@@ -265,19 +270,29 @@ async function firmPage(slug: string): Promise<PageData | null> {
     jsonLd: [breadcrumb([["Home", "/"], ["Prop firms", "/firms"], [firm.name, path]])],
     body: `<h1>${escapeHtml(firm.name)}</h1>
 <p>${escapeHtml(getFirmSummary(firm))}</p>
+<h2>About ${escapeHtml(firm.name)}</h2>
+${getFirmAboutParagraphs(firm).map((text) => `<p>${escapeHtml(text)}</p>`).join("\n")}
+<h2>Overview</h2>
 ${facts([
   ["Market", MARKET_LABELS[firm.market]],
   ["Challenge type", TYPE_LABELS[firm.ctype]],
   ["Listed price", `$${firm.price} (₹${firm.inrPrice})`],
   ["Profit split", `${firm.split}%`],
   ["Maximum account", firm.maxAccount],
+  ["Maximum allocation", firm.maxAllocation],
   ["Payout interval", firm.payoutDays ? `${firm.payoutDays} days` : null],
   ["Founded", firm.founded || null],
   ["Platforms", firm.platforms.join(", ")],
-  ["Payment methods", firm.payment.join(", ")],
-  ["Scaling plan", firm.scalingPlan],
+  ["Payment methods", firm.payment.map((p) => p.toUpperCase()).join(", ")],
   ["Free demo", firm.freeDemo ? "Yes" : "No"],
 ])}
+${firm.tags.length ? `<p>Listed attributes: ${escapeHtml(firm.tags.join(", "))}</p>` : ""}
+<h2>Program notes</h2>
+<p>${escapeHtml(firm.scalingPlan || "No scaling plan is listed.")}</p>
+<h2>Before you buy from ${escapeHtml(firm.name)}</h2>
+${bullets(FIRM_CHECKLIST)}
+<h2>Reviews &amp; trust status</h2>
+<p>No verified user reviews are currently available in the public repository for this firm. ${link("/reviews", "Read the review policy")}.</p>
 ${challenges.length ? `<h2>${escapeHtml(firm.name)} challenge rules</h2>${challengeListItems(challenges)}` : ""}
 <p>${link("/firms", "Back to all prop firms")}</p>`,
   };
@@ -382,7 +397,14 @@ function reviewsPage(): PageData {
     path: "/reviews",
     title: "Reviews & Trust Policy | PropFirmMarket",
     description: "Review and trust data status for PropFirmMarket's public firm directory.",
-    body: `<h1>Reviews &amp; Trust Policy</h1><p>How PropFirmMarket handles review and trust data for its public firm directory.</p>`,
+    body: `<h1>Reviews and trust policy</h1>
+<p>No verified user reviews, review submissions, or authoritative firm trust assessments are available in the current public site.</p>
+<h2>Current data status</h2>
+<p>PropFirmMarket does not currently operate an authenticated review-submission or moderation system. Firm ratings, review counts, payout reports, and scam classifications are not published as verified evidence.</p>
+<p>Public firm profile details are informational. Confirm current rules, prices, and terms directly with each firm before making a decision.</p>
+<h2>How to check a prop firm yourself</h2>
+${bullets(TRUST_CHECKS)}
+<p>${link("/firms", "Browse firm profiles")} · ${link("/challenges", "Browse challenge profiles")}</p>`,
   };
 }
 
@@ -391,7 +413,7 @@ function comparePage(): PageData {
     status: 200,
     path: "/compare",
     title: "Challenge Comparison | PropFirmMarket",
-    description: "Compare selected PropFirmMarket challenge rule profiles side by side.",
+    description: "Compare selected PropFirmMarket challenge rule profiles side by side: price, profit target, drawdown and profit split.",
     noIndex: true,
     body: `<h1>Challenge Comparison</h1><p>${link("/challenges", "Choose challenges to compare")}</p>`,
   };

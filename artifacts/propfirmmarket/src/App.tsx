@@ -96,7 +96,7 @@ function HomePage() {
         <Ticker />
         <HomeSchema />
         <PageMetadata
-          title="PropFirmMarket | Prop Firm Directory, Challenges & Trading Guides"
+          title="PropFirmMarket: Prop Firm Directory & Challenge Rules"
           description="Browse listed prop firm profiles, challenge rule profiles, and practical trading guides on PropFirmMarket."
           url="https://propfirmmarket.in/"
         />

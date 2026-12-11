@@ -151,7 +151,7 @@ export function ComparePage() {
     <div className="pf-public-page">
       <PageMetadata
         title="Challenge Comparison | PropFirmMarket"
-        description="Compare selected PropFirmMarket challenge rule profiles side by side."
+        description="Compare selected PropFirmMarket challenge rule profiles side by side: price, profit target, drawdown and profit split."
         url="https://propfirmmarket.in/compare"
         noIndex
       />

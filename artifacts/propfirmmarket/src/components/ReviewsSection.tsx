@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import { PageMetadata } from './PageMetadata';
 import { PublicSiteHeader } from './PublicSiteHeader';
+import { TRUST_CHECKS } from '@/lib/firmContent';
 
 export function ReviewsPolicyPage() {
   return (
@@ -28,6 +29,10 @@ export function ReviewsPolicyPage() {
             <Link className="btn btn-g" href="/firms">Browse firm profiles</Link>
             <Link className="btn btn-o" href="/challenges">Browse challenge profiles</Link>
           </div>
+        </section>
+        <section className="pf-detail-panel" aria-labelledby="pf-trust-checks-title">
+          <h2 id="pf-trust-checks-title">How to check a prop firm yourself</h2>
+          <ul className="pf-detail-copy" style={{ paddingLeft: '1.25rem' }}>{TRUST_CHECKS.map((item) => <li key={item}>{item}</li>)}</ul>
         </section>
       </main>
     </div>
