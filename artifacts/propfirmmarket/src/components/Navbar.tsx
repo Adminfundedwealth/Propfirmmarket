@@ -55,7 +55,6 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
       { label: '⚖️ Compare Firms', section: 'compare' },
       { label: '🎯 Pass Calculator', section: 'pass' },
       { label: '🛡️ Scam Detector', section: 'scam' },
-      { label: '📊 Data Dashboard', section: 'data' },
       { label: '📅 News Calendar', section: 'calendar' },
       { label: '📺 Prop Firm TV', section: 'tv' },
     ]},

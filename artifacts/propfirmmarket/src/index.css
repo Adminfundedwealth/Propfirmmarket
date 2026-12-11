@@ -2992,3 +2992,5 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
 .tournament-grid { grid-template-columns: 1fr; }
 .tournament-grid .games-col { display: grid; grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 768px) { .tournament-grid .games-col { grid-template-columns: 1fr; } }
+.comm-stat-icon { display: inline-flex; color: var(--g1); }
+.comm-stat-icon svg, .cc-icon svg { display: block; }

@@ -12,13 +12,11 @@ import { CompareSection } from './components/CompareSection';
 import { ReviewsPolicyPage, ReviewsSection } from './components/ReviewsSection';
 import { PayoutTracker } from './components/PayoutTracker';
 import { ScamDetector } from './components/ScamDetector';
-import { DataDashboard } from './components/DataDashboard';
 import { PassCalculator } from './components/PassCalculator';
 import { SmartAiFinder } from './components/SmartAiFinder';
 import { AwardsSection } from './components/AwardsSection';
 import { BlogSection } from './components/BlogSection';
 import { CommunitySection } from './components/CommunitySection';
-import { UserDashboard } from './components/UserDashboard';
 import { ChampionshipSection } from './components/ChampionshipSection';
 import { WhySection } from './components/WhySection';
 import { AiAssistant } from './components/AiAssistant';
@@ -107,7 +105,6 @@ function HomePage() {
         <ReviewsSection />
         <PayoutTracker />
         <ScamDetector />
-        <DataDashboard />
         <PassCalculator />
         <LoyaltyProgram />
         <EconomicCalendar />
@@ -116,7 +113,6 @@ function HomePage() {
         <AwardsSection />
         <BlogSection />
         <CommunitySection />
-        <UserDashboard />
         <ChampionshipSection />
         <WhySection />
         <Footer onNavTo={scrollToSection} onOpenAI={() => setAiOpen(true)} />
