@@ -176,7 +176,7 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
             </div>
             <div>
               <div style={{ fontWeight: 700, fontSize: '14px' }}>{user.name}</div>
-              <div style={{ fontSize: '11px', color: 'var(--t3)' }}>{user.email}</div>
+              <div style={{ fontSize: '13px', color: 'var(--t3)' }}>{user.email}</div>
             </div>
             <button className="mob-signout-btn" onClick={handleSignOut}>Sign Out</button>
           </div>

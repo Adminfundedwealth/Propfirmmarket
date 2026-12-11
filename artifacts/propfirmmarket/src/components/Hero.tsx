@@ -227,7 +227,6 @@ export function Hero({ onNavTo, onOpenAI, onSearch }: Props) {
       </div>
       <div className="hero-btns">
         <a href="#filterSec" className="btn btn-g btn-lg">🔍 Compare All Firms</a>
-        <button className="btn btn-gold btn-lg" onClick={() => onNavTo('tournament')}>View Competition Preview</button>
         <button className="btn btn-p btn-lg" onClick={onOpenAI}>✨ AI Firm Finder</button>
       </div>
       <div className="stats-row">

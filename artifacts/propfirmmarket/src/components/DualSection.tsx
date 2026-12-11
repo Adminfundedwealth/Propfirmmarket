@@ -11,7 +11,7 @@ function StarRating({ rating }: { rating: number }) {
   return (
     <span className="rf-stars">
       {[1,2,3,4,5].map(i => (
-        <span key={i} style={{ color: i <= Math.round(rating) ? '#fbbf24' : '#2a3a2f', fontSize: '11px' }}>★</span>
+        <span key={i} style={{ color: i <= Math.round(rating) ? '#fbbf24' : '#2a3a2f', fontSize: '13px' }}>★</span>
       ))}
     </span>
   );

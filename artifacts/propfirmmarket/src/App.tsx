@@ -27,7 +27,6 @@ import { LoyaltyProgram, useLoyalty } from './components/LoyaltyProgram';
 import { EconomicCalendar } from './components/EconomicCalendar';
 import { PropFirmTV } from './components/PropFirmTV';
 import { UnlistedFirms } from './components/UnlistedFirms';
-import { CrossPlatformSection } from './components/CrossPlatformSection';
 import { Footer } from './components/Footer';
 import { HomeSchema } from './components/SchemaMarkup';
 import { BlogListPage } from './pages/BlogListPage';
@@ -104,7 +103,6 @@ function HomePage() {
         <TopFirmsPreview />
         <FirmsSection externalSearch={heroSearch} />
         <ChallengeCompare />
-        <CrossPlatformSection />
         <CompareSection />
         <ReviewsSection />
         <PayoutTracker />

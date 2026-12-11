@@ -13,35 +13,15 @@ export function ChampionshipSection() {
     <>
       <div className="sec-divider" style={{ marginTop: '20px' }}>
         <div className="sec-divider-line"></div>
-        <span className="sec-divider-label">🏆 Championship &amp; Games</span>
+        <span className="sec-divider-label">🎮 Games</span>
         <div className="sec-divider-line"></div>
       </div>
 
       <section className="tournament-sec" id="tournamentSec">
         <div className="tournament-header">
-          <h2>🏆 <span className="grad-gold">Featured public challenge previews</span></h2>
-          <p style={{ fontSize: '12px', color: 'var(--t3)', marginTop: '4px' }}>Public challenge and giveaway previews are shown for reference only. These sections do not imply verified live enrollment or real-time competition data.</p>
-        </div>
+          <h2>🎮 <span className="grad-gold">Trading games</span></h2>
+                  </div>
         <div className="tournament-grid">
-          <div className="tourn-card">
-            <div className="tc-badge">PUBLIC PREVIEW</div>
-            <div className="tc-hd">
-              <div className="tc-trophy">🏆</div>
-              <div>
-                <div className="tc-title">PropFirm Championship <span className="grad-gold">Preview</span></div>
-                <div className="tc-sub">Demo event structure only — current listing does not include active enrollment data.</div>
-              </div>
-            </div>
-            <div className="tc-prizes">
-              <div className="tc-prize"><div className="tc-prize-rank">🏅</div><div className="tc-prize-amt">Preview</div><div className="tc-prize-lbl">No verified prize pool</div></div>
-              <div className="tc-prize"><div className="tc-prize-rank">⏱️</div><div className="tc-prize-amt">—</div><div className="tc-prize-lbl">No event schedule</div></div>
-              <div className="tc-prize"><div className="tc-prize-rank">📌</div><div className="tc-prize-amt">Public</div><div className="tc-prize-lbl">Not live-registered</div></div>
-            </div>
-            <button type="button" className="btn btn-gold" style={{ width: '100%', justifyContent: 'center', fontSize: '14px' }} onClick={() => showToast('🏆 Public preview only — no live registration is connected here.')}>
-              🏆 View challenge preview
-            </button>
-          </div>
-
           <div className="games-col" id="gamesSec">
             <div className="game-card quiz">
               <div className="gc-hd">
@@ -119,7 +99,7 @@ export function ChampionshipSection() {
                 ))}
               </div>
               <div className="aff-link-box" onClick={() => showToast('🔗 Public link preview only — no live affiliate system is connected.')}>
-                <span style={{ fontSize: '10px', color: 'var(--t3)' }}>Public preview:</span>
+                <span style={{ fontSize: '12px', color: 'var(--t3)' }}>Public preview:</span>
                 <span className="aff-link-url">propfirmmarket.com/ref/public</span>
                 <button type="button" className="aff-link-copy">VIEW</button>
               </div>
@@ -152,7 +132,7 @@ export function ChampionshipSection() {
           <div className="tool" id="gwTool">
             <h3 style={{ color: 'var(--gold)' }}>🎁 Giveaway preview</h3>
             <div className="gw-prize"><span style={{ background: 'linear-gradient(135deg,var(--gold),var(--orange))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Demo</span></div>
-            <p style={{ fontSize: '10.5px', color: 'var(--t3)', marginBottom: '4px' }}>No live ticketing or verification system is connected.</p>
+            <p style={{ fontSize: '12.5px', color: 'var(--t3)', marginBottom: '4px' }}>No live ticketing or verification system is connected.</p>
             <div className="gw-timer"><p>No giveaway schedule is available.</p></div>
             <button type="button" className="btn btn-g" style={{ width: '100%', justifyContent: 'center' }} onClick={() => showToast('🎁 Giveaway preview only — no live entry flow is connected.')}>View demo</button>
           </div>

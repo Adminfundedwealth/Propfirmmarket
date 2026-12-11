@@ -1,4 +1,4 @@
-import { PLATFORMS, markExitSeen, hasSeenExit, trackClick } from './ecosystem';
+import { markExitSeen, hasSeenExit, trackClick } from './ecosystem';
 
 function injectStyles() {
   if (document.getElementById('pfm-popup-styles')) return;
@@ -45,7 +45,7 @@ function createOverlay(accentColor = 'rgba(0,232,123,0.25)', bg = 'linear-gradie
 
 function header(label: string, color: string): string {
   return `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
-    <div style="font-size:10px;font-weight:800;letter-spacing:2.5px;color:${color};text-transform:uppercase">${label}</div>
+    <div style="font-size:12px;font-weight:800;letter-spacing:2.5px;color:${color};text-transform:uppercase">${label}</div>
     <button class="pfm-close" id="pfm-popup-close" style="background:none;border:none;color:#666;font-size:20px;cursor:pointer;line-height:1;padding:0;transition:color .15s">✕</button>
   </div>`;
 }
@@ -55,7 +55,7 @@ function headerEl(label: string, color: string): HTMLElement {
   wrapper.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:18px';
 
   const labelEl = document.createElement('div');
-  labelEl.style.cssText = `font-size:10px;font-weight:800;letter-spacing:2.5px;color:${color};text-transform:uppercase`;
+  labelEl.style.cssText = `font-size:12px;font-weight:800;letter-spacing:2.5px;color:${color};text-transform:uppercase`;
   labelEl.textContent = label;
 
   const closeBtn = document.createElement('button');
@@ -102,7 +102,7 @@ export function showPopup(message: string, buttonText: string, link: string) {
   popup.appendChild(ctaEl);
 
   const noteEl = document.createElement('div');
-  noteEl.style.cssText = 'text-align:center;font-size:11px;color:#555;margin-top:4px';
+  noteEl.style.cssText = 'text-align:center;font-size:13px;color:#555;margin-top:4px';
   noteEl.textContent = 'You will be taken to the firm\'s official website';
   popup.appendChild(noteEl);
 
@@ -125,7 +125,7 @@ export function showAffiliatePopup(firmName: string, code: string, link: string)
   popup.appendChild(nameRow);
 
   const detailRow = document.createElement('div');
-  detailRow.style.cssText = 'font-size:13px;color:#94b8a5;margin-bottom:16px';
+  detailRow.style.cssText = 'font-size:13px;color:#e8eef3;margin-bottom:16px';
   detailRow.textContent = code
     ? `A promo code is listed: ${code}. Confirm its current validity and terms with the firm.`
     : 'No promo code is listed. Check current offers and terms with the firm.';
@@ -140,7 +140,7 @@ export function showAffiliatePopup(firmName: string, code: string, link: string)
   popup.appendChild(ctaEl);
 
   const noteEl = document.createElement('div');
-  noteEl.style.cssText = 'text-align:center;font-size:11px;color:#555;margin-top:4px';
+  noteEl.style.cssText = 'text-align:center;font-size:13px;color:#555;margin-top:4px';
   noteEl.textContent = 'Affiliate link — We may earn a commission at no cost to you';
   popup.appendChild(noteEl);
 
@@ -187,12 +187,10 @@ export function showScamWarningPopup(firmName: string, reason: string) {
 export function showWelcomePopup() {
   const [, popup] = createOverlay('rgba(0,232,123,0.3)', 'linear-gradient(135deg,#071a10 0%,#0a1f14 100%)');
   popup.innerHTML = `
-    ${header('Welcome to the PFM Ecosystem', '#00e87b')}
+    ${header('Welcome to PropFirmMarket', '#00e87b')}
     <div style="font-size:26px;font-weight:900;margin-bottom:6px">🎉 Welcome, Trader!</div>
-    <div style="font-size:14px;color:#94b8a5;margin-bottom:24px;line-height:1.6">You're in the public comparison space. Where do you want to start?</div>
+    <div style="font-size:14px;color:#e8eef3;margin-bottom:24px;line-height:1.6">You're in the public comparison space. Where do you want to start?</div>
     <button class="pfm-btn-g" id="pfm-wlc-compare">🔍 Compare Prop Firms</button>
-    <a href="${PLATFORMS.championship}" target="_blank" rel="noopener noreferrer" class="pfm-btn-gold" id="pfm-wlc-champ">🏆 Join PFC Championship</a>
-    <a href="${PLATFORMS.terminal}" target="_blank" rel="noopener noreferrer" class="pfm-btn-cyan" id="pfm-wlc-terminal">📊 Start Trading on Terminal</a>
   `;
   bindClose();
   document.getElementById('pfm-wlc-compare')!.onclick = () => {
@@ -200,8 +198,6 @@ export function showWelcomePopup() {
     trackClick('welcome_cta', 'compare');
     document.getElementById('filterSec')?.scrollIntoView({ behavior: 'smooth' });
   };
-  document.getElementById('pfm-wlc-champ')?.addEventListener('click', () => { trackClick('welcome_cta', 'championship'); setTimeout(removeExistingPopup, 200); });
-  document.getElementById('pfm-wlc-terminal')?.addEventListener('click', () => { trackClick('welcome_cta', 'terminal'); setTimeout(removeExistingPopup, 200); });
 }
 
 export function showProfitPopup() {
@@ -209,7 +205,7 @@ export function showProfitPopup() {
   popup.innerHTML = `
     ${header('🚀 Performance Alert', '#00e87b')}
     <div style="font-size:22px;font-weight:900;margin-bottom:8px">🚀 You're Ready for Funded!</div>
-    <div style="font-size:14px;color:#94b8a5;margin-bottom:20px;line-height:1.6">
+    <div style="font-size:14px;color:#e8eef3;margin-bottom:20px;line-height:1.6">
       Your estimated pass probability is high based on the stats you entered. Review the available firm and challenge listings before choosing an account.
     </div>
     <div style="background:rgba(0,232,123,0.08);border:1px solid rgba(0,232,123,0.2);border-radius:10px;padding:12px;font-size:13px;color:#86efac;margin-bottom:20px">
@@ -276,7 +272,7 @@ export function showExitIntentPopup() {
   cell1Val.style.cssText = 'font-size:20px;font-weight:900;color:#a78bfa';
   cell1Val.textContent = '₹0';
   const cell1Label = document.createElement('div');
-  cell1Label.style.cssText = 'font-size:11px;color:#7c6fa0;margin-top:2px';
+  cell1Label.style.cssText = 'font-size:13px;color:#7c6fa0;margin-top:2px';
   cell1Label.textContent = 'Entry Cost Today';
   cell1.appendChild(cell1Val);
   cell1.appendChild(cell1Label);
@@ -287,7 +283,7 @@ export function showExitIntentPopup() {
   cell2Val.style.cssText = 'font-size:20px;font-weight:900;color:#a78bfa';
   cell2Val.textContent = '90%';
   const cell2Label = document.createElement('div');
-  cell2Label.style.cssText = 'font-size:11px;color:#7c6fa0;margin-top:2px';
+  cell2Label.style.cssText = 'font-size:13px;color:#7c6fa0;margin-top:2px';
   cell2Label.textContent = 'Profit Split';
   cell2.appendChild(cell2Val);
   cell2.appendChild(cell2Label);
@@ -303,14 +299,6 @@ export function showExitIntentPopup() {
   dealsBtn.textContent = '🔥 Explore Prop Firm Deals';
   popup.appendChild(dealsBtn);
 
-  const champEl = document.createElement('a') as HTMLAnchorElement;
-  champEl.id = 'pfm-exit-champ';
-  champEl.className = 'pfm-btn-gold';
-  champEl.target = '_blank';
-  champEl.rel = 'noopener noreferrer';
-  champEl.textContent = '🏆 Join Free Championship';
-  popup.appendChild(champEl);
-
   const closeBtn = document.createElement('button');
   closeBtn.id = 'pfm-exit-close';
   closeBtn.className = 'pfm-btn-o';
@@ -318,14 +306,12 @@ export function showExitIntentPopup() {
   closeBtn.textContent = 'No thanks, I\'ll leave';
   popup.appendChild(closeBtn);
 
-  champEl.href = safeUrl(PLATFORMS.championship);
   bindClose();
   document.getElementById('pfm-exit-deals')!.onclick = () => {
     removeExistingPopup();
     trackClick('exit_popup_cta', 'firms');
     document.getElementById('filterSec')?.scrollIntoView({ behavior: 'smooth' });
   };
-  document.getElementById('pfm-exit-champ')?.addEventListener('click', () => { trackClick('exit_popup_cta', 'championship'); setTimeout(removeExistingPopup, 200); });
   document.getElementById('pfm-exit-close')!.onclick = removeExistingPopup;
 }
 

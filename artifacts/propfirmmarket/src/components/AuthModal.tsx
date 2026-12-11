@@ -235,7 +235,6 @@ export function UserAvatar({ user, onSignOut }: { user: AuthUser; onSignOut: () 
           <div className="uam-divider" />
           <button className="uam-item">👤 My Profile</button>
           <button className="uam-item">📌 Saved Firms</button>
-          <button className="uam-item">🏆 My Championship</button>
           <button className="uam-item">💰 Affiliate Earnings</button>
           <div className="uam-divider" />
           <button className="uam-item uam-signout" onClick={() => { onSignOut(); setOpen(false); }}>

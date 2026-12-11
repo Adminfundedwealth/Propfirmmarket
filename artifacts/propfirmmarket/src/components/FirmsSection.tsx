@@ -76,6 +76,8 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
 
   if (sort === 'price-asc') filtered = [...filtered].sort((a, b) => a.price - b.price);
   else if (sort === 'price-desc') filtered = [...filtered].sort((a, b) => b.price - a.price);
+  // Our own firm, FundedWealth, always comes first when it is in the results
+  filtered = [...filtered.filter(f => f.name === 'FundedWealth'), ...filtered.filter(f => f.name !== 'FundedWealth')];
 
   const resetAll = () => { setMarket('all'); setCtype('all'); setFeatures(new Set()); setPayment('all'); setInrTier('all'); setPlatform('all'); setFreeDemo(false); };
 
@@ -217,7 +219,7 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
             </div>
           </div>
           <div className="filter-ft">
-            <span style={{ fontSize: '10px', color: 'var(--t3)' }}>Sort:</span>
+            <span style={{ fontSize: '12px', color: 'var(--t3)' }}>Sort:</span>
             <select className="sort-sel" value={sort} onChange={e => setSort(e.target.value as Sort)}>
               <option value="price-asc">Price Low→High</option>
               <option value="price-desc">Price High→Low</option>
@@ -251,7 +253,7 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
 
                 <div className="fc-div"></div>
                 <div className="fc-met">
-                  <div className="fc-m"><span>Listed price</span><strong>${f.price === 0 ? 'Free' : f.price}</strong></div>
+                  <div className="fc-m"><span>Listed price</span><strong>{f.price === 0 ? 'Free' : `$${f.price}`}</strong></div>
                   <div className="fc-m"><span>Listed INR</span><strong>{f.inrPrice === 0 ? 'Free' : `₹${f.inrPrice.toLocaleString()}`}</strong></div>
                   <div className="fc-m"><span>Listed split</span><strong>{f.split}%</strong></div>
                   <div className="fc-m"><span>Challenge</span><strong>{f.ctype}</strong></div>
@@ -315,7 +317,7 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
                   <button className={`btn ${isSaved ? 'btn-g' : 'btn-o'}`} onClick={() => handleToggleSave(f.id)}>
                     {isSaved ? '✓ Saved' : '+ Save'}
                   </button>
-                  <button className="btn btn-o" style={{ fontSize: '11px', padding: '6px 10px' }} onClick={() => setExpandedId(isExpanded ? null : f.id)}>
+                  <button className="btn btn-o" style={{ fontSize: '13px', padding: '6px 10px' }} onClick={() => setExpandedId(isExpanded ? null : f.id)}>
                     {isExpanded ? '▲ Less' : '▼ Details'}
                   </button>
                 </div>

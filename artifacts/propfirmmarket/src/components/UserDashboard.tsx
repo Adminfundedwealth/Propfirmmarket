@@ -85,7 +85,7 @@ export function UserDashboard() {
                         <span>💸 {f.split}%</span>
                         <span>⚡ {f.payoutDays}d interval listed</span>
                       </div>
-                      <Link className="btn btn-g" href={getFirmPath(f)} style={{ fontSize: '11px', padding: '7px 12px', justifyContent: 'center' }}>View profile →</Link>
+                      <Link className="btn btn-g" href={getFirmPath(f)} style={{ fontSize: '13px', padding: '7px 12px', justifyContent: 'center' }}>View profile →</Link>
                     </div>
                   ))}
                 </div>

@@ -31,7 +31,6 @@ export function Footer({ onNavTo, onOpenAI }: Props) {
         <div className="ft-col">
           <h4>Features</h4>
           <ul className="ft-links">
-            <li><a onClick={() => onNavTo('tournament')}>Championship</a></li>
             <li><a onClick={() => onNavTo('games')}>Games</a></li>
             <li><a onClick={() => onNavTo('affiliate')}>Affiliate</a></li>
             <li><a onClick={onOpenAI}>AI Finder</a></li>
