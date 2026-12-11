@@ -18,69 +18,84 @@ const LISTING_TABS: { id: ListingTab; label: string; icon: string; list: Firm[] 
   { id: 'crypto', label: 'Crypto Listings', icon: '₿', list: TOP_CRYPTO },
 ];
 
-function PlatformBadge({ p }: { p: string }) {
-  const map: Record<string, { bg: string; text: string; label: string }> = {
-    'MT4': { bg: '#1a3c5e', text: '#60a5fa', label: 'MT4' },
-    'MT5': { bg: '#1a3c5e', text: '#60a5fa', label: 'MT5' },
-    'cTrader': { bg: '#1a3d0d', text: '#4ade80', label: 'cT' },
-    'NinjaTrader': { bg: '#2d1a0d', text: '#fb923c', label: 'NT' },
-    'Tradovate': { bg: '#2d0d1a', text: '#f472b6', label: 'TV' },
-    'Rithmic': { bg: '#1a0a3d', text: '#a78bfa', label: 'RM' },
-  };
-  const s = map[p] || { bg: '#1a1a1a', text: '#aaa', label: p.slice(0, 2) };
-  return (
-    <span className="rf-plat" style={{ background: s.bg, color: s.text }}>{s.label}</span>
-  );
+const MARKET_LABEL: Record<Firm['market'], string> = {
+  forex: 'Forex',
+  futures: 'Futures',
+  crypto: 'Crypto',
+  india: 'Indian Market',
+};
+
+const CHALLENGE_LABEL: Record<Firm['ctype'], string> = {
+  '1step': '1-Step',
+  '2step': '2-Step',
+  instant: 'Instant',
+  '24h': '24-Hour',
+};
+
+function yearsLabel(founded: number): string {
+  const years = new Date().getFullYear() - founded;
+  if (!founded || years <= 0) return 'New';
+  return years >= 10 ? '10+ years' : `${years} year${years === 1 ? '' : 's'}`;
 }
 
-function CopyBtn({ code }: { code: string }) {
+function PromoPill({ firm }: { firm: Firm }) {
   const [copied, setCopied] = useState(false);
-  const copy = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    navigator.clipboard.writeText(code).catch(() => {});
+  if (!hasListedPromoCode(firm)) {
+    return (
+      <Link className="pfl-promo pfl-promo-plain" href={getFirmPath(firm)}>
+        <span className="pfl-promo-top">View offer</span>
+      </Link>
+    );
+  }
+  const copy = () => {
+    navigator.clipboard.writeText(firm.code).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
   return (
-    <button className="rf-copy-btn" onClick={copy} title={`Copy code: ${code}`}>
-      {copied ? '✓' : '⧉'} {code}
+    <button className="pfl-promo" onClick={copy} title={`Copy code ${firm.code}`}>
+      <span className="pfl-promo-top">{copied ? 'Copied ✓' : 'Copy code'}</span>
+      <span className="pfl-promo-code">{firm.code}</span>
     </button>
   );
 }
 
-function TopFirmRow({ firm }: { firm: Firm }) {
+function TopFirmRow({ firm, rank }: { firm: Firm; rank: number }) {
+  const tier = rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '';
+  const highlights = firm.tags.slice(0, 3);
+  const more = firm.tags.length - highlights.length;
+  const platforms = firm.platforms.slice(0, 4);
   return (
-    <div className="rf-row">
-      <div className="rf-rank" aria-hidden="true">•</div>
-      <FirmLogo name={firm.name} abbr={firm.logo} color={firm.color} size={36} radius={10} />
-      <div className="rf-identity">
-        <Link className="rf-name" href={getFirmPath(firm)}>{firm.name}</Link>
-        <div className="rf-followers">{firm.market} · {firm.ctype} challenge</div>
+    <div className={`pfl-row ${tier}`}>
+      <div className="pfl-rank">{rank}</div>
+      <div className="pfl-firm">
+        <FirmLogo name={firm.name} abbr={firm.logo} color={firm.color} size={48} radius={12} firmId={firm.id} />
+        <div className="pfl-firm-text">
+          <Link className="pfl-name" href={getFirmPath(firm)}>{firm.name}</Link>
+          <div className="pfl-sub">{MARKET_LABEL[firm.market]} · {CHALLENGE_LABEL[firm.ctype]}</div>
+        </div>
       </div>
-      <div className="rf-rating-block">
-        <div className="rf-rating-num">{firm.price === 0 ? 'Free' : `$${firm.price}`}</div>
-        <div className="rf-reviews">{firm.inrPrice === 0 ? 'INR not listed' : `₹${firm.inrPrice.toLocaleString('en-IN')}`} · {firm.split}% split listed</div>
+      <div className="pfl-price">
+        <div className="pfl-strong">{firm.inrPrice > 0 ? `₹${firm.inrPrice.toLocaleString('en-IN')}` : firm.price === 0 ? 'Free' : `$${firm.price}`}</div>
+        <div className="pfl-muted">{firm.inrPrice > 0 && firm.price > 0 ? `$${firm.price} · ` : ''}from</div>
       </div>
-      <div className="rf-country">
-        <span className="rf-cc">{firm.market === 'india' ? 'INDIA' : firm.market.toUpperCase()}</span>
+      <div className="pfl-split">
+        <div className="pfl-strong">{firm.split}%</div>
+        <div className="pfl-muted">payout {firm.payoutDays}d</div>
       </div>
-      <div className="rf-years">
-        <span className="rf-years-num">{firm.ctype}</span>
-        <span className="rf-years-lbl">challenge</span>
+      <div className="pfl-years">{yearsLabel(firm.founded)}</div>
+      <div className="pfl-assets">
+        {highlights.join(', ')}{more > 0 && <span className="pfl-more"> +{more}</span>}
       </div>
-      <div className="rf-assets">
-        {firm.features.includes('india') && <span className="rf-asset">India feature listed</span>}
-        {firm.features.includes('ea') && <span className="rf-asset">EA listed</span>}
-        {firm.freeDemo && <span className="rf-asset">Free demo listed</span>}
+      <div className="pfl-platforms">
+        {platforms.map((p) => (
+          <span key={p} className="pfl-plat" title={p}>{p.slice(0, 2).toUpperCase()}</span>
+        ))}
+        {firm.platforms.length > platforms.length && <span className="pfl-plat pfl-plat-more">+{firm.platforms.length - platforms.length}</span>}
       </div>
-      <div className="rf-platforms">
-        {firm.platforms.map(p => <PlatformBadge key={p} p={p} />)}
-      </div>
-      <div className="rf-alloc">{firm.maxAllocation}</div>
-      <div className="rf-actions">
-        {hasListedPromoCode(firm) && <CopyBtn code={firm.code} />}
-        <Link className="rf-firm-btn" href={getFirmPath(firm)}>Profile →</Link>
-      </div>
+      <div className="pfl-alloc">{firm.maxAllocation}</div>
+      <div className="pfl-promo-cell"><PromoPill firm={firm} /></div>
+      <Link className="pfl-go" href={getFirmPath(firm)} aria-label={`Open ${firm.name} profile`}>→</Link>
     </div>
   );
 }
@@ -109,22 +124,21 @@ export function TopFirmsPreview() {
         ))}
       </div>
 
-      <div className="rf-header-row">
-        <div style={{ width: 28 }}></div>
-        <div style={{ width: 40 }}>Logo</div>
-        <div style={{ flex: 1 }}>Firm</div>
-        <div style={{ width: 120 }}>Listed terms</div>
-        <div style={{ width: 60 }}>Market</div>
-        <div style={{ width: 70 }}>Challenge</div>
-        <div style={{ flex: 1.2 }}>Profile tags</div>
-        <div style={{ width: 100 }}>Platforms</div>
-        <div style={{ width: 72 }}>Max Alloc</div>
-        <div style={{ width: 180, textAlign: 'right' }}>Listed code</div>
-      </div>
-
-      <div className="rf-list">
-        {list.map((f) => (
-          <TopFirmRow key={f.id} firm={f} />
+      <div className="pfl-table">
+        <div className="pfl-head">
+          <div>#</div>
+          <div>Firm</div>
+          <div>Price</div>
+          <div>Split / payout</div>
+          <div>Years</div>
+          <div>Highlights</div>
+          <div>Platforms</div>
+          <div>Max allocation</div>
+          <div>Promo</div>
+          <div>Actions</div>
+        </div>
+        {list.map((f, i) => (
+          <TopFirmRow key={f.id} firm={f} rank={i + 1} />
         ))}
       </div>
     </section>

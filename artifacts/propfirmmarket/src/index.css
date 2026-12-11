@@ -2931,3 +2931,39 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
   .pf-firm-card-actions > * { flex: 1 1 100%; }
   .filter-hd { align-items: flex-start; flex-wrap: wrap; }
 }
+
+/* Partner firm listings: ranked table */
+.pfl-table { display: flex; flex-direction: column; gap: 8px; overflow-x: auto; }
+.pfl-head, .pfl-row { display: grid; grid-template-columns: 34px minmax(220px, 1.6fr) 110px 110px 90px minmax(160px, 1.4fr) 130px 110px 130px 48px; align-items: center; gap: 14px; min-width: 1180px; }
+.pfl-head { padding: 6px 18px; font-size: 12px; font-weight: 600; color: var(--t3); }
+.pfl-row { padding: 16px 18px; background: var(--card); border: 1px solid var(--bdr); border-radius: 14px; transition: .2s; }
+.pfl-row:hover { border-color: var(--bdr2); transform: translateY(-1px); }
+.pfl-row.gold { background: linear-gradient(90deg, rgba(251,191,36,.16), rgba(251,191,36,.03) 60%, var(--card)); border-color: rgba(251,191,36,.25); }
+.pfl-row.silver { background: linear-gradient(90deg, rgba(148,184,200,.16), rgba(148,184,200,.03) 60%, var(--card)); border-color: rgba(148,184,200,.22); }
+.pfl-row.bronze { background: linear-gradient(90deg, rgba(249,115,22,.16), rgba(249,115,22,.03) 60%, var(--card)); border-color: rgba(249,115,22,.22); }
+.pfl-rank { font-family: 'Space Grotesk'; font-size: 16px; font-weight: 800; color: var(--t2); text-align: center; }
+.pfl-row.gold .pfl-rank { color: var(--gold); }
+.pfl-row.silver .pfl-rank { color: #c9d6df; }
+.pfl-row.bronze .pfl-rank { color: var(--orange); }
+.pfl-firm { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pfl-firm-text { min-width: 0; }
+.pfl-name { display: block; font-family: 'Space Grotesk'; font-size: 16px; font-weight: 800; color: var(--t1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pfl-name:hover { color: var(--g1); }
+.pfl-sub, .pfl-muted { font-size: 12px; color: var(--t3); margin-top: 2px; }
+.pfl-strong { font-family: 'Space Grotesk'; font-size: 16px; font-weight: 800; color: var(--t1); }
+.pfl-years { font-size: 14px; font-weight: 700; color: var(--t1); }
+.pfl-assets { font-size: 13px; font-weight: 600; color: var(--t1); line-height: 1.4; }
+.pfl-more { color: var(--g1); font-weight: 700; }
+.pfl-platforms { display: flex; }
+.pfl-plat { width: 30px; height: 30px; margin-left: -6px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; color: var(--t1); background: var(--bg3); border: 2px solid var(--card); }
+.pfl-plat:first-child { margin-left: 0; }
+.pfl-plat-more { color: var(--t2); }
+.pfl-alloc { font-family: 'Space Grotesk'; font-size: 15px; font-weight: 800; color: var(--t1); }
+.pfl-promo { display: flex; flex-direction: column; align-items: stretch; width: 120px; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--g1); background: rgba(0,232,123,.08); cursor: pointer; padding: 0; text-align: center; font-family: inherit; }
+.pfl-promo-top { padding: 6px 8px; font-size: 12px; font-weight: 800; color: var(--g1); }
+.pfl-promo-code { padding: 5px 8px; font-size: 11px; font-weight: 900; letter-spacing: .5px; color: #03130b; background: var(--g1); }
+.pfl-promo:hover { box-shadow: 0 0 16px rgba(0,232,123,.25); }
+.pfl-promo-plain { border-color: var(--bdr2); background: transparent; }
+.pfl-promo-plain .pfl-promo-top { color: var(--t2); padding: 9px 8px; }
+.pfl-go { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid var(--bdr2); color: var(--t1); font-size: 16px; }
+.pfl-go:hover { background: rgba(0,232,123,.1); color: var(--g1); }
