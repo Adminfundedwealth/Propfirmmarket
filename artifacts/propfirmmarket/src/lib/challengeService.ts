@@ -1,7 +1,7 @@
 import { firms, type Firm } from '../data/firms';
 import { getFirmPath, normalizeFirmSlug } from './firmService';
 
-interface ChallengeRuleProfileSource {
+export interface ChallengeRuleProfileSource {
   firmId: number;
   profitTarget1: number;
   profitTarget2: number | null;
@@ -69,7 +69,7 @@ export interface ChallengeRepository {
   getBySlug(slug: string): Promise<PublicChallenge | undefined>;
 }
 
-const challengeRuleProfiles: ChallengeRuleProfileSource[] = [
+export const challengeRuleProfiles: ChallengeRuleProfileSource[] = [
   { firmId: 1, profitTarget1: 10, profitTarget2: 5, dailyDrawdown: 5, maxDrawdown: 10, minTradeDays: 4, maxTradeDays: null, leverageFx: '1:100', newsTrading: true, weekendHold: true, resetFee: 49, refundable: true, activationFee: 0 },
   { firmId: 2, profitTarget1: 8, profitTarget2: 5, dailyDrawdown: 5, maxDrawdown: 12, minTradeDays: 3, maxTradeDays: null, leverageFx: '1:100', newsTrading: true, weekendHold: true, resetFee: 39, refundable: true, activationFee: 0 },
   { firmId: 3, profitTarget1: 0, profitTarget2: null, dailyDrawdown: 3, maxDrawdown: 6, minTradeDays: 0, maxTradeDays: null, leverageFx: '1:30', newsTrading: true, weekendHold: false, resetFee: null, refundable: false, activationFee: 0 },
