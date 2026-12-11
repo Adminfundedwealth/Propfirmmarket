@@ -1,14 +1,15 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
 import blogRouter from "./blog.js";
-import dealsRouter from "./deals.js";
+import { createCatalogRouter } from "./catalog";
 import sitemapRouter from "./sitemap.js";
+import { catalogRepo } from "../lib/catalog-instance";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(blogRouter);
-router.use(dealsRouter);
+router.use(createCatalogRouter(catalogRepo));
 router.use(sitemapRouter);
 
 export default router;

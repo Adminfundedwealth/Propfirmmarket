@@ -1,0 +1,349 @@
+import type { pool as workspacePool } from "@workspace/db";
+
+/** pg Pool type, taken from @workspace/db so this package needs no pg dependency. */
+export type DbPool = NonNullable<typeof workspacePool>;
+
+type Market = "forex" | "futures" | "crypto" | "india";
+type StepType = "1step" | "2step" | "instant" | "24h";
+type RiskProfile = "conservative" | "moderate" | "aggressive";
+type ExperienceLevel = "beginner" | "intermediate" | "expert";
+
+/** pg returns numeric columns as strings. */
+type Num = number | string | null;
+
+/** Mirrors the frontend `Firm` (artifacts/propfirmmarket/src/data/firms.ts) plus slug and logoUrl. */
+export interface PublicFirm {
+  id: number;
+  name: string;
+  logo: string;
+  color: string;
+  market: Market;
+  ctype: StepType;
+  price: number;
+  inrPrice: number;
+  split: number;
+  maxAccount: string;
+  code: string;
+  aff: string;
+  tags: string[];
+  features: string[];
+  payment: string[];
+  indiaBanned: boolean;
+  payoutDays: number;
+  founded: number;
+  profileTags: string[];
+  riskProfile: RiskProfile;
+  strategies: string[];
+  experienceLevel: ExperienceLevel;
+  platforms: string[];
+  freeDemo: boolean;
+  scalingPlan: string;
+  countries: string[];
+  maxAllocation: string;
+  slug: string;
+  logoUrl: string | undefined;
+}
+
+/** Mirrors the frontend `ChallengeRuleProfileSource` (src/lib/challengeService.ts). */
+export interface PublicProfile {
+  firmId: number;
+  profitTarget1: number;
+  profitTarget2: number | null;
+  dailyDrawdown: number;
+  maxDrawdown: number;
+  minTradeDays: number | null;
+  maxTradeDays: number | null;
+  leverageFx: string;
+  newsTrading: boolean;
+  weekendHold: boolean;
+  resetFee: number | null;
+  refundable: boolean;
+  activationFee: number;
+}
+
+export type Catalog = {
+  firms: PublicFirm[];
+  profiles: PublicProfile[];
+  generatedAt: string;
+};
+
+export type ClickInput = {
+  slug: string;
+  kind: "visit" | "copy_code";
+  /** Set when already known (the /go redirect); otherwise resolved from slug. */
+  firmId?: string;
+  code?: string;
+  pagePath?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  referrer?: string;
+};
+
+export interface CatalogRepo {
+  getCatalog(): Promise<Catalog>;
+  findRedirect(slug: string): Promise<{ firmId: string; url: string } | null>;
+  insertClick(c: ClickInput): Promise<void>;
+}
+
+/** Row of the `public_firms` view (columns used here). */
+export interface FirmRow {
+  id: string;
+  legacy_id: number | null;
+  slug: string;
+  name: string;
+  logo_abbr: string | null;
+  brand_color: string | null;
+  logo_path: string | null;
+  market: Market;
+  founded_year: number | null;
+  max_account: string | null;
+  max_allocation: string | null;
+  profit_split: Num;
+  payout_days: number | null;
+  payment_methods: string[] | null;
+  platforms: string[] | null;
+  features: string[] | null;
+  countries: string[] | null;
+  tags: string[] | null;
+  profile_tags: string[] | null;
+  strategies: string[] | null;
+  risk_profile: RiskProfile | null;
+  experience_level: ExperienceLevel | null;
+  free_demo: boolean | null;
+  scaling_plan: string | null;
+  india_banned: boolean | null;
+  step_type: StepType | null;
+  price_usd: Num;
+  price_inr: Num;
+  account_size: string | null;
+}
+
+/** Row of the `public_challenges` view (columns used here). */
+export interface ChallengeRow {
+  firm_legacy_id: number | null;
+  profit_target_1: Num;
+  profit_target_2: Num;
+  daily_drawdown: Num;
+  max_drawdown: Num;
+  min_trade_days: number | null;
+  max_trade_days: number | null;
+  leverage: string | null;
+  news_trading: boolean | null;
+  weekend_hold: boolean | null;
+  reset_fee: Num;
+  refundable: boolean | null;
+  activation_fee: Num;
+  is_headline: boolean | null;
+}
+
+/** Row of the `public_codes` view. `visibility` is not in the view; checked defensively. */
+export interface CodeRow {
+  firm_legacy_id: number | null;
+  code: string;
+  visibility?: "public" | "hidden";
+}
+
+export type CatalogRows = {
+  firms: FirmRow[];
+  challenges: ChallengeRow[];
+  codes: CodeRow[];
+};
+
+export type BuildCatalogOptions = {
+  supabaseUrl?: string;
+  now?: () => Date;
+};
+
+function num(v: Num | undefined, fallback: number): number {
+  if (v === null || v === undefined || v === "") return fallback;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function numOrNull(v: Num | undefined): number | null {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+function logoUrlFor(logoPath: string | null, supabaseUrl?: string): string | undefined {
+  if (!logoPath || !supabaseUrl) return undefined;
+  const base = supabaseUrl.replace(/\/+$/, "");
+  return `${base}/storage/v1/object/public/firm-logos/${logoPath.replace(/^\/+/, "")}`;
+}
+
+function toProfile(firmId: number, c: ChallengeRow): PublicProfile {
+  return {
+    firmId,
+    profitTarget1: num(c.profit_target_1, 0),
+    profitTarget2: numOrNull(c.profit_target_2),
+    dailyDrawdown: num(c.daily_drawdown, 0),
+    maxDrawdown: num(c.max_drawdown, 0),
+    minTradeDays: c.min_trade_days ?? null,
+    maxTradeDays: c.max_trade_days ?? null,
+    leverageFx: c.leverage ?? "",
+    newsTrading: c.news_trading ?? false,
+    weekendHold: c.weekend_hold ?? false,
+    resetFee: numOrNull(c.reset_fee),
+    refundable: c.refundable ?? false,
+    activationFee: num(c.activation_fee, 0),
+  };
+}
+
+/**
+ * Pure mapping from view rows to the public catalog. Firms without a legacy_id
+ * are skipped (the frontend keys everything by the numeric id). The raw
+ * affiliate URL is never copied: `aff` always points at the /go redirect.
+ */
+export function buildCatalog(rows: CatalogRows, opts: BuildCatalogOptions = {}): Catalog {
+  const now = opts.now ?? (() => new Date());
+
+  const firstCode = new Map<number, string>();
+  for (const c of rows.codes) {
+    if (c.visibility === "hidden" || c.firm_legacy_id === null) continue;
+    if (!firstCode.has(c.firm_legacy_id)) firstCode.set(c.firm_legacy_id, c.code);
+  }
+
+  const firms: PublicFirm[] = [];
+  for (const f of rows.firms) {
+    if (f.legacy_id === null || f.legacy_id === undefined) continue;
+    firms.push({
+      id: f.legacy_id,
+      name: f.name,
+      logo: f.logo_abbr ?? f.name.slice(0, 2).toUpperCase(),
+      color: f.brand_color ?? "#1a3c5e",
+      market: f.market,
+      ctype: f.step_type ?? "2step",
+      price: num(f.price_usd, 0),
+      inrPrice: num(f.price_inr, 0),
+      split: num(f.profit_split, 0),
+      maxAccount: f.account_size ?? f.max_account ?? "",
+      code: firstCode.get(f.legacy_id) ?? "",
+      aff: `/go/${f.slug}`,
+      tags: f.tags ?? [],
+      features: f.features ?? [],
+      payment: f.payment_methods ?? [],
+      indiaBanned: f.india_banned ?? false,
+      payoutDays: f.payout_days ?? 0,
+      founded: f.founded_year ?? 0,
+      profileTags: f.profile_tags ?? [],
+      riskProfile: f.risk_profile ?? "moderate",
+      strategies: f.strategies ?? [],
+      experienceLevel: f.experience_level ?? "intermediate",
+      platforms: f.platforms ?? [],
+      freeDemo: f.free_demo ?? false,
+      scalingPlan: f.scaling_plan ?? "",
+      countries: f.countries ?? [],
+      maxAllocation: f.max_allocation ?? "",
+      slug: f.slug,
+      logoUrl: logoUrlFor(f.logo_path, opts.supabaseUrl),
+    });
+  }
+
+  // One rule profile per firm: the headline challenge, else the first published one.
+  const chosen = new Map<number, ChallengeRow>();
+  for (const c of rows.challenges) {
+    if (c.firm_legacy_id === null) continue;
+    const prev = chosen.get(c.firm_legacy_id);
+    if (!prev || (c.is_headline && !prev.is_headline)) chosen.set(c.firm_legacy_id, c);
+  }
+  const firmIds = new Set(firms.map((f) => f.id));
+  const profiles: PublicProfile[] = [];
+  for (const [firmId, c] of chosen) {
+    if (firmIds.has(firmId)) profiles.push(toProfile(firmId, c));
+  }
+
+  return { firms, profiles, generatedAt: now().toISOString() };
+}
+
+function unavailable(): never {
+  throw new Error("catalog database not configured (DATABASE_URL unset)");
+}
+
+/**
+ * Postgres-backed repo. Reads only the public_* views, plus the column-granted
+ * (id, slug, affiliate_url, status) on firms for the redirect, and inserts clicks.
+ * With no pool every method throws so callers fall back.
+ */
+export function createPgCatalogRepo(
+  pool: DbPool | null,
+  opts: { supabaseUrl?: string } = {},
+): CatalogRepo {
+  return {
+    async getCatalog() {
+      if (!pool) unavailable();
+      const [firms, challenges, codes] = await Promise.all([
+        pool.query<FirmRow>(
+          `select id, legacy_id, slug, name, logo_abbr, brand_color, logo_path, market,
+                  founded_year, max_account, max_allocation, profit_split, payout_days,
+                  payment_methods, platforms, features, countries, tags, profile_tags,
+                  strategies, risk_profile, experience_level, free_demo, scaling_plan,
+                  india_banned, step_type, price_usd, price_inr, account_size
+             from public.public_firms
+            order by sort_pin asc nulls last, legacy_id asc nulls last, name asc`,
+        ),
+        pool.query<ChallengeRow>(
+          `select firm_legacy_id, profit_target_1, profit_target_2, daily_drawdown,
+                  max_drawdown, min_trade_days, max_trade_days, leverage, news_trading,
+                  weekend_hold, reset_fee, refundable, activation_fee, is_headline
+             from public.public_challenges
+            order by firm_legacy_id, is_headline desc nulls last, price_usd asc nulls last`,
+        ),
+        pool.query<CodeRow>(
+          `select firm_legacy_id, code
+             from public.public_codes
+            where valid_until is null or valid_until >= current_date
+            order by firm_legacy_id, is_exclusive desc, code`,
+        ),
+      ]);
+      return buildCatalog(
+        { firms: firms.rows, challenges: challenges.rows, codes: codes.rows },
+        { supabaseUrl: opts.supabaseUrl },
+      );
+    },
+
+    async findRedirect(slug) {
+      if (!pool) unavailable();
+      const { rows } = await pool.query<{ id: string; affiliate_url: string | null }>(
+        `select id, affiliate_url from public.firms
+          where slug = $1 and status = 'published'
+          limit 1`,
+        [slug],
+      );
+      const row = rows[0];
+      if (!row || !row.affiliate_url) return null;
+      return { firmId: row.id, url: row.affiliate_url };
+    },
+
+    async insertClick(c) {
+      if (!pool) unavailable();
+      const values = [
+        c.kind,
+        c.code ?? null,
+        c.pagePath ?? null,
+        c.utmSource ?? null,
+        c.utmMedium ?? null,
+        c.utmCampaign ?? null,
+        c.referrer ?? null,
+      ];
+      if (c.firmId) {
+        await pool.query(
+          `insert into public.clicks
+             (firm_id, kind, code, page_path, utm_source, utm_medium, utm_campaign, referrer)
+           values ($8, $1::public.click_kind, $2, $3, $4, $5, $6, $7)`,
+          [...values, c.firmId],
+        );
+        return;
+      }
+      await pool.query(
+        `insert into public.clicks
+           (firm_id, kind, code, page_path, utm_source, utm_medium, utm_campaign, referrer)
+         select f.id, $1::public.click_kind, $2::text, $3::text, $4::text, $5::text, $6::text, $7::text
+           from public.firms f
+          where f.slug = $8 and f.status = 'published'`,
+        [...values, c.slug],
+      );
+    },
+  };
+}

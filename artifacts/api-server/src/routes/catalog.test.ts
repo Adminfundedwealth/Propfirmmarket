@@ -1,0 +1,322 @@
+import express from "express";
+import request from "supertest";
+import { describe, expect, it, vi } from "vitest";
+import {
+  buildCatalog,
+  type Catalog,
+  type CatalogRepo,
+  type ChallengeRow,
+  type ClickInput,
+  type CodeRow,
+  type FirmRow,
+} from "../lib/catalog-repo";
+import { createCatalogRouter, createGoRouter } from "./catalog";
+
+function firmRow(overrides: Partial<FirmRow> = {}): FirmRow {
+  return {
+    id: "uuid-ftmo",
+    legacy_id: 1,
+    slug: "ftmo",
+    name: "FTMO",
+    logo_abbr: "FT",
+    brand_color: "#1a3c5e",
+    logo_path: null,
+    market: "forex",
+    founded_year: 2015,
+    max_account: "$200K",
+    max_allocation: "$400K",
+    profit_split: "90",
+    payout_days: 2,
+    payment_methods: ["card", "crypto"],
+    platforms: ["mt5"],
+    features: ["ea"],
+    countries: ["india"],
+    tags: ["2-Step"],
+    profile_tags: ["swing"],
+    strategies: ["swing"],
+    risk_profile: "conservative",
+    experience_level: "intermediate",
+    free_demo: true,
+    scaling_plan: "Scale up",
+    india_banned: false,
+    step_type: "2step",
+    price_usd: "155",
+    price_inr: "12900",
+    account_size: "$100K",
+    ...overrides,
+  };
+}
+
+function challengeRow(overrides: Partial<ChallengeRow> = {}): ChallengeRow {
+  return {
+    firm_legacy_id: 1,
+    profit_target_1: "10",
+    profit_target_2: "5",
+    daily_drawdown: "5",
+    max_drawdown: "10",
+    min_trade_days: 4,
+    max_trade_days: null,
+    leverage: "1:100",
+    news_trading: true,
+    weekend_hold: true,
+    reset_fee: "49",
+    refundable: true,
+    activation_fee: "0",
+    is_headline: true,
+    ...overrides,
+  };
+}
+
+function sampleCatalog(): Catalog {
+  return buildCatalog(
+    {
+      firms: [firmRow(), firmRow({ id: "uuid-b", legacy_id: 2, slug: "b", name: "B" })],
+      challenges: [challengeRow()],
+      codes: [{ firm_legacy_id: 1, code: "MARKET50" }],
+    },
+    { now: () => new Date("2026-12-11T00:00:00Z") },
+  );
+}
+
+function fakeRepo(overrides: Partial<CatalogRepo> = {}): CatalogRepo {
+  return {
+    getCatalog: vi.fn(async () => sampleCatalog()),
+    findRedirect: vi.fn(async (slug: string) =>
+      slug === "ftmo" ? { firmId: "uuid-ftmo", url: "https://x.com/?ref=1" } : null,
+    ),
+    insertClick: vi.fn(async (_c: ClickInput) => {}),
+    ...overrides,
+  };
+}
+
+function apiApp(repo: CatalogRepo, now: () => number = Date.now) {
+  const app = express();
+  app.use(express.json());
+  app.use("/api", createCatalogRouter(repo, now));
+  return app;
+}
+
+function goApp(repo: CatalogRepo) {
+  const app = express();
+  app.use("/go", createGoRouter(repo));
+  return app;
+}
+
+describe("buildCatalog", () => {
+  it("maps a firm row to the frontend Firm shape", () => {
+    const catalog = sampleCatalog();
+    const ftmo = catalog.firms[0];
+    expect(ftmo).toEqual({
+      id: 1,
+      name: "FTMO",
+      logo: "FT",
+      color: "#1a3c5e",
+      market: "forex",
+      ctype: "2step",
+      price: 155,
+      inrPrice: 12900,
+      split: 90,
+      maxAccount: "$100K",
+      code: "MARKET50",
+      aff: "/go/ftmo",
+      tags: ["2-Step"],
+      features: ["ea"],
+      payment: ["card", "crypto"],
+      indiaBanned: false,
+      payoutDays: 2,
+      founded: 2015,
+      profileTags: ["swing"],
+      riskProfile: "conservative",
+      strategies: ["swing"],
+      experienceLevel: "intermediate",
+      platforms: ["mt5"],
+      freeDemo: true,
+      scalingPlan: "Scale up",
+      countries: ["india"],
+      maxAllocation: "$400K",
+      slug: "ftmo",
+      logoUrl: undefined,
+    });
+    expect(catalog.firms[1].code).toBe("");
+    expect(catalog.generatedAt).toBe("2026-12-11T00:00:00.000Z");
+  });
+
+  it("falls back to max_account and builds the storage logo url", () => {
+    const catalog = buildCatalog(
+      {
+        firms: [firmRow({ account_size: null, logo_path: "ftmo.png" })],
+        challenges: [],
+        codes: [],
+      },
+      { supabaseUrl: "https://supabase.example.com/" },
+    );
+    expect(catalog.firms[0].maxAccount).toBe("$200K");
+    expect(catalog.firms[0].logoUrl).toBe(
+      "https://supabase.example.com/storage/v1/object/public/firm-logos/ftmo.png",
+    );
+  });
+
+  it("maps the headline challenge to a rule profile keyed by legacy id", () => {
+    const catalog = buildCatalog({
+      firms: [firmRow()],
+      challenges: [
+        challengeRow({ is_headline: false, profit_target_1: "8" }),
+        challengeRow(),
+      ],
+      codes: [],
+    });
+    expect(catalog.profiles).toEqual([
+      {
+        firmId: 1,
+        profitTarget1: 10,
+        profitTarget2: 5,
+        dailyDrawdown: 5,
+        maxDrawdown: 10,
+        minTradeDays: 4,
+        maxTradeDays: null,
+        leverageFx: "1:100",
+        newsTrading: true,
+        weekendHold: true,
+        resetFee: 49,
+        refundable: true,
+        activationFee: 0,
+      },
+    ]);
+  });
+
+  it("never exposes the raw affiliate url", () => {
+    const row = { ...firmRow(), affiliate_url: "https://secret.example/?aff=9" } as FirmRow;
+    const json = JSON.stringify(buildCatalog({ firms: [row], challenges: [], codes: [] }));
+    expect(json).not.toContain("secret.example");
+  });
+});
+
+describe("GET /api/catalog", () => {
+  it("catalog returns published firms", async () => {
+    const res = await request(apiApp(fakeRepo())).get("/api/catalog");
+    expect(res.status).toBe(200);
+    expect(res.body.firms.length).toBe(2);
+    expect(res.headers["cache-control"]).toBe("public, max-age=60");
+  });
+
+  it("catalog never contains hidden codes", async () => {
+    const codes: CodeRow[] = [
+      { firm_legacy_id: 1, code: "SECRETHIDDEN", visibility: "hidden" },
+      { firm_legacy_id: 1, code: "PUBLIC10", visibility: "public" },
+    ];
+    const repo = fakeRepo({
+      getCatalog: vi.fn(async () =>
+        buildCatalog({ firms: [firmRow()], challenges: [], codes }),
+      ),
+    });
+    const res = await request(apiApp(repo)).get("/api/catalog");
+    expect(res.status).toBe(200);
+    expect(res.text).not.toContain("SECRETHIDDEN");
+    expect(res.body.firms[0].code).toBe("PUBLIC10");
+  });
+
+  it("catalog cached for 60s", async () => {
+    let t = 1_000_000;
+    const repo = fakeRepo();
+    const app = apiApp(repo, () => t);
+    await request(app).get("/api/catalog");
+    t += 30_000;
+    await request(app).get("/api/catalog");
+    expect(repo.getCatalog).toHaveBeenCalledTimes(1);
+    t += 31_000;
+    await request(app).get("/api/catalog");
+    expect(repo.getCatalog).toHaveBeenCalledTimes(2);
+  });
+
+  it("catalog returns 503 when repo throws", async () => {
+    const repo = fakeRepo({
+      getCatalog: vi.fn(async () => {
+        throw new Error("db down");
+      }),
+    });
+    const res = await request(apiApp(repo)).get("/api/catalog");
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ error: "catalog_unavailable" });
+  });
+
+  it("serves stale cache when repo throws", async () => {
+    let t = 1_000_000;
+    const getCatalog = vi
+      .fn<() => Promise<Catalog>>()
+      .mockResolvedValueOnce(sampleCatalog())
+      .mockRejectedValue(new Error("db down"));
+    const app = apiApp(fakeRepo({ getCatalog }), () => t);
+    await request(app).get("/api/catalog");
+    t += 120_000;
+    const res = await request(app).get("/api/catalog");
+    expect(getCatalog).toHaveBeenCalledTimes(2);
+    expect(res.status).toBe(200);
+    expect(res.body.firms.length).toBe(2);
+  });
+});
+
+describe("POST /api/clicks", () => {
+  it("records a copy_code click", async () => {
+    const repo = fakeRepo();
+    const res = await request(apiApp(repo))
+      .post("/api/clicks")
+      .send({ slug: "ftmo", kind: "copy_code", code: "MARKET50", page: "/firms/ftmo" });
+    expect(res.status).toBe(204);
+    expect(repo.insertClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        slug: "ftmo",
+        kind: "copy_code",
+        code: "MARKET50",
+        pagePath: "/firms/ftmo",
+      }),
+    );
+  });
+
+  it("clicks rejects bad kind", async () => {
+    const repo = fakeRepo();
+    const res = await request(apiApp(repo))
+      .post("/api/clicks")
+      .send({ slug: "ftmo", kind: "visit" });
+    expect(res.status).toBe(400);
+    expect(repo.insertClick).not.toHaveBeenCalled();
+  });
+});
+
+describe("GET /go/:slug", () => {
+  it("go redirects to affiliate url with utm", async () => {
+    const repo = fakeRepo();
+    const res = await request(goApp(repo))
+      .get("/go/ftmo?utm_source=yt&other=1")
+      .set("Referer", "https://propfirmmarket.in/compare?x=1");
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe("https://x.com/?ref=1&utm_source=yt");
+    expect(repo.insertClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        slug: "ftmo",
+        firmId: "uuid-ftmo",
+        kind: "visit",
+        pagePath: "/compare",
+        utmSource: "yt",
+      }),
+    );
+  });
+
+  it("go unknown slug redirects home", async () => {
+    const repo = fakeRepo();
+    const res = await request(goApp(repo)).get("/go/nope");
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe("/#firms");
+    expect(repo.insertClick).not.toHaveBeenCalled();
+  });
+
+  it("go redirects even if click insert fails", async () => {
+    const repo = fakeRepo({
+      insertClick: vi.fn(async () => {
+        throw new Error("insert failed");
+      }),
+    });
+    const res = await request(goApp(repo)).get("/go/ftmo");
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe("https://x.com/?ref=1");
+  });
+});
