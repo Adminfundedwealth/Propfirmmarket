@@ -214,8 +214,7 @@ export function Hero({ onNavTo, onOpenAI, onSearch }: Props) {
         <span className="hero-year">2026</span>
       </h1>
       <p className="hero-sub">
-        Compare firm pricing, payout terms, and challenge structures in one place.<br />
-        <strong style={{ color: 'var(--gold)' }}>Public feature previews are clearly separated from live systems.</strong>
+        Compare firm pricing, payout terms, and challenge structures in one place.
       </p>
       <HeroSearch onSearch={onSearch} />
       <div className="hero-badges">
