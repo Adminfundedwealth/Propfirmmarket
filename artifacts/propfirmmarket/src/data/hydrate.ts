@@ -1,5 +1,5 @@
 import { firms, type Firm } from './firms';
-import { setRemoteProfiles } from './catalogStore';
+import { setCatalogMode, setRemoteProfiles, type CatalogMode } from './catalogStore';
 import type { ChallengeRuleProfileSource } from '../lib/challengeService';
 
 interface CatalogPayload {
@@ -10,15 +10,6 @@ interface CatalogPayload {
 // Bundled position of each firm id, captured before any hydration. Components rely on
 // array order (e.g. FundedWealth first), so remote firms are kept in this order.
 const bundledIndex = new Map(firms.map((firm, index) => [firm.id, index]));
-
-// Firms whose bundled data has a real affiliate URL. Only these are sent through /go:
-// /go redirects firms without an affiliate URL to the homepage, which would replace a
-// working firm-website link. Captured before hydration so both modes agree.
-const affiliateIds = new Set(firms.filter((firm) => /^https?:\/\//.test(firm.aff)).map((firm) => firm.id));
-
-export function hasAffiliateLink(firm: Pick<Firm, 'id'>): boolean {
-  return affiliateIds.has(firm.id);
-}
 
 /** Bundled ids keep their bundled order; unknown ids follow in catalog order. */
 export function orderLikeBundled(remote: Firm[]): Firm[] {
@@ -31,12 +22,18 @@ export function orderLikeBundled(remote: Firm[]): Firm[] {
 /**
  * Loads the live catalog and swaps it into the shared `firms` array in place, so every
  * module that imported `firms` sees it. Any failure (timeout, non-200, bad or empty
- * payload) keeps the bundled data.
+ * payload) keeps the bundled data. The result is also recorded via setCatalogMode.
  */
 export async function hydrateCatalog(
   fetchImpl: typeof fetch = fetch,
   timeoutMs = 3000,
-): Promise<'remote' | 'fallback'> {
+): Promise<CatalogMode> {
+  const mode = await loadCatalog(fetchImpl, timeoutMs);
+  setCatalogMode(mode);
+  return mode;
+}
+
+async function loadCatalog(fetchImpl: typeof fetch, timeoutMs: number): Promise<CatalogMode> {
   const controller = typeof AbortController === 'undefined' ? undefined : new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<null>((resolve) => {

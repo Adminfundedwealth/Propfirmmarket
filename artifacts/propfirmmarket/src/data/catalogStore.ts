@@ -10,3 +10,16 @@ export function setRemoteProfiles(profiles: ChallengeRuleProfileSource[] | null)
 export function getRemoteProfiles(): ChallengeRuleProfileSource[] | null {
   return remoteProfiles;
 }
+
+export type CatalogMode = 'remote' | 'fallback';
+
+/** Result of hydrateCatalog(): 'remote' once /api/catalog loaded, else the bundled data is in use. */
+let catalogMode: CatalogMode = 'fallback';
+
+export function setCatalogMode(mode: CatalogMode): void {
+  catalogMode = mode;
+}
+
+export function getCatalogMode(): CatalogMode {
+  return catalogMode;
+}

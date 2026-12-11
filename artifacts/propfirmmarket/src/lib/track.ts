@@ -1,3 +1,6 @@
+import { getCatalogMode } from '../data/catalogStore';
+import { firmDomains } from '../data/firmDomains';
+
 /** Anything with a name and, when it came from the catalog, a slug. */
 export interface Trackable {
   name: string;
@@ -20,6 +23,19 @@ function slugOf(firm: Trackable): string {
 /** Outbound link through the tracked redirect. */
 export function goUrl(firm: Trackable): string {
   return `/go/${slugOf(firm)}`;
+}
+
+/**
+ * "Visit firm" link. With the live catalog every firm goes through /go, which records the
+ * visit and resolves the affiliate URL or website. On the bundled fallback (API/DB down,
+ * so /go cannot resolve) it links directly: the bundled affiliate URL, else the firm's
+ * domain, else '' (no link).
+ */
+export function visitUrl(firm: Trackable & { id: number; aff: string }): string {
+  if (getCatalogMode() === 'remote') return goUrl(firm);
+  if (/^https?:\/\//.test(firm.aff)) return firm.aff;
+  const domain = firmDomains[firm.id];
+  return domain ? `https://${domain}` : '';
 }
 
 /** Records a promo-code copy. Fire-and-forget; never throws. */

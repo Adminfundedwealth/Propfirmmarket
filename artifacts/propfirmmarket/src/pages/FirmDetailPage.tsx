@@ -10,8 +10,7 @@ import { analytics } from '@/lib/analytics';
 import { challengeService, type PublicChallenge } from '@/lib/challengeService';
 import { firmService, getFirmPath, getFirmSummary, hasListedPromoCode } from '@/lib/firmService';
 import { PlatformChip } from '../components/PlatformIcon';
-import { hasAffiliateLink } from '@/data/hydrate';
-import { goUrl, trackCopy } from '@/lib/track';
+import { trackCopy, visitUrl } from '@/lib/track';
 
 type FirmState =
   | { status: 'loading' }
@@ -76,7 +75,7 @@ export function FirmDetailPage() {
       source_page: analytics.getPreviousPagePath() || '/',
     });
   }, [state.status, firm, slug]);
-  const domain = firm ? firmDomains[firm.id] : undefined;
+  const visitHref = firm ? visitUrl(firm) : '';
 
   useEffect(() => {
     if (!firm) {
@@ -248,10 +247,10 @@ export function FirmDetailPage() {
                     <button type="button" className="btn btn-o" onClick={copyCode}>{codeCopied ? 'Code copied' : 'Copy code'}</button>
                   </div>
                 )}
-                {domain ? (
+                {visitHref ? (
                   <a
                     className="btn btn-g pf-full-button"
-                    href={hasAffiliateLink(firm) ? goUrl(firm) : `https://${domain}`}
+                    href={visitHref}
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => {

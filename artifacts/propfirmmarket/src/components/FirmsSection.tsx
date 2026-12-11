@@ -4,8 +4,7 @@ import { firms } from '../data/firms';
 import { FirmLogo, firmDomains } from './FirmLogo';
 import { getFirmPath, getFirmSummary, hasListedPromoCode } from '../lib/firmService';
 import { showAffiliatePopup } from '../utils/popup';
-import { hasAffiliateLink } from '../data/hydrate';
-import { goUrl } from '../lib/track';
+import { trackCopy, visitUrl } from '../lib/track';
 import { PlatformChip } from './PlatformIcon';
 
 function showToast(msg: string) {
@@ -14,6 +13,15 @@ function showToast(msg: string) {
   el.textContent = msg;
   el.classList.add('show');
   setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+/** Best-effort clipboard write: unsupported or denied clipboards are ignored. */
+function copyToClipboard(text: string) {
+  try {
+    void navigator.clipboard.writeText(text).catch(() => {});
+  } catch {
+    // navigator.clipboard is missing outside secure contexts.
+  }
 }
 
 type Market = 'all' | 'forex' | 'futures' | 'crypto' | 'india';
@@ -299,7 +307,11 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
                 )}
 
                 {hasListedPromoCode(f) ? (
-                  <button className="fc-code" type="button" onClick={() => showToast(`📋 Listed code "${f.code}" copied. Confirm it is active with the firm.`)}>
+                  <button className="fc-code" type="button" onClick={() => {
+                    copyToClipboard(f.code);
+                    trackCopy(f, f.code);
+                    showToast(`📋 Listed code "${f.code}" copied. Confirm it is active with the firm.`);
+                  }}>
                     <span className="fc-code-lbl">Listed promo code:</span>
                     <span className="fc-code-val">{f.code}</span>
                     <span className="fc-copy-btn">COPY</span>
@@ -312,7 +324,7 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
                     onClick={() => showAffiliatePopup(
                       f.name,
                       hasListedPromoCode(f) ? f.code : '',
-                      hasAffiliateLink(f) ? goUrl(f) : `https://${firmDomains[f.id] || 'propfirmmarket.com'}`
+                      visitUrl(f) || 'https://propfirmmarket.com'
                     )}
                     style={{ cursor: 'pointer' }}
                   >Visit Firm</a>

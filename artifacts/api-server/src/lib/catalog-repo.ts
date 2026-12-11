@@ -82,7 +82,8 @@ export type ClickInput = {
 
 export interface CatalogRepo {
   getCatalog(): Promise<Catalog>;
-  findRedirect(slug: string): Promise<{ firmId: string; url: string } | null>;
+  /** null when no published firm has this slug; url is null when the firm has no usable link. */
+  findRedirect(slug: string): Promise<{ firmId: string; url: string | null } | null>;
   insertClick(c: ClickInput): Promise<void>;
 }
 
@@ -279,13 +280,31 @@ export function buildCatalog(rows: CatalogRows, opts: BuildCatalogOptions = {}):
   return { firms, profiles, generatedAt: now().toISOString() };
 }
 
+function httpUrl(v: string | null | undefined): string | null {
+  if (!v) return null;
+  try {
+    const u = new URL(v);
+    return u.protocol === "http:" || u.protocol === "https:" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Redirect target: the affiliate URL if it is http(s), else the website URL, else null. */
+export function pickRedirectUrl(row: {
+  affiliate_url: string | null;
+  website_url: string | null;
+}): string | null {
+  return httpUrl(row.affiliate_url) ?? httpUrl(row.website_url);
+}
+
 function unavailable(): never {
   throw new Error("catalog database not configured (DATABASE_URL unset)");
 }
 
 /**
  * Postgres-backed repo. Reads only the public_* views, plus the column-granted
- * (id, slug, affiliate_url, status) on firms for the redirect, and inserts clicks.
+ * (id, slug, affiliate_url, website_url, status) on firms for the redirect, and inserts clicks.
  * With no pool every method throws so callers fall back.
  */
 export function createPgCatalogRepo(
@@ -327,15 +346,19 @@ export function createPgCatalogRepo(
 
     async findRedirect(slug) {
       if (!pool) unavailable();
-      const { rows } = await pool.query<{ id: string; affiliate_url: string | null }>(
-        `select id, affiliate_url from public.firms
+      const { rows } = await pool.query<{
+        id: string;
+        affiliate_url: string | null;
+        website_url: string | null;
+      }>(
+        `select id, affiliate_url, website_url from public.firms
           where slug = $1 and status = 'published'
           limit 1`,
         [slug],
       );
       const row = rows[0];
-      if (!row || !row.affiliate_url) return null;
-      return { firmId: row.id, url: row.affiliate_url };
+      if (!row) return null;
+      return { firmId: row.id, url: pickRedirectUrl(row) };
     },
 
     async insertClick(c) {

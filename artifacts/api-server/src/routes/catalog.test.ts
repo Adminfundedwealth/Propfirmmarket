@@ -3,6 +3,8 @@ import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import {
   buildCatalog,
+  createPgCatalogRepo,
+  type DbPool,
   type Catalog,
   type CatalogRepo,
   type ChallengeRow,
@@ -405,14 +407,92 @@ describe("GET /go/:slug", () => {
     expect(repo.insertClick).not.toHaveBeenCalled();
   });
 
-  it("go refuses non-http affiliate urls", async () => {
+  it("go refuses non-http urls but still records the visit", async () => {
     const repo = fakeRepo({
       findRedirect: vi.fn(async () => ({ firmId: "u", url: "javascript:alert(1)" })),
     });
     const res = await request(goApp(repo)).get("/go/ftmo");
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe("/#firms");
-    expect(repo.insertClick).not.toHaveBeenCalled();
+    expect(repo.insertClick).toHaveBeenCalledWith(
+      expect.objectContaining({ slug: "ftmo", firmId: "u", kind: "visit" }),
+    );
+  });
+
+  it("go records the visit and sends a firm with no url to /#firms", async () => {
+    const repo = fakeRepo({
+      findRedirect: vi.fn(async () => ({ firmId: "uuid-fw", url: null })),
+    });
+    const res = await request(goApp(repo)).get("/go/fundedwealth?utm_source=yt");
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe("/#firms");
+    expect(repo.insertClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        slug: "fundedwealth",
+        firmId: "uuid-fw",
+        kind: "visit",
+        utmSource: "yt",
+      }),
+    );
+  });
+
+  it("go redirects to the firm website when the repo resolves one", async () => {
+    const repo = fakeRepo({
+      findRedirect: vi.fn(async () => ({ firmId: "uuid-ftmo", url: "https://ftmo.com" })),
+    });
+    const res = await request(goApp(repo)).get("/go/ftmo?utm_source=yt");
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe("https://ftmo.com/?utm_source=yt");
+    expect(repo.insertClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("pg findRedirect", () => {
+  function repoWithRow(row: Record<string, unknown> | undefined) {
+    const query = vi.fn(async (_sql: string, _params?: unknown[]) => ({ rows: row ? [row] : [] }));
+    const repo = createPgCatalogRepo({ query } as unknown as DbPool);
+    return { repo, query };
+  }
+
+  it("selects both affiliate_url and website_url for a published firm", async () => {
+    const { repo, query } = repoWithRow(undefined);
+    await expect(repo.findRedirect("nope")).resolves.toBeNull();
+    const [sql, params] = query.mock.calls[0];
+    expect(sql).toMatch(/affiliate_url/);
+    expect(sql).toMatch(/website_url/);
+    expect(sql).toMatch(/status = 'published'/);
+    expect(params).toEqual(["nope"]);
+  });
+
+  it("prefers the affiliate url", async () => {
+    const { repo } = repoWithRow({
+      id: "u1",
+      affiliate_url: "https://aff.example/?ref=1",
+      website_url: "https://ftmo.com",
+    });
+    await expect(repo.findRedirect("ftmo")).resolves.toEqual({
+      firmId: "u1",
+      url: "https://aff.example/?ref=1",
+    });
+  });
+
+  it("uses the website url when there is no affiliate url", async () => {
+    const { repo } = repoWithRow({ id: "u1", affiliate_url: null, website_url: "https://ftmo.com" });
+    await expect(repo.findRedirect("ftmo")).resolves.toEqual({ firmId: "u1", url: "https://ftmo.com" });
+  });
+
+  it("skips a non-http affiliate url in favour of the website", async () => {
+    const { repo } = repoWithRow({
+      id: "u1",
+      affiliate_url: "javascript:alert(1)",
+      website_url: "https://ftmo.com",
+    });
+    await expect(repo.findRedirect("ftmo")).resolves.toEqual({ firmId: "u1", url: "https://ftmo.com" });
+  });
+
+  it("returns the firm with a null url when neither is usable", async () => {
+    const { repo } = repoWithRow({ id: "u1", affiliate_url: "", website_url: "not a url" });
+    await expect(repo.findRedirect("ftmo")).resolves.toEqual({ firmId: "u1", url: null });
   });
 
   it("go redirects even if click insert fails", async () => {

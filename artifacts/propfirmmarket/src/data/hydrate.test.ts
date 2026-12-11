@@ -143,19 +143,55 @@ describe('hydrateCatalog', () => {
   });
 });
 
-describe('hasAffiliateLink', () => {
-  it('is true only for firms with a bundled affiliate URL, before and after hydration', async () => {
-    const { firms, hydrateCatalog, hasAffiliateLink } = await load();
-    const fw = firms.find((f) => f.name === 'FundedWealth')!;
-    const ftmo = firms.find((f) => f.name === 'FTMO')!;
-    expect(hasAffiliateLink(fw)).toBe(true);
-    expect(hasAffiliateLink(ftmo)).toBe(false);
+describe('catalog mode', () => {
+  it('is fallback before hydration and remote after a good catalog', async () => {
+    const { firms, hydrateCatalog, getCatalogMode } = await load();
+    expect(getCatalogMode()).toBe('fallback');
+    const fetchImpl = vi.fn(async () => jsonResponse({ firms: [remoteFirm(firms[0])], profiles: [], generatedAt: 'x' }));
 
-    const fetchImpl = vi.fn(async () => jsonResponse({ firms: [remoteFirm(fw), remoteFirm(ftmo)], profiles: [], generatedAt: 'x' }));
     await hydrateCatalog(fetchImpl as unknown as typeof fetch);
 
-    expect(hasAffiliateLink(firms[0])).toBe(true);
-    expect(hasAffiliateLink(firms[1])).toBe(false);
+    expect(getCatalogMode()).toBe('remote');
+  });
+
+  it('stays fallback when the catalog fails', async () => {
+    const { hydrateCatalog, getCatalogMode } = await load();
+    const fetchImpl = vi.fn(async () => jsonResponse({ error: 'catalog_unavailable' }, 503));
+
+    await hydrateCatalog(fetchImpl as unknown as typeof fetch);
+
+    expect(getCatalogMode()).toBe('fallback');
+  });
+});
+
+describe('visitUrl', () => {
+  async function loadTrack() {
+    const mods = await load();
+    const track = await import('../lib/track');
+    return { ...mods, ...track };
+  }
+
+  it('remote mode sends every firm through /go', async () => {
+    const { firms, setCatalogMode, visitUrl } = await loadTrack();
+    setCatalogMode('remote');
+    const fw = firms.find((f) => f.name === 'FundedWealth')!;
+    const ftmo = firms.find((f) => f.name === 'FTMO')!;
+
+    expect(visitUrl({ ...fw, slug: 'fundedwealth' })).toBe('/go/fundedwealth');
+    expect(visitUrl({ ...ftmo, slug: 'ftmo' })).toBe('/go/ftmo');
+    expect(visitUrl({ id: 999999, name: 'No Domain Firm', aff: '/go/no-domain-firm' })).toBe('/go/no-domain-firm');
+  });
+
+  it('fallback mode uses the bundled affiliate url, else the firm domain, else empty', async () => {
+    const { firms, setCatalogMode, visitUrl } = await loadTrack();
+    setCatalogMode('fallback');
+    const fw = firms.find((f) => f.name === 'FundedWealth')!;
+    const ftmo = firms.find((f) => f.name === 'FTMO')!;
+
+    expect(fw.aff).toMatch(/^https:\/\//);
+    expect(visitUrl(fw)).toBe(fw.aff);
+    expect(visitUrl(ftmo)).toBe('https://ftmo.com');
+    expect(visitUrl({ id: 999999, name: 'No Domain Firm', aff: '#' })).toBe('');
   });
 });
 

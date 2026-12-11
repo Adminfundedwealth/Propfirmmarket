@@ -115,7 +115,10 @@ function refererPath(referer: string | undefined): string | undefined {
   }
 }
 
-/** GET /:slug → record a visit, then 302 to the firm's affiliate URL with utm_* appended. */
+/**
+ * GET /:slug → record a visit for any published firm, then 302 to its affiliate URL (else its
+ * website) with utm_* appended; /#firms when the slug is unknown or the firm has no usable URL.
+ */
 export function createGoRouter(repo: CatalogRepo): IRouter {
   const router = Router();
 
@@ -126,29 +129,30 @@ export function createGoRouter(repo: CatalogRepo): IRouter {
       res.redirect(302, FALLBACK_LOCATION);
       return;
     }
-    let target: { firmId: string; url: string } | null = null;
+    let target: { firmId: string; url: string | null } | null = null;
     try {
       target = await repo.findRedirect(slug);
     } catch (err) {
       logger.error({ err, slug }, "go: redirect lookup failed");
     }
 
+    if (!target) {
+      res.redirect(302, FALLBACK_LOCATION);
+      return;
+    }
+
     let location: URL | null = null;
-    if (target) {
+    if (target.url) {
       try {
         const parsed = new URL(target.url);
         if (parsed.protocol === "http:" || parsed.protocol === "https:") {
           location = parsed;
         } else {
-          logger.warn({ slug }, "go: affiliate url is not http(s)");
+          logger.warn({ slug }, "go: redirect url is not http(s)");
         }
       } catch {
-        logger.warn({ slug }, "go: affiliate url is not a valid URL");
+        logger.warn({ slug }, "go: redirect url is not a valid URL");
       }
-    }
-    if (!target || !location) {
-      res.redirect(302, FALLBACK_LOCATION);
-      return;
     }
 
     const utm: Record<string, string> = {};
@@ -157,7 +161,7 @@ export function createGoRouter(repo: CatalogRepo): IRouter {
       const v = queryString(req, key);
       if (v !== undefined) {
         utm[key] = v;
-        location.searchParams.set(key, v);
+        location?.searchParams.set(key, v);
       }
     }
 
@@ -177,7 +181,7 @@ export function createGoRouter(repo: CatalogRepo): IRouter {
       logger.error({ err, slug }, "go: click insert failed");
     }
 
-    res.redirect(302, location.toString());
+    res.redirect(302, location ? location.toString() : FALLBACK_LOCATION);
   });
 
   return router;
