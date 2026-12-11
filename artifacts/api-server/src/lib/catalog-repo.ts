@@ -145,10 +145,22 @@ export interface CodeRow {
   visibility?: "public" | "hidden";
 }
 
+/** Outbound links of a published firm (column-granted on `firms`); never sent to the client. */
+export interface LinkRow {
+  slug: string;
+  affiliate_url: string | null;
+  website_url: string | null;
+}
+
 export type CatalogRows = {
   firms: FirmRow[];
   challenges: ChallengeRow[];
   codes: CodeRow[];
+  /**
+   * When given, a firm whose slug has no usable http(s) affiliate or website URL here gets
+   * `aff: ''` (no Visit link). When omitted, every firm gets its /go link.
+   */
+  links?: LinkRow[];
 };
 
 export type SkippedFirms = {
@@ -205,7 +217,8 @@ function toProfile(firmId: number, c: ChallengeRow): PublicProfile {
  * Pure mapping from view rows to the public catalog. Firms without a legacy_id
  * (the frontend keys everything by the numeric id) or without a published
  * headline challenge with a USD price are skipped and reported via onSkip. The raw
- * affiliate URL is never copied: `aff` always points at the /go redirect.
+ * affiliate URL is never copied: `aff` points at the /go redirect, or is '' when the firm
+ * has no usable affiliate or website URL (see CatalogRows.links).
  */
 export function buildCatalog(rows: CatalogRows, opts: BuildCatalogOptions = {}): Catalog {
   const now = opts.now ?? (() => new Date());
@@ -215,6 +228,10 @@ export function buildCatalog(rows: CatalogRows, opts: BuildCatalogOptions = {}):
     if (c.visibility === "hidden" || c.firm_legacy_id === null) continue;
     if (!firstCode.has(c.firm_legacy_id)) firstCode.set(c.firm_legacy_id, c.code);
   }
+
+  const linkable = rows.links
+    ? new Set(rows.links.filter((l) => pickRedirectUrl(l) !== null).map((l) => l.slug))
+    : null;
 
   const skipped: SkippedFirms = { missingLegacyId: [], missingHeadline: [] };
   const firms: PublicFirm[] = [];
@@ -239,7 +256,7 @@ export function buildCatalog(rows: CatalogRows, opts: BuildCatalogOptions = {}):
       split: num(f.profit_split, 0),
       maxAccount: f.account_size ?? f.max_account ?? "",
       code: firstCode.get(f.legacy_id) ?? "",
-      aff: `/go/${f.slug}`,
+      aff: !linkable || linkable.has(f.slug) ? `/go/${f.slug}` : "",
       tags: f.tags ?? [],
       features: f.features ?? [],
       payment: f.payment_methods ?? [],
@@ -314,7 +331,7 @@ export function createPgCatalogRepo(
   return {
     async getCatalog() {
       if (!pool) unavailable();
-      const [firms, challenges, codes] = await Promise.all([
+      const [firms, challenges, codes, links] = await Promise.all([
         pool.query<FirmRow>(
           `select id, legacy_id, slug, name, logo_abbr, brand_color, logo_path, market,
                   founded_year, max_account, max_allocation, profit_split, payout_days,
@@ -337,9 +354,13 @@ export function createPgCatalogRepo(
             where valid_until is null or valid_until >= current_date
             order by firm_legacy_id, is_exclusive desc, code`,
         ),
+        pool.query<LinkRow>(
+          `select slug, affiliate_url, website_url from public.firms
+            where status = 'published'`,
+        ),
       ]);
       return buildCatalog(
-        { firms: firms.rows, challenges: challenges.rows, codes: codes.rows },
+        { firms: firms.rows, challenges: challenges.rows, codes: codes.rows, links: links.rows },
         { supabaseUrl: opts.supabaseUrl, onSkip: opts.onSkip },
       );
     },

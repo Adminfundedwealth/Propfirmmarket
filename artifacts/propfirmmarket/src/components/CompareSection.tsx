@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { firms, Firm } from '../data/firms';
 import { FirmLogo, firmDomains } from './FirmLogo';
-import { getFirmPath } from '../lib/firmService';
+import { getFirmPath, resolveFirmsById } from '../lib/firmService';
 
 const METRICS: { key: keyof Firm; label: string; unit?: string; format?: (v: unknown) => string }[] = [
   { key: 'price', label: '💵 Listed price (USD)', format: (v) => v === 0 ? 'Free' : `$${v}` },
@@ -19,7 +19,8 @@ export function CompareSection() {
   const [picks, setPicks] = useState<number[]>([1, 4, 8]);
   const [showPicker, setShowPicker] = useState<number | null>(null);
 
-  const selected = picks.map(id => firms.find(f => f.id === id)!).filter(Boolean);
+  // Bundled fallback keeps each column aligned with its pick slot when the catalog lacks a firm.
+  const selected = resolveFirmsById(picks);
 
   const togglePick = (slot: number, firmId: number) => {
     setPicks(prev => {

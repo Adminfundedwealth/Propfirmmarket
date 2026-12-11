@@ -10,6 +10,14 @@ const RETRY_BACKOFF_MS = 15_000;
 const FALLBACK_LOCATION = "/#firms";
 const SLUG_RE = /^[a-z0-9-]{1,120}$/;
 
+/**
+ * Paths the app-wide limiter skips: /go and /api/catalog are hit by every visitor and are
+ * cheap (cached / single lookup). /api/clicks keeps its own limiter.
+ */
+export function isGlobalRateLimitExempt(path: string): boolean {
+  return path === "/go" || path.startsWith("/go/") || path === "/api/catalog";
+}
+
 const clickBody = z.object({
   slug: z.string().regex(SLUG_RE),
   kind: z.literal("copy_code"),
@@ -106,6 +114,12 @@ function queryString(req: Request, key: string): string | undefined {
   return typeof v === "string" && v.length > 0 ? v.slice(0, 200) : undefined;
 }
 
+/** `from` (set by the frontend's goUrl) when it is a site path of at most 200 chars. */
+function fromPath(req: Request): string | undefined {
+  const v = req.query.from;
+  return typeof v === "string" && v.startsWith("/") && v.length <= 200 ? v : undefined;
+}
+
 function refererPath(referer: string | undefined): string | undefined {
   if (!referer) return undefined;
   try {
@@ -118,6 +132,7 @@ function refererPath(referer: string | undefined): string | undefined {
 /**
  * GET /:slug → record a visit for any published firm, then 302 to its affiliate URL (else its
  * website) with utm_* appended; /#firms when the slug is unknown or the firm has no usable URL.
+ * `?from=` is recorded as the page path and never forwarded.
  */
 export function createGoRouter(repo: CatalogRepo): IRouter {
   const router = Router();
@@ -171,7 +186,7 @@ export function createGoRouter(repo: CatalogRepo): IRouter {
         slug,
         firmId: target.firmId,
         kind: "visit",
-        pagePath: refererPath(referer),
+        pagePath: fromPath(req) ?? refererPath(referer),
         utmSource: utm.utm_source,
         utmMedium: utm.utm_medium,
         utmCampaign: utm.utm_campaign,

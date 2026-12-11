@@ -1,4 +1,5 @@
 import { firms, type Firm } from '../data/firms';
+import { bundledFirms } from '../data/hydrate';
 
 export interface FirmRepository {
   list(): Promise<Firm[]>;
@@ -44,6 +45,33 @@ export function findFirmBySlug(slug: string): Firm | undefined {
 export function findFirmByName(name: string): Firm | undefined {
   const normalized = normalizeFirmSlug(name);
   return firms.find((firm) => normalizeFirmSlug(firm.name) === normalized);
+}
+
+/**
+ * Firms by exact name, in the given order: the hydrated entry, else the bundled one (the live
+ * catalog may lack a firm, e.g. no published headline). Names found in neither are dropped.
+ */
+export function resolveFirmsByName(
+  names: readonly string[],
+  current: readonly Firm[] = firms,
+  bundled: readonly Firm[] = bundledFirms,
+): Firm[] {
+  return names.flatMap((name) => {
+    const firm = current.find((f) => f.name === name) ?? bundled.find((f) => f.name === name);
+    return firm ? [firm] : [];
+  });
+}
+
+/** Same as resolveFirmsByName, keyed by firm id. */
+export function resolveFirmsById(
+  ids: readonly number[],
+  current: readonly Firm[] = firms,
+  bundled: readonly Firm[] = bundledFirms,
+): Firm[] {
+  return ids.flatMap((id) => {
+    const firm = current.find((f) => f.id === id) ?? bundled.find((f) => f.id === id);
+    return firm ? [firm] : [];
+  });
 }
 
 export function hasListedPromoCode(firm: Firm): boolean {

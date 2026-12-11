@@ -12,7 +12,7 @@ import {
   type CodeRow,
   type FirmRow,
 } from "../lib/catalog-repo";
-import { createCatalogRouter, createGoRouter } from "./catalog";
+import { createCatalogRouter, createGoRouter, isGlobalRateLimitExempt } from "./catalog";
 
 function firmRow(overrides: Partial<FirmRow> = {}): FirmRow {
   return {
@@ -216,6 +216,32 @@ describe("buildCatalog", () => {
     ]);
   });
 
+  it("aff is empty for a firm with no usable affiliate or website url", () => {
+    const catalog = buildCatalog({
+      firms: [
+        firmRow(),
+        firmRow({ id: "u2", legacy_id: 2, slug: "site-only", name: "Site Only" }),
+        firmRow({ id: "u3", legacy_id: 101, slug: "india-a", name: "India A" }),
+        firmRow({ id: "u4", legacy_id: 102, slug: "india-b", name: "India B" }),
+      ],
+      challenges: [],
+      codes: [],
+      links: [
+        { slug: "ftmo", affiliate_url: "https://aff.example/?ref=1", website_url: null },
+        { slug: "site-only", affiliate_url: null, website_url: "https://site.example" },
+        { slug: "india-a", affiliate_url: "javascript:alert(1)", website_url: "" },
+      ],
+    });
+    expect(catalog.firms.map((f) => [f.slug, f.aff])).toEqual([
+      ["ftmo", "/go/ftmo"],
+      ["site-only", "/go/site-only"],
+      ["india-a", ""],
+      ["india-b", ""],
+    ]);
+    expect(JSON.stringify(catalog)).not.toContain("aff.example");
+    expect(JSON.stringify(catalog)).not.toContain("site.example");
+  });
+
   it("never exposes the raw affiliate url", () => {
     const row = { ...firmRow(), affiliate_url: "https://secret.example/?aff=9" } as FirmRow;
     const json = JSON.stringify(buildCatalog({ firms: [row], challenges: [], codes: [] }));
@@ -384,6 +410,36 @@ describe("GET /go/:slug", () => {
     );
   });
 
+  it("go records from as the page path and does not forward it", async () => {
+    const repo = fakeRepo();
+    const res = await request(goApp(repo))
+      .get("/go/ftmo?from=%2Ffirm%2Fftmo-1&utm_source=yt")
+      .set("Referer", "https://propfirmmarket.in/compare");
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe("https://x.com/?ref=1&utm_source=yt");
+    expect(repo.insertClick).toHaveBeenCalledWith(
+      expect.objectContaining({ pagePath: "/firm/ftmo-1", utmSource: "yt" }),
+    );
+  });
+
+  it("go ignores an invalid from and falls back to the referer path", async () => {
+    for (const from of ["https://evil.example/x", "firm/ftmo", `/${"a".repeat(200)}`]) {
+      const repo = fakeRepo();
+      const res = await request(goApp(repo))
+        .get(`/go/ftmo?from=${encodeURIComponent(from)}`)
+        .set("Referer", "https://propfirmmarket.in/compare");
+      expect(res.headers.location).toBe("https://x.com/?ref=1");
+      expect(repo.insertClick).toHaveBeenCalledWith(expect.objectContaining({ pagePath: "/compare" }));
+    }
+  });
+
+  it("go accepts a from of exactly 200 chars", async () => {
+    const repo = fakeRepo();
+    const from = `/${"a".repeat(199)}`;
+    await request(goApp(repo)).get(`/go/ftmo?from=${encodeURIComponent(from)}`);
+    expect(repo.insertClick).toHaveBeenCalledWith(expect.objectContaining({ pagePath: from }));
+  });
+
   it("go unknown slug redirects home", async () => {
     const repo = fakeRepo();
     const res = await request(goApp(repo)).get("/go/nope");
@@ -447,6 +503,35 @@ describe("GET /go/:slug", () => {
   });
 });
 
+describe("pg getCatalog", () => {
+  it("reads link availability from public.firms and empties aff when there is none", async () => {
+    const query = vi.fn(async (sql: string) => {
+      if (/from public\.public_firms/.test(sql)) {
+        return { rows: [firmRow(), firmRow({ id: "u2", legacy_id: 101, slug: "india-a", name: "India A" })] };
+      }
+      if (/from public\.firms/.test(sql)) {
+        return {
+          rows: [
+            { slug: "ftmo", affiliate_url: null, website_url: "https://ftmo.com" },
+            { slug: "india-a", affiliate_url: null, website_url: null },
+          ],
+        };
+      }
+      return { rows: [] };
+    });
+    const repo = createPgCatalogRepo({ query } as unknown as DbPool);
+    const catalog = await repo.getCatalog();
+    expect(catalog.firms.map((f) => [f.slug, f.aff])).toEqual([
+      ["ftmo", "/go/ftmo"],
+      ["india-a", ""],
+    ]);
+    const linkSql = query.mock.calls.map((c) => c[0]).find((sql) => /from public\.firms\b/.test(sql));
+    expect(linkSql).toMatch(/affiliate_url/);
+    expect(linkSql).toMatch(/website_url/);
+    expect(linkSql).toMatch(/status = 'published'/);
+  });
+});
+
 describe("pg findRedirect", () => {
   function repoWithRow(row: Record<string, unknown> | undefined) {
     const query = vi.fn(async (_sql: string, _params?: unknown[]) => ({ rows: row ? [row] : [] }));
@@ -504,5 +589,17 @@ describe("pg findRedirect", () => {
     const res = await request(goApp(repo)).get("/go/ftmo");
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe("https://x.com/?ref=1");
+  });
+});
+
+describe("global rate limit exemption", () => {
+  it("exempts /go and /api/catalog but not /api/clicks or other routes", () => {
+    expect(isGlobalRateLimitExempt("/go/ftmo")).toBe(true);
+    expect(isGlobalRateLimitExempt("/go")).toBe(true);
+    expect(isGlobalRateLimitExempt("/api/catalog")).toBe(true);
+    expect(isGlobalRateLimitExempt("/api/clicks")).toBe(false);
+    expect(isGlobalRateLimitExempt("/api/blog")).toBe(false);
+    expect(isGlobalRateLimitExempt("/goal")).toBe(false);
+    expect(isGlobalRateLimitExempt("/")).toBe(false);
   });
 });

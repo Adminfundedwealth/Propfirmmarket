@@ -7,9 +7,15 @@ interface CatalogPayload {
   profiles?: ChallengeRuleProfileSource[];
 }
 
+/**
+ * Frozen snapshot of the bundled firms, taken at module load (before hydrateCatalog splices
+ * the shared array). Lets lookups fall back to a bundled entry the live catalog lacks.
+ */
+export const bundledFirms: readonly Firm[] = Object.freeze(firms.slice());
+
 // Bundled position of each firm id, captured before any hydration. Components rely on
 // array order (e.g. FundedWealth first), so remote firms are kept in this order.
-const bundledIndex = new Map(firms.map((firm, index) => [firm.id, index]));
+const bundledIndex = new Map(bundledFirms.map((firm, index) => [firm.id, index]));
 
 /** Bundled ids keep their bundled order; unknown ids follow in catalog order. */
 export function orderLikeBundled(remote: Firm[]): Firm[] {

@@ -10,7 +10,7 @@ import { renderSitemapXml } from "./routes/sitemap.js";
 import { prerender } from "./lib/prerender.js";
 import { logger } from "./lib/logger";
 import { startCronJobs } from "./lib/cron.js";
-import { createGoRouter } from "./routes/catalog";
+import { createGoRouter, isGlobalRateLimitExempt } from "./routes/catalog";
 import { catalogRepo } from "./lib/catalog-instance";
 
 const app: Express = express();
@@ -59,6 +59,7 @@ app.use(
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: "Too many requests, please try again later" },
+    skip: (req) => isGlobalRateLimitExempt(req.path),
   }),
 );
 

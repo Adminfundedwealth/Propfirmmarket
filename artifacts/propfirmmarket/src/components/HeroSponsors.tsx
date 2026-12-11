@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
 import { FirmLogo } from './FirmLogo';
-import { firms, type Firm } from '../data/firms';
-import { getFirmPath, getFirmSummary, hasListedPromoCode } from '../lib/firmService';
+import type { Firm } from '../data/firms';
+import { getFirmPath, getFirmSummary, hasListedPromoCode, resolveFirmsByName } from '../lib/firmService';
 import { trackCopy } from '../lib/track';
 
-const byName = (name: string) => firms.find((firm) => firm.name === name)!;
 
 const MARKET_STYLE: Record<Firm['market'], { accent: string; end: string; glow: string; icon: string; label: string }> = {
   india:   { accent: '#f97316', end: '#ea580c', glow: 'rgba(249,115,22,0.15)', icon: '₹', label: 'Indian market' },
@@ -14,8 +13,9 @@ const MARKET_STYLE: Record<Firm['market'], { accent: string; end: string; glow: 
   crypto:  { accent: '#22d3ee', end: '#0891b2', glow: 'rgba(34,211,238,0.15)', icon: '₿', label: 'crypto' },
 };
 
-const LEFT_PROFILES = [byName('FundedWealth'), byName('FundingPips')];
-const RIGHT_PROFILES = [byName('Apex Trader'), byName('Crypto Fund Trader')];
+// Hydrated entry, else the bundled one; a firm in neither is dropped instead of crashing.
+const LEFT_PROFILES = resolveFirmsByName(['FundedWealth', 'FundingPips']);
+const RIGHT_PROFILES = resolveFirmsByName(['Apex Trader', 'Crypto Fund Trader']);
 
 function CopyBtn({ firm, code }: { firm: Firm; code: string }) {
   const [copied, setCopied] = useState(false);

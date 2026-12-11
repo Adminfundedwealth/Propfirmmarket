@@ -182,6 +182,23 @@ describe('visitUrl', () => {
     expect(visitUrl({ id: 999999, name: 'No Domain Firm', aff: '/go/no-domain-firm' })).toBe('/go/no-domain-firm');
   });
 
+  it('remote mode returns no link for a firm the catalog marks as having no url', async () => {
+    const { setCatalogMode, visitUrl } = await loadTrack();
+    setCatalogMode('remote');
+    expect(visitUrl({ id: 101, name: 'India Firm', slug: 'india-firm', aff: '' })).toBe('');
+  });
+
+  it('remote mode adds the current page as from', async () => {
+    const { setCatalogMode, visitUrl } = await loadTrack();
+    setCatalogMode('remote');
+    vi.stubGlobal('location', { pathname: '/firm/ftmo-1' });
+    try {
+      expect(visitUrl({ id: 1, name: 'FTMO', slug: 'ftmo', aff: '/go/ftmo' })).toBe('/go/ftmo?from=%2Ffirm%2Fftmo-1');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('fallback mode uses the bundled affiliate url, else the firm domain, else empty', async () => {
     const { firms, setCatalogMode, visitUrl } = await loadTrack();
     setCatalogMode('fallback');
@@ -215,10 +232,16 @@ describe('track', () => {
     expect(slugify('FT+ -- Plus!')).toBe('ft-plus');
   });
 
-  it('goUrl uses the catalog slug, else the slugified name', async () => {
+  it('goUrl uses the catalog slug, else the slugified name, and appends the page path', async () => {
     const { goUrl } = await import('../lib/track');
-    expect(goUrl({ name: 'Funded Trading Plus', slug: 'ftp' })).toBe('/go/ftp');
-    expect(goUrl({ name: 'Funded Trading Plus' })).toBe('/go/funded-trading-plus');
+    expect(goUrl({ name: 'Funded Trading Plus', slug: 'ftp' })).toBe('/go/ftp?from=%2Ffirm%2Fftmo-1');
+    expect(goUrl({ name: 'Funded Trading Plus' })).toBe('/go/funded-trading-plus?from=%2Ffirm%2Fftmo-1');
+  });
+
+  it('goUrl omits from when there is no location', async () => {
+    const { goUrl } = await import('../lib/track');
+    vi.stubGlobal('location', undefined);
+    expect(goUrl({ name: 'X', slug: 'x' })).toBe('/go/x');
   });
 
   it('trackCopy sends a copy_code beacon', async () => {
@@ -243,5 +266,54 @@ describe('track', () => {
     expect(() => trackCopy({ name: 'X' }, 'C')).not.toThrow();
     vi.stubGlobal('navigator', undefined);
     expect(() => trackCopy({ name: 'X' }, 'C')).not.toThrow();
+  });
+});
+
+describe('featured firm lookups survive a catalog without them', () => {
+  const FEATURED = ['FundedWealth', 'FundingPips', 'Apex Trader', 'Crypto Fund Trader'];
+
+  it('bundledFirms is a frozen snapshot taken before hydration', async () => {
+    const { firms, bundledFirms, hydrateCatalog } = await load();
+    const fetchImpl = vi.fn(async () => jsonResponse({ firms: [remoteFirm(firms[0])], profiles: [], generatedAt: 'x' }));
+
+    await hydrateCatalog(fetchImpl as unknown as typeof fetch);
+
+    expect(firms).toHaveLength(1);
+    expect(bundledFirms).toHaveLength(74);
+    expect(Object.isFrozen(bundledFirms)).toBe(true);
+  });
+
+  it('HeroSponsors still gets 4 firms when FundingPips is missing from the catalog', async () => {
+    const { firms, hydrateCatalog } = await load();
+    const remote = firms.filter((f) => f.name !== 'FundingPips').map((f) => remoteFirm(f));
+    const fetchImpl = vi.fn(async () => jsonResponse({ firms: remote, profiles: [], generatedAt: 'x' }));
+
+    await hydrateCatalog(fetchImpl as unknown as typeof fetch);
+    expect(firms.some((f) => f.name === 'FundingPips')).toBe(false);
+    const { resolveFirmsByName } = await import('../lib/firmService');
+
+    const featured = resolveFirmsByName(FEATURED);
+    expect(featured.map((f) => f.name)).toEqual(FEATURED);
+    // The hydrated entry wins when present.
+    expect(featured[0].slug).toBe('fundedwealth');
+    expect(featured[1].slug).toBeUndefined();
+  });
+
+  it('drops a name that is in neither the catalog nor the bundle', async () => {
+    await load();
+    const { resolveFirmsByName } = await import('../lib/firmService');
+    expect(resolveFirmsByName(['FundedWealth', 'Nope Capital']).map((f) => f.name)).toEqual(['FundedWealth']);
+  });
+
+  it('resolveFirmsById falls back to the bundled entry and keeps order', async () => {
+    const { firms, hydrateCatalog } = await load();
+    const ftmo = firms.find((f) => f.id === 1);
+    const fetchImpl = vi.fn(async () => jsonResponse({ firms: [remoteFirm(firms[0])], profiles: [], generatedAt: 'x' }));
+
+    await hydrateCatalog(fetchImpl as unknown as typeof fetch);
+    const { resolveFirmsById } = await import('../lib/firmService');
+
+    expect(resolveFirmsById([1, 100, 999999]).map((f) => f.id)).toEqual([1, 100]);
+    expect(resolveFirmsById([1])[0]).toBe(ftmo);
   });
 });

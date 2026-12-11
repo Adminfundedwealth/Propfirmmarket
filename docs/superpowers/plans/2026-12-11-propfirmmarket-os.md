@@ -206,9 +206,9 @@ artifacts/propfirmmarket/src/main.tsx               await hydrate, then import A
 **Files:** none new (uses Task 1 Dockerfile and README).
 
 - [ ] **Step 1:** Create GitHub repo `Adminfundedwealth/propfirmmarket-os` (private) and push `main`.
-- [ ] **Step 2 (owner):** fill local `.env`; run `pnpm db:migrate` → prints applied `0001_init`, `0002_reports`. Set the reader role password in Supabase Studio SQL editor: `alter role pfm_public_reader password '<owner chooses>'`.
-- [ ] **Step 3:** `pnpm import` → `firms 74, challenges 74, codes N, skipped [2,17,22,28]`. `pnpm tsx scripts/create-owner.ts <owner email> <name>` → one-time password shown to the owner only.
-- [ ] **Step 4 (owner, in Coolify):** new Application from the GitHub repo, Dockerfile build pack, port 3000, domain `os.propfirmmarket.in`, env vars `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (no `DATABASE_URL` needed at runtime). DNS A record for `os` → Coolify server.
+- [ ] **Step 2 (owner):** fill local `.env`; run `pnpm db:migrate` → prints applied `0001_init`, `0002_reports`, `0003_firm_public_id`, `0004_reader_website`. Apply `0004` before Task 11 (api deploy): the api-server's `/go` and catalog selects need the reader's `website_url` grant. Set the reader role password in Supabase Studio SQL editor: `alter role pfm_public_reader password '<owner chooses>'`.
+- [ ] **Step 3:** `pnpm import` (the first import needs no `--force`) → `firms 74, challenges 74, codes N, skipped [2,17,22,28]`. **Warning:** never run `pnpm import --force` after the team starts editing in the OS: it overwrites every mapped column with the code values, re-publishes archived rows and resets each firm's headline challenge. `pnpm tsx scripts/create-owner.ts <owner email> <name>` → one-time password shown to the owner only.
+- [ ] **Step 4 (owner, in Coolify):** new Application from the GitHub repo, Dockerfile build pack, port 3000, domain `os.propfirmmarket.in`, env vars `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (only these three; do NOT put `DATABASE_URL` in the container — it is the owner's migration/import connection). The public api-server connects as `pfm_public_reader` and must never run `drizzle push` against Supabase. DNS A record for `os` → Coolify server.
 - [ ] **Step 5: Verify:** `curl https://os.propfirmmarket.in/api/health` → `{"ok":true}`; `/firms` redirects to `/login`; owner signs in and sees 74 firms.
 
 ### Task 9: Public api-server catalog, redirect and click endpoints
