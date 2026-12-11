@@ -1866,6 +1866,19 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
 .mkt-badge-forex   { background: rgba(0,232,123,.15); color: var(--g1); border: 1px solid rgba(0,232,123,.3); }
 .mkt-badge-futures { background: rgba(251,191,36,.15); color: var(--gold); border: 1px solid rgba(251,191,36,.3); }
 .mkt-badge-crypto  { background: rgba(139,92,246,.15); color: var(--purple); border: 1px solid rgba(139,92,246,.3); }
+.mkt-badge-india   { background: rgba(249,115,22,.15); color: var(--orange); border: 1px solid rgba(249,115,22,.35); }
+.mkt-tab-india.active { background: rgba(249,115,22,.06); border-color: var(--orange); border-bottom-color: var(--orange); box-shadow: 0 -4px 20px rgba(249,115,22,.2); }
+
+/* Five market tabs share one row on wide screens */
+@media (min-width: 769px) {
+  .mkt-tab { flex: 1 1 0; min-width: 0; padding: 14px 16px; gap: 10px; }
+  .mkt-tab-content { min-width: 0; }
+  .mkt-tab-desc { overflow: hidden; text-overflow: ellipsis; }
+}
+.mkt-india-panel { margin-top: 12px; }
+.mkt-india-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.mkt-india-chip { font-size: 11px; font-weight: 600; color: var(--t2); padding: 4px 10px; border-radius: 50px; border: 1px solid var(--bdr); background: var(--bg3); }
+.mkt-india-ex { color: var(--orange); border-color: rgba(249,115,22,.35); font-weight: 800; }
 
 .mkt-active-indicator {
   display: flex;

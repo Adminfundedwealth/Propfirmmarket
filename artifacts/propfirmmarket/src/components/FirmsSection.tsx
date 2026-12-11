@@ -13,7 +13,10 @@ function showToast(msg: string) {
   setTimeout(() => el.classList.remove('show'), 2500);
 }
 
-type Market = 'all' | 'forex' | 'futures' | 'crypto';
+type Market = 'all' | 'forex' | 'futures' | 'crypto' | 'india';
+
+const INDIA_EXCHANGES = ['NSE', 'BSE', 'MCX'];
+const INDIA_SEGMENTS = ['Index Futures & Options', 'Stock Futures & Options', 'Commodities', 'Intraday'];
 type CType = 'all' | '1step' | '2step' | 'instant' | '24h';
 type Payment = 'all' | 'upi' | 'paytm' | 'card' | 'crypto' | 'paypal' | 'bank';
 type InrTier = 'all' | 'under5k' | '5k-15k' | 'above15k';
@@ -58,7 +61,8 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
 
   let filtered = firms.filter(f => {
     if (externalSearch && !f.name.toLowerCase().includes(externalSearch.toLowerCase())) return false;
-    if (market !== 'all' && f.market !== market) return false;
+    // 'india' has no listed firms yet, so it leaves the list unfiltered.
+    if (market !== 'all' && market !== 'india' && f.market !== market) return false;
     if (ctype !== 'all' && f.ctype !== ctype) return false;
     if (features.size > 0) { for (const feat of features) { if (!f.features.includes(feat)) return false; } }
     if (payment !== 'all' && !f.payment.includes(payment)) return false;
@@ -84,6 +88,7 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
     { id: 'forex'   as Market, label: 'Forex',       icon: '💱', count: forexCount,    desc: 'Currency pairs — MT4, MT5, cTrader',       badge: '' },
     { id: 'futures' as Market, label: 'Futures',     icon: '📈', count: futuresCount,  desc: 'CME, NinjaTrader, Rithmic, TST',           badge: '' },
     { id: 'crypto'  as Market, label: 'Crypto',      icon: '₿',  count: cryptoCount,   desc: 'Bitcoin & altcoin prop challenges',         badge: '' },
+    { id: 'india'   as Market, label: 'Indian Market', icon: '₹', count: null,         desc: 'NSE, BSE, MCX — F&O, commodities, intraday', badge: 'NEW' },
   ];
 
   return (
@@ -103,12 +108,25 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
                   <span className="mkt-tab-name">{tab.label}</span>
                   <span className="mkt-tab-desc">{tab.desc}</span>
                 </span>
-                <span className="mkt-tab-count">{tab.count}</span>
+                {tab.count !== null && <span className="mkt-tab-count">{tab.count}</span>}
                 {tab.badge && <span className={`mkt-tab-badge mkt-badge-${tab.id}`}>{tab.badge}</span>}
               </button>
             ))}
           </div>
-          {market !== 'all' && (
+          {market === 'india' && (
+            <div className="mkt-india-panel">
+              <div className="mkt-india-chips">
+                {INDIA_EXCHANGES.map(x => <span key={x} className="mkt-india-chip mkt-india-ex">{x}</span>)}
+                {INDIA_SEGMENTS.map(x => <span key={x} className="mkt-india-chip">{x}</span>)}
+              </div>
+              <div className="mkt-active-indicator">
+                <span className="mkt-active-dot" />
+                Prop firms for Indian exchanges are coming soon
+                <button className="mkt-clear-btn" onClick={() => setMarket('all')}>✕ Clear</button>
+              </div>
+            </div>
+          )}
+          {market !== 'all' && market !== 'india' && (
             <div className="mkt-active-indicator">
               <span className="mkt-active-dot" />
               Showing <strong>{filtered.length}</strong> {market.charAt(0).toUpperCase() + market.slice(1)} prop firms
