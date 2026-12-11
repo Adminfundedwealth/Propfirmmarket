@@ -12,6 +12,7 @@ export function PublicSiteHeader() {
         <Link href="/firms">Firms</Link>
         <Link href="/challenges">Challenges</Link>
         <Link href="/compare">Compare</Link>
+        <Link href="/tools">Tools</Link>
       </nav>
     </header>
   );

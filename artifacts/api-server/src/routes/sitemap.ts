@@ -14,6 +14,7 @@ const STATIC_PAGES = [
   { loc: "/firms", priority: "0.9", changefreq: "daily" },
   { loc: "/challenges", priority: "0.9", changefreq: "daily" },
   { loc: "/blog", priority: "0.8", changefreq: "daily" },
+  { loc: "/tools", priority: "0.6", changefreq: "weekly" },
 ];
 
 function escapeXml(str: string): string {
