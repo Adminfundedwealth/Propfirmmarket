@@ -42,6 +42,7 @@ import { ContactPage } from './pages/ContactPage';
 import { AdvertisePage } from './pages/AdvertisePage';
 import { InfoContentPage } from './components/InfoPageLayout';
 import { INFO_PAGES } from './lib/sitePages';
+import { CookieConsent, CookieSettingsLink } from './components/CookieConsent';
 import { PUBLIC_SITE_PATHS } from './lib/publicSite';
 import { getUser, createGuestUser, hasSeenWelcome, markWelcomeSeen, CURRENT_PLATFORM, SUBDOMAIN_SECTIONS } from './utils/ecosystem';
 import { showWelcomePopup, initExitIntent } from './utils/popup';
@@ -168,6 +169,7 @@ function App() {
         <Switch>
           <Route component={TerminalPage} />
         </Switch>
+        <CookieConsent />
       </Router>
     );
   }
@@ -186,7 +188,12 @@ function App() {
         <Route path={PUBLIC_SITE_PATHS.about}><InfoContentPage page={INFO_PAGES.about} /></Route>
         <Route path={PUBLIC_SITE_PATHS.contact} component={ContactPage} />
         <Route path={PUBLIC_SITE_PATHS.advertise} component={AdvertisePage} />
-        <Route path={PUBLIC_SITE_PATHS.privacy}><InfoContentPage page={INFO_PAGES.privacy} /></Route>
+        <Route path={PUBLIC_SITE_PATHS.privacy}>
+          <InfoContentPage
+            page={INFO_PAGES.privacy}
+            sectionExtras={{ cookies: <div className="pf-detail-actions"><CookieSettingsLink className="btn btn-o" /></div> }}
+          />
+        </Route>
         <Route path={PUBLIC_SITE_PATHS.terms}><InfoContentPage page={INFO_PAGES.terms} /></Route>
         <Route path={PUBLIC_SITE_PATHS.disclaimer}><InfoContentPage page={INFO_PAGES.disclaimer} /></Route>
         <Route path={PUBLIC_SITE_PATHS.firms} component={FirmDirectoryPage} />
@@ -196,6 +203,7 @@ function App() {
           <NotFound />
         </Route>
       </Switch>
+      <CookieConsent />
     </Router>
   );
 }

@@ -104,9 +104,10 @@ function nav(): string {
 
 /** Site-wide footer links (about, contact, advertise, legal) so crawlers reach them from every page. */
 function footerNav(): string {
-  return `<nav aria-label="Site information">${INFO_PAGE_LINKS.map((key) =>
-    link(INFO_PAGES[key].path, INFO_PAGES[key].label),
-  ).join(" · ")}</nav>`;
+  return `<nav aria-label="Site information">${[
+    ...INFO_PAGE_LINKS.map((key) => link(INFO_PAGES[key].path, INFO_PAGES[key].label)),
+    link("/privacy-policy#cookies", "Cookie settings"),
+  ].join(" · ")}</nav>`;
 }
 
 function organization(): object {

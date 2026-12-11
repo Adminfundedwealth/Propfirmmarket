@@ -1,5 +1,6 @@
 import logoImg from '/logo.png';
 import { INFO_PAGES, INFO_PAGE_LINKS } from '../lib/sitePages';
+import { CookieSettingsLink } from './CookieConsent';
 
 interface Props {
   onNavTo: (s: string) => void;
@@ -52,6 +53,7 @@ export function Footer({ onNavTo, onOpenAI }: Props) {
             {INFO_PAGE_LINKS.map((key) => (
               <li key={key}><a href={INFO_PAGES[key].path}>{INFO_PAGES[key].label}</a></li>
             ))}
+            <li><CookieSettingsLink /></li>
           </ul>
         </div>
       </div>

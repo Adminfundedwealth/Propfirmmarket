@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import { PageMetadata } from './PageMetadata';
 import { PublicSiteHeader } from './PublicSiteHeader';
@@ -20,7 +20,8 @@ export function InlineText({ value }: { value: string }) {
   );
 }
 
-export function InfoSections({ sections }: { sections: InfoSection[] }) {
+/** `extras` adds content at the end of the section with that id. */
+export function InfoSections({ sections, extras }: { sections: InfoSection[]; extras?: Record<string, ReactNode> }) {
   return (
     <>
       {sections.map((section) => (
@@ -35,6 +36,7 @@ export function InfoSections({ sections }: { sections: InfoSection[] }) {
               </ul>
             ),
           )}
+          {extras?.[section.id]}
         </section>
       ))}
     </>
@@ -43,6 +45,12 @@ export function InfoSections({ sections }: { sections: InfoSection[] }) {
 
 /** Shared layout for about / contact / advertise / legal pages, matching the reviews policy page. */
 export function InfoPageLayout({ page, children }: { page: InfoPage; children?: ReactNode }) {
+  useEffect(() => {
+    // Client-side navigation doesn't scroll to #fragments (e.g. /privacy-policy#cookies).
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, [page.key]);
+
   return (
     <div className="pf-public-page">
       <PageMetadata title={page.title} description={page.description} url={`https://propfirmmarket.in${page.path}`} />
@@ -69,6 +77,6 @@ export function InfoPageLayout({ page, children }: { page: InfoPage; children?: 
 }
 
 /** Generic page for content-only info pages (about, privacy, terms, disclaimer). */
-export function InfoContentPage({ page }: { page: InfoPage }) {
-  return <InfoPageLayout page={page} />;
+export function InfoContentPage({ page, sectionExtras }: { page: InfoPage; sectionExtras?: Record<string, ReactNode> }) {
+  return <InfoPageLayout page={page}><InfoSections sections={page.sections} extras={sectionExtras} /></InfoPageLayout>;
 }

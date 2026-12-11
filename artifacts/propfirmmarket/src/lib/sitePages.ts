@@ -195,7 +195,7 @@ export const INFO_PAGES: Record<InfoPageKey, InfoPage> = {
         blocks: [
           { ul: [
             'Analytics cookies: we use Google Analytics to understand how the site is used (pages viewed, approximate location, device and browser type). IP addresses are anonymised.',
-            'Advertising cookies: ad partners, including Google, may set cookies to show and measure ads (see “Advertising and cookies” below).',
+            'Advertising cookies: ad partners, including Google, may set cookies to show and measure ads (see “Cookies, advertising and your choices” below).',
             'Contact and advertising forms: when you send a message or an advertising enquiry we store what you enter — name, email, subject and message, and for advertisers company, phone, website, products of interest and budget — plus the page you sent it from, your browser’s user agent and a one-way hash of your IP address (used to prevent abuse).',
             'Server logs: our servers record standard request data such as request path, time, status code and IP address to keep the site secure and working.',
             'Outbound click tracking: when you follow a “Visit firm” link (our /go links) we record the firm, the page path you came from, the referrer and the time of the click. We also record when a listed promo code is copied.',
@@ -217,12 +217,13 @@ export const INFO_PAGES: Record<InfoPageKey, InfoPage> = {
         ],
       },
       {
-        id: 'advertising-cookies',
-        heading: 'Advertising and cookies',
+        id: 'cookies',
+        heading: 'Cookies, advertising and your choices',
         blocks: [
           { p: 'Third-party vendors, including Google, use cookies to serve ads based on a user\'s prior visits to this website or other websites. Google\'s use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the Internet.' },
           { p: 'You can opt out of personalised advertising in [Google Ads Settings](https://www.google.com/settings/ads). You can also opt out of some third-party vendors’ use of cookies for personalised advertising at [aboutads.info](https://www.aboutads.info/choices/), and in the EEA at [youronlinechoices.eu](https://youronlinechoices.eu).' },
-          { p: 'Analytics and advertising cookies are controlled by the cookie consent banner on the site: you can accept or decline them there and change your choice later. You can also block or delete cookies in your browser settings; the site still works without them.' },
+          { p: 'Analytics and advertising cookies are controlled by the cookie consent banner on the site. Until you make a choice only essential storage is used, and Google tags run in consent mode with analytics and advertising storage denied. You can choose “Accept all”, “Essential only”, or pick Analytics and Advertising separately under “Settings”, and change your choice at any time with the “Cookie settings” link in the site footer.' },
+          { p: 'Your choice is saved in your browser’s local storage and in a first-party cookie named pfm_consent (kept for one year). This is an essential cookie: it only records your choice. You can also block or delete cookies in your browser settings; the site still works without them.' },
         ],
       },
       {

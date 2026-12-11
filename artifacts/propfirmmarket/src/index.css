@@ -2845,6 +2845,16 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
 .pf-rate-table thead th { color: var(--t3); font-size: 12px; text-transform: uppercase; }
 .pf-rate-table tbody th { color: var(--t1); font-weight: 700; }
 .pf-rate-table td:last-child { color: var(--gold); white-space: nowrap; }
+.pf-consent { position: fixed; left: 50%; bottom: 16px; z-index: 10000; width: min(720px, calc(100% - 24px)); transform: translateX(-50%); padding: 14px 16px; border: 1px solid var(--bdr2); border-radius: 10px; background: rgba(8,14,20,.97); box-shadow: 0 12px 40px rgba(0,0,0,.5); backdrop-filter: blur(14px); }
+.pf-consent-title { color: var(--t1); font-size: 14px; font-weight: 800; }
+.pf-consent-text { margin-top: 4px; color: var(--t2); font-size: 12.5px; line-height: 1.5; }
+.pf-consent-text a { color: var(--g1); }
+.pf-consent-options { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 6px; }
+.pf-consent-options small { color: var(--t3); font-weight: 600; }
+.pf-consent-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pf-consent-actions .btn { min-height: 36px; padding: 8px 14px; border-radius: 6px; font-size: 12px; }
+.pf-consent-actions button:focus-visible, .pf-consent input:focus-visible, .pf-consent a:focus-visible { outline: 2px solid var(--g1); outline-offset: 2px; }
+@media (max-width: 520px) { .pf-consent { bottom: 8px; padding: 12px; } .pf-consent-actions .btn { flex: 1 1 auto; justify-content: center; } }
 .pf-affiliate-note { margin-top: 10px; color: var(--t3); font-size: 11.5px; line-height: 1.5; }
 .dual-header .pf-home-directory-link { display: inline-block; margin-top: 8px; }
 .rf-identity .rf-name { color: inherit; }

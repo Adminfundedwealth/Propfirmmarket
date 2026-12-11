@@ -6,6 +6,15 @@
       window.gtag = window.gtag || function gtag() {
         window.dataLayer.push(arguments);
       };
+      // Google Consent Mode v2: everything denied until the visitor chooses (see src/lib/consent.ts).
+      window.gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        wait_for_update: 500
+      });
+      window.__pfmConsentDefault = true;
       window.gtag('js', new Date());
     </script>
     <meta charset="UTF-8" />

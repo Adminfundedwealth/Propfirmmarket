@@ -58,6 +58,8 @@ describe("prerender info pages", () => {
     expect(html).toContain('href="https://www.aboutads.info/choices/"');
     expect(html).toContain('href="https://youronlinechoices.eu"');
     expect(html).toContain("Effective date: 12 December 2026");
+    expect(html).toContain('<section id="cookies">');
+    expect(html).toContain("pfm_consent");
   });
 
   it("advertise lists every ad product and the partner email, without traffic numbers", async () => {
@@ -74,6 +76,7 @@ describe("prerender info pages", () => {
     for (const href of ["/about", "/contact", "/advertise", "/privacy-policy", "/terms", "/disclaimer"]) {
       expect(html).toContain(`<a href="${href}">`);
     }
+    expect(html).toContain('<a href="/privacy-policy#cookies">Cookie settings</a>');
   });
 
   it("still answers 404 for unknown paths", async () => {

@@ -1,3 +1,5 @@
+import { ensureConsentDefault, ensureGtag, restoreConsent } from './consent';
+
 export type AnalyticsPropertyValue = string | number | boolean | undefined | null;
 
 export type AnalyticsProperties = Record<string, AnalyticsPropertyValue>;
@@ -155,25 +157,37 @@ export function getCampaignContext(): AnalyticsProperties {
   return sanitizeProperties({ ...sessionCampaign, ...context });
 }
 
+let gtagLoaderQueued = false;
+
+/** Adds the async gtag.js loader once, after the page has loaded, so it never blocks rendering. */
+function loadGtagScript(measurementId: string): void {
+  if (gtagLoaderQueued || typeof document === 'undefined') return;
+  gtagLoaderQueued = true;
+  const inject = () => {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+    document.head.appendChild(script);
+  };
+  if (document.readyState === 'complete') {
+    window.setTimeout(inject, 0);
+  } else {
+    window.addEventListener('load', () => window.setTimeout(inject, 0), { once: true });
+  }
+}
+
 export function initializeAnalytics(): void {
   if (!isBrowser()) return;
 
   const measurementId = (import.meta.env.VITE_GA_MEASUREMENT_ID ?? '').trim();
-  const dataLayer = (window as typeof window & { dataLayer?: unknown[] }).dataLayer ?? [];
-  if (!Array.isArray(dataLayer)) return;
-
-  const globalWindow = window as typeof window & {
-    gtag?: (...args: unknown[]) => void;
-    dataLayer?: unknown[];
-  };
-
-  globalWindow.dataLayer = dataLayer;
-  globalWindow.gtag = globalWindow.gtag ?? function gtag() {
-    dataLayer.push(Array.from(arguments));
-  };
+  const gtag = ensureGtag();
+  // Consent default (denied) must precede any config; then re-apply a saved choice.
+  ensureConsentDefault();
+  restoreConsent();
 
   if (measurementId) {
-    globalWindow.gtag('config', measurementId, { send_page_view: false, anonymize_ip: true });
+    gtag('config', measurementId, { send_page_view: false, anonymize_ip: true });
+    loadGtagScript(measurementId);
   }
 }
 
