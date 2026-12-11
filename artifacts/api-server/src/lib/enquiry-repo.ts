@@ -42,7 +42,7 @@ export function createPgEnquiryRepo(pool: DbPool | null): EnquiryRepo {
           e.company ?? null,
           e.phone ?? null,
           e.website ?? null,
-          e.products ?? null,
+          e.products ?? [],
           e.budget ?? null,
           e.page ?? null,
           e.ipHash,
