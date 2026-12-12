@@ -4,6 +4,8 @@ import { z } from "zod";
 import type { Catalog, CatalogRepo } from "../lib/catalog-repo";
 import { createCachedLoader } from "../lib/cached-loader";
 import { logger } from "../lib/logger";
+import { findFirmBySlug, getFirmPath } from "../../../propfirmmarket/src/lib/firmService";
+import { isPromotionPaused } from "../../../propfirmmarket/src/lib/rbiAlert";
 
 const CACHE_TTL_MS = 60_000;
 /** After a failed refresh with a stale cache, wait this long before retrying the DB. */
@@ -129,6 +131,12 @@ export function createGoRouter(repo: CatalogRepo): IRouter {
     const slug = String(req.params.slug ?? "");
     if (!SLUG_RE.test(slug)) {
       res.redirect(302, FALLBACK_LOCATION);
+      return;
+    }
+    // Old shared links to a firm we no longer promote go to its profile, which carries the warning.
+    const listed = findFirmBySlug(slug);
+    if (listed && isPromotionPaused(listed)) {
+      res.redirect(302, getFirmPath(listed));
       return;
     }
     let target: { firmId: string; url: string | null } | null = null;

@@ -1,5 +1,6 @@
 import { getCatalogMode } from '../data/catalogStore';
 import { firmDomains } from '../data/firmDomains';
+import { isPromotionPaused } from './rbiAlert';
 
 /** Anything with a name and, when it came from the catalog, a slug. */
 export interface Trackable {
@@ -35,9 +36,10 @@ export function goUrl(firm: Trackable): string {
  * goes through /go, which records the visit and resolves it; the catalog sends `aff: ''` for
  * a firm with neither, which gets '' (no link). On the bundled fallback (API/DB down,
  * so /go cannot resolve) it links directly: the bundled affiliate URL, else the firm's
- * domain, else '' (no link).
+ * domain, else '' (no link). Firms tied to the RBI Alert List never get a link.
  */
 export function visitUrl(firm: Trackable & { id: number; aff: string }): string {
+  if (isPromotionPaused(firm)) return '';
   if (getCatalogMode() === 'remote') return firm.aff === '' ? '' : goUrl(firm);
   if (/^https?:\/\//.test(firm.aff)) return firm.aff;
   const domain = firmDomains[firm.id];

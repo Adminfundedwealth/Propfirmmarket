@@ -171,14 +171,14 @@ describe('visitUrl', () => {
     return { ...mods, ...track };
   }
 
-  it('remote mode sends every firm through /go', async () => {
+  it('remote mode sends firms through /go', async () => {
     const { firms, setCatalogMode, visitUrl } = await loadTrack();
     setCatalogMode('remote');
     const fw = firms.find((f) => f.name === 'FundedWealth')!;
-    const ftmo = firms.find((f) => f.name === 'FTMO')!;
+    const pips = firms.find((f) => f.name === 'FundingPips')!;
 
     expect(visitUrl({ ...fw, slug: 'fundedwealth' })).toBe('/go/fundedwealth');
-    expect(visitUrl({ ...ftmo, slug: 'ftmo' })).toBe('/go/ftmo');
+    expect(visitUrl({ ...pips, slug: 'fundingpips' })).toBe('/go/fundingpips');
     expect(visitUrl({ id: 999999, name: 'No Domain Firm', aff: '/go/no-domain-firm' })).toBe('/go/no-domain-firm');
   });
 
@@ -193,7 +193,7 @@ describe('visitUrl', () => {
     setCatalogMode('remote');
     vi.stubGlobal('location', { pathname: '/firm/ftmo-1' });
     try {
-      expect(visitUrl({ id: 1, name: 'FTMO', slug: 'ftmo', aff: '/go/ftmo' })).toBe('/go/ftmo?from=%2Ffirm%2Fftmo-1');
+      expect(visitUrl({ id: 11, name: 'FundingPips', slug: 'fundingpips', aff: '/go/fundingpips' })).toBe('/go/fundingpips?from=%2Ffirm%2Fftmo-1');
     } finally {
       vi.unstubAllGlobals();
     }
@@ -203,11 +203,11 @@ describe('visitUrl', () => {
     const { firms, setCatalogMode, visitUrl } = await loadTrack();
     setCatalogMode('fallback');
     const fw = firms.find((f) => f.name === 'FundedWealth')!;
-    const ftmo = firms.find((f) => f.name === 'FTMO')!;
+    const pips = firms.find((f) => f.name === 'FundingPips')!;
 
     expect(fw.aff).toMatch(/^https:\/\//);
     expect(visitUrl(fw)).toBe(fw.aff);
-    expect(visitUrl(ftmo)).toBe('https://ftmo.com');
+    expect(visitUrl(pips)).toBe('https://fundingpips.com');
     expect(visitUrl({ id: 999999, name: 'No Domain Firm', aff: '#' })).toBe('');
   });
 });

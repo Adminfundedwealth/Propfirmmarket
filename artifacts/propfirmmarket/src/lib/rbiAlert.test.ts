@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { firms } from '../data/firms';
-import { getRbiWarning } from './rbiAlert';
+import { hasListedPromoCode } from './firmService';
+import { getRbiWarning, isPromotionPaused } from './rbiAlert';
+import { visitUrl } from './track';
 
 describe('getRbiWarning', () => {
   it('applies only to FTMO, FundedNext and FundedNext Futures', () => {
@@ -11,5 +13,25 @@ describe('getRbiWarning', () => {
   it('does not claim that FundedNext Futures itself is named on the list', () => {
     const futures = firms.find((f) => f.name === 'FundedNext Futures')!;
     expect(getRbiWarning(futures)).toContain('is not named separately');
+  });
+});
+
+describe('promotion of firms tied to the Alert List', () => {
+  it('is paused for exactly the firms that carry a warning', () => {
+    for (const firm of firms) expect(isPromotionPaused(firm)).toBe(getRbiWarning(firm) !== null);
+  });
+
+  it('gives them no promo code and no visit link, even if the live catalog sends them', () => {
+    for (const firm of firms.filter(isPromotionPaused)) {
+      const fromCatalog = { ...firm, code: 'SAVE10', aff: 'https://example.com/ref' };
+      expect(hasListedPromoCode(fromCatalog)).toBe(false);
+      expect(visitUrl(fromCatalog)).toBe('');
+    }
+  });
+
+  it('leaves other firms alone', () => {
+    const pips = firms.find((f) => f.name === 'FundingPips')!;
+    expect(hasListedPromoCode(pips)).toBe(true);
+    expect(visitUrl(pips)).not.toBe('');
   });
 });

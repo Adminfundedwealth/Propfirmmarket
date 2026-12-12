@@ -17,6 +17,17 @@ export const RBI_ALERT_LIST_FIRM_IDS = [1, 4];
 /** FundedNext Futures is not named separately, but shares the listed fundednext.com website. */
 const SHARES_LISTED_WEBSITE_IDS = [62];
 
+/**
+ * We do not promote firms tied to the Alert List: no promo code, no "visit" link, no /go redirect.
+ * Their profile, fees and rules stay. Links to official pages we cite as a source also stay.
+ */
+export function isPromotionPaused(firm: { id: number }): boolean {
+  return RBI_ALERT_LIST_FIRM_IDS.includes(firm.id) || SHARES_LISTED_WEBSITE_IDS.includes(firm.id);
+}
+
+export const PROMOTION_PAUSED_NOTE =
+  "We do not list promo codes or a visit link for this firm because of the RBI Alert List warning on this page. Official pages are linked only as sources for fees.";
+
 /** Warning for the firm's own page, or null when it does not apply. */
 export function getRbiWarning(firm: Pick<Firm, 'id' | 'name'>): string | null {
   const risk =

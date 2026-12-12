@@ -85,7 +85,7 @@ function fakeRepo(overrides: Partial<CatalogRepo> = {}): CatalogRepo {
   return {
     getCatalog: vi.fn(async () => sampleCatalog()),
     findRedirect: vi.fn(async (slug: string) =>
-      slug === "ftmo" ? { firmId: "uuid-ftmo", url: "https://x.com/?ref=1" } : null,
+      slug === "fundingpips" ? { firmId: "uuid-fp", url: "https://x.com/?ref=1" } : null,
     ),
     insertClick: vi.fn(async (_c: ClickInput) => {}),
     ...overrides,
@@ -414,14 +414,14 @@ describe("GET /go/:slug", () => {
   it("go redirects to affiliate url with utm", async () => {
     const repo = fakeRepo();
     const res = await request(goApp(repo))
-      .get("/go/ftmo?utm_source=yt&other=1")
+      .get("/go/fundingpips?utm_source=yt&other=1")
       .set("Referer", "https://propfirmmarket.in/compare?x=1");
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe("https://x.com/?ref=1&utm_source=yt");
     expect(repo.insertClick).toHaveBeenCalledWith(
       expect.objectContaining({
-        slug: "ftmo",
-        firmId: "uuid-ftmo",
+        slug: "fundingpips",
+        firmId: "uuid-fp",
         kind: "visit",
         pagePath: "/compare",
         utmSource: "yt",
@@ -432,7 +432,7 @@ describe("GET /go/:slug", () => {
   it("go records from as the page path and does not forward it", async () => {
     const repo = fakeRepo();
     const res = await request(goApp(repo))
-      .get("/go/ftmo?from=%2Ffirm%2Fftmo-1&utm_source=yt")
+      .get("/go/fundingpips?from=%2Ffirm%2Fftmo-1&utm_source=yt")
       .set("Referer", "https://propfirmmarket.in/compare");
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe("https://x.com/?ref=1&utm_source=yt");
@@ -445,7 +445,7 @@ describe("GET /go/:slug", () => {
     for (const from of ["https://evil.example/x", "firm/ftmo", `/${"a".repeat(200)}`]) {
       const repo = fakeRepo();
       const res = await request(goApp(repo))
-        .get(`/go/ftmo?from=${encodeURIComponent(from)}`)
+        .get(`/go/fundingpips?from=${encodeURIComponent(from)}`)
         .set("Referer", "https://propfirmmarket.in/compare");
       expect(res.headers.location).toBe("https://x.com/?ref=1");
       expect(repo.insertClick).toHaveBeenCalledWith(expect.objectContaining({ pagePath: "/compare" }));
@@ -455,7 +455,7 @@ describe("GET /go/:slug", () => {
   it("go accepts a from of exactly 200 chars", async () => {
     const repo = fakeRepo();
     const from = `/${"a".repeat(199)}`;
-    await request(goApp(repo)).get(`/go/ftmo?from=${encodeURIComponent(from)}`);
+    await request(goApp(repo)).get(`/go/fundingpips?from=${encodeURIComponent(from)}`);
     expect(repo.insertClick).toHaveBeenCalledWith(expect.objectContaining({ pagePath: from }));
   });
 
@@ -468,7 +468,7 @@ describe("GET /go/:slug", () => {
   });
 
   it("go sets no-store on the redirect", async () => {
-    const res = await request(goApp(fakeRepo())).get("/go/ftmo");
+    const res = await request(goApp(fakeRepo())).get("/go/fundingpips");
     expect(res.headers["cache-control"]).toBe("no-store");
   });
 
@@ -486,11 +486,11 @@ describe("GET /go/:slug", () => {
     const repo = fakeRepo({
       findRedirect: vi.fn(async () => ({ firmId: "u", url: "javascript:alert(1)" })),
     });
-    const res = await request(goApp(repo)).get("/go/ftmo");
+    const res = await request(goApp(repo)).get("/go/fundingpips");
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe("/#firms");
     expect(repo.insertClick).toHaveBeenCalledWith(
-      expect.objectContaining({ slug: "ftmo", firmId: "u", kind: "visit" }),
+      expect.objectContaining({ slug: "fundingpips", firmId: "u", kind: "visit" }),
     );
   });
 
@@ -513,12 +513,28 @@ describe("GET /go/:slug", () => {
 
   it("go redirects to the firm website when the repo resolves one", async () => {
     const repo = fakeRepo({
-      findRedirect: vi.fn(async () => ({ firmId: "uuid-ftmo", url: "https://ftmo.com" })),
+      findRedirect: vi.fn(async () => ({ firmId: "uuid-fp", url: "https://fundingpips.com" })),
     });
-    const res = await request(goApp(repo)).get("/go/ftmo?utm_source=yt");
+    const res = await request(goApp(repo)).get("/go/fundingpips?utm_source=yt");
     expect(res.status).toBe(302);
-    expect(res.headers.location).toBe("https://ftmo.com/?utm_source=yt");
+    expect(res.headers.location).toBe("https://fundingpips.com/?utm_source=yt");
     expect(repo.insertClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("go sends firms tied to the RBI Alert List to their profile, not their website", async () => {
+    const repo = fakeRepo({
+      findRedirect: vi.fn(async () => ({ firmId: "uuid", url: "https://example.com" })),
+    });
+    for (const [slug, path] of [
+      ["ftmo", "/firm/ftmo-1"],
+      ["funded-next", "/firm/funded-next-4"],
+      ["fundednext-futures", "/firm/fundednext-futures-62"],
+    ]) {
+      const res = await request(goApp(repo)).get(`/go/${slug}`);
+      expect(res.status).toBe(302);
+      expect(res.headers.location).toBe(path);
+    }
+    expect(repo.insertClick).not.toHaveBeenCalled();
   });
 });
 
@@ -607,7 +623,7 @@ describe("pg findRedirect", () => {
         throw new Error("insert failed");
       }),
     });
-    const res = await request(goApp(repo)).get("/go/ftmo");
+    const res = await request(goApp(repo)).get("/go/fundingpips");
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe("https://x.com/?ref=1");
   });

@@ -45,7 +45,7 @@ const INDIA_FACTS: IndiaFacts[] = [
   {
     firmId: 4,
     markets: 'Forex and CFDs (simulated)',
-    payWith: 'Cards, Apple Pay, Google Pay, PayPal, Skrill, crypto; local methods vary',
+    payWith: 'Cards, Apple Pay, Google Pay, PayPal, Skrill, crypto',
     paidBy: 'Not confirmed',
     sourceUrl: 'https://help.fundednext.com/en/articles/8020089-what-are-the-available-payment-methods',
   },
@@ -212,7 +212,7 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
       },
       {
         q: 'Which prop firms accept UPI?',
-        a: 'Of the firms we have checked, only FundedWealth, our own firm, names UPI on its website. FundedNext offers local payment methods that vary by country, so look at its checkout page.',
+        a: 'Of the firms we have checked, only FundedWealth, our own firm, names UPI on its website. FundedNext offers local payment methods in some countries, but India is not on its published list.',
       },
       {
         q: 'Can I trade NIFTY and BANKNIFTY with a prop firm?',

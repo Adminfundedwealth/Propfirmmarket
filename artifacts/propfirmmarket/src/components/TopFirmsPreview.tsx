@@ -4,6 +4,7 @@ import { firms, type Firm } from '../data/firms';
 import { FirmLogo } from './FirmLogo';
 import { getFirmPath, hasListedPromoCode } from '../lib/firmService';
 import { PlatformIcon } from './PlatformIcon';
+import { isPromotionPaused } from '../lib/rbiAlert';
 import { trackCopy } from '../lib/track';
 
 const TOP_FOREX = firms.filter((firm) => firm.market === 'forex').slice(0, 5);
@@ -45,7 +46,7 @@ function PromoPill({ firm }: { firm: Firm }) {
   if (!hasListedPromoCode(firm)) {
     return (
       <Link className="pfl-promo pfl-promo-plain" href={getFirmPath(firm)}>
-        <span className="pfl-promo-top">View offer</span>
+        <span className="pfl-promo-top">{isPromotionPaused(firm) ? 'View profile' : 'View offer'}</span>
       </Link>
     );
   }

@@ -58,10 +58,10 @@ export const firms: Firm[] = [
       market: 'forex', ctype: '2step',
     price: 155, inrPrice: 12900, split: 90,  maxAccount: '$200K', maxAllocation: '$400K',
     
-    code: 'MARKET50', aff: '#', 
+    code: '', aff: '#', 
     tags: ['2-Step', 'EA Allowed', 'India Friendly'],
     features: ['india', 'ea', 'highsplit'],
-    payment: ['card', 'crypto', 'bank'],
+    payment: ['card', 'paypal', 'skrill', 'crypto', 'bank'],
     indiaBanned: false, payoutDays: 2, founded: 2015,
     
       
@@ -100,10 +100,10 @@ export const firms: Firm[] = [
       market: 'forex', ctype: '1step',
     price: 49, inrPrice: 4100, split: 90,  maxAccount: '$200K', maxAllocation: '$500K',
     
-    code: 'FN50OFF', aff: '#', 
+    code: '', aff: '#', 
     tags: ['1-Step', 'India', '90% Split'],
     features: ['india', 'highsplit'],
-    payment: ['upi', 'card', 'crypto', 'paytm', 'bank'],
+    payment: ['card', 'paypal', 'skrill', 'crypto'],
     indiaBanned: false, payoutDays: 1, founded: 2022,
     
       
@@ -250,7 +250,7 @@ export const firms: Firm[] = [
     code: 'PIPS20', aff: '#', 
     tags: ['1-Step', 'India Friendly', '85% Split'],
     features: ['india', 'highsplit'],
-    payment: ['upi', 'card', 'crypto', 'bank'],
+    payment: ['card', 'paypal', 'skrill', 'neteller', 'astropay', 'crypto'],
     indiaBanned: false, payoutDays: 4, founded: 2022,
     
       
@@ -1129,10 +1129,10 @@ export const firms: Firm[] = [
       market: 'futures', ctype: '1step',
     price: 110, inrPrice: 9200, split: 90,  maxAccount: '$700K', maxAllocation: '$700K',
     
-    code: 'MARKET', aff: '#', 
+    code: '', aff: '#', 
     tags: ['Futures', 'FundedNext', 'TradingView'],
     features: [],
-    payment: ['card', 'crypto'],
+    payment: ['card', 'paypal', 'skrill', 'crypto'],
     indiaBanned: false, payoutDays: 4, founded: 2025,
     
       

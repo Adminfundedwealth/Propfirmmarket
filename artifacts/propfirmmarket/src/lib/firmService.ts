@@ -1,5 +1,6 @@
 import { firms, type Firm } from '../data/firms';
 import { bundledFirms } from '../data/hydrate';
+import { isPromotionPaused } from './rbiAlert';
 
 export interface FirmRepository {
   list(): Promise<Firm[]>;
@@ -75,6 +76,7 @@ export function resolveFirmsById(
 }
 
 export function hasListedPromoCode(firm: Firm): boolean {
+  if (isPromotionPaused(firm)) return false;
   const code = firm.code.trim();
   return code.length > 0 && code.toUpperCase() !== 'MARKET';
 }

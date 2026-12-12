@@ -13,7 +13,7 @@ import { analytics } from '@/lib/analytics';
 import { challengeService, type PublicChallenge } from '@/lib/challengeService';
 import { firmService, getFirmPath, getFirmSummary, hasListedPromoCode } from '@/lib/firmService';
 import { FIRM_CHECKLIST, OWN_FIRM_DISCLOSURE, getFeatureLabels, getFirmAboutParagraphs, isOwnFirm } from '@/lib/firmContent';
-import { RBI_ALERT_LIST_URL, getRbiWarning } from '@/lib/rbiAlert';
+import { PROMOTION_PAUSED_NOTE, RBI_ALERT_LIST_URL, getRbiWarning, isPromotionPaused } from '@/lib/rbiAlert';
 import { PlatformChip } from '../components/PlatformIcon';
 import { trackCopy, visitUrl } from '@/lib/track';
 import { AFFILIATE_DISCLOSURE, OUTBOUND_FIRM_REL } from '@/lib/sitePages';
@@ -300,8 +300,8 @@ export function FirmDetailPage() {
                   >
                     Visit firm website
                   </a>
-                ) : <p className="pf-unavailable">External website link is not available in the current site records.</p>}
-                <p className="pf-affiliate-note">{AFFILIATE_DISCLOSURE} <Link href="/disclaimer">Disclaimer</Link></p>
+                ) : <p className="pf-unavailable">{isPromotionPaused(firm) ? PROMOTION_PAUSED_NOTE : 'External website link is not available in the current site records.'}</p>}
+                {visitHref && <p className="pf-affiliate-note">{AFFILIATE_DISCLOSURE} <Link href="/disclaimer">Disclaimer</Link></p>}
                 <Link className="btn btn-o pf-full-button" href="/challenges">Browse challenge profiles</Link>
                 <a className="btn btn-o pf-full-button" href="/#compareSec">Compare firms</a>
                 <Link className="pf-back-link" href="/firms">← Back to firm directory</Link>

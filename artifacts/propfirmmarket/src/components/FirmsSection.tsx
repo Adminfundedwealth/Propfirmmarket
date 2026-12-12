@@ -277,7 +277,7 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
                   <span className="fc-pay-lbl">Accepts:</span>
                   {f.payment.map(p => (
                     <span key={p} className={`fc-pay-tag ${p === 'upi' || p === 'paytm' ? 'india' : ''}`}>
-                      {p === 'upi' ? '🇮🇳 UPI' : p === 'paytm' ? '📱 Paytm' : p === 'card' ? '💳 Card' : p === 'crypto' ? '₿ Crypto' : p === 'paypal' ? '🅿️ PayPal' : '🏦 Bank'}
+                      {p === 'upi' ? '🇮🇳 UPI' : p === 'paytm' ? '📱 Paytm' : p === 'card' ? '💳 Card' : p === 'crypto' ? '₿ Crypto' : p === 'paypal' ? '🅿️ PayPal' : p === 'bank' ? '🏦 Bank' : `${p.charAt(0).toUpperCase()}${p.slice(1)}`}
                     </span>
                   ))}
                 </div>
@@ -324,15 +324,13 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
                 ) : <div className="fc-code"><span className="fc-code-lbl">No promo code listed</span></div>}
                 <div className="fc-acts">
                   <Link className="btn btn-o" href={getFirmPath(f)}>View profile</Link>
-                  <a
-                    className="btn btn-g"
-                    onClick={() => showAffiliatePopup(
-                      f.name,
-                      hasListedPromoCode(f) ? f.code : '',
-                      visitUrl(f) || 'https://propfirmmarket.com'
-                    )}
-                    style={{ cursor: 'pointer' }}
-                  >Visit Firm</a>
+                  {visitUrl(f) && (
+                    <a
+                      className="btn btn-g"
+                      onClick={() => showAffiliatePopup(f.name, hasListedPromoCode(f) ? f.code : '', visitUrl(f))}
+                      style={{ cursor: 'pointer' }}
+                    >Visit Firm</a>
+                  )}
                   <button className={`btn ${isSaved ? 'btn-g' : 'btn-o'}`} onClick={() => handleToggleSave(f.id)}>
                     {isSaved ? '✓ Saved' : '+ Save'}
                   </button>
