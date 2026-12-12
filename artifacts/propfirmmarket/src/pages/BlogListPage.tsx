@@ -4,6 +4,7 @@ import { Navbar } from '../components/Navbar';
 import { PageMetadata } from '@/components/PageMetadata';
 import { BlogListSchema } from '../components/SchemaMarkup';
 import { analytics } from '@/lib/analytics';
+import { BLOG_INTRO, BLOG_START_LINKS, BLOG_TITLE } from '@/lib/firmContent';
 
 const API_BASE = '/api';
 
@@ -35,7 +36,6 @@ function formatDate(iso: string) {
 export function BlogListPage() {
   const [blogs, setBlogs] = useState<BlogSummary[]>([]);
   const [loading, setLoading] = useState(true);
-  const [generating, setGenerating] = useState(false);
   const [error, setError] = useState('');
   const [, navigate] = useLocation();
 
@@ -65,25 +65,6 @@ export function BlogListPage() {
     }
   }
 
-  async function generateNew() {
-    setGenerating(true);
-    try {
-      const res = await fetch(`${API_BASE}/blog/generate?random=true`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}),
-      });
-      const data = await res.json() as { success: boolean; blog: BlogSummary };
-      if (data.success) {
-        setBlogs(prev => [data.blog, ...prev]);
-      }
-    } catch {
-      setError('Failed to generate blog post.');
-    } finally {
-      setGenerating(false);
-    }
-  }
-
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
       <PageMetadata
@@ -97,17 +78,15 @@ export function BlogListPage() {
       <div className="blog-list-page">
         <div className="blp-header">
           <div>
-            <div className="blp-eyebrow">📝 SEO Blog — Auto-Generated Daily</div>
-            <h1 className="blp-title">PropFirm Market Blog</h1>
-            <p className="blp-sub">AI-generated guides, comparisons & strategies for Indian prop traders. Published daily.</p>
+            <div className="blp-eyebrow">📝 GUIDES</div>
+            <h1 className="blp-title">{BLOG_TITLE}</h1>
+            {BLOG_INTRO.map((text) => <p className="blp-sub" key={text}>{text}</p>)}
+            <ul className="blp-sub" style={{ paddingLeft: '1.25rem', marginTop: 12 }}>
+              {BLOG_START_LINKS.map((item) => (
+                <li key={item.href}><a href={item.href}>{item.label}</a>: {item.text}</li>
+              ))}
+            </ul>
           </div>
-          <button
-            className="blp-gen-btn"
-            onClick={generateNew}
-            disabled={generating}
-          >
-            {generating ? '⏳ Generating...' : '✨ Generate New Post'}
-          </button>
         </div>
 
         {error && (
@@ -125,10 +104,7 @@ export function BlogListPage() {
           <div className="blp-empty">
             <div style={{ fontSize: 48, marginBottom: 16 }}>📝</div>
             <div style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>No posts yet</div>
-            <div style={{ color: 'var(--t2)', marginBottom: 24 }}>Click "Generate New Post" to publish your first AI blog post.</div>
-            <button className="blp-gen-btn" onClick={generateNew} disabled={generating}>
-              {generating ? '⏳ Generating...' : '✨ Generate First Post'}
-            </button>
+            <div style={{ color: 'var(--t2)', marginBottom: 24 }}>New guides are on the way. Meanwhile, browse the <a href="/firms">prop firm directory</a>.</div>
           </div>
         )}
 

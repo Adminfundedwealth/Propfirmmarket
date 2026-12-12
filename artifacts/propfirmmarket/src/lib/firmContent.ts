@@ -122,3 +122,16 @@ export function isOwnFirm(firm: Pick<Firm, 'name'>): boolean {
 
 export const OWN_FIRM_DISCLOSURE =
   'Ownership disclosure: FundedWealth is run by the same team that runs PropFirmMarket. It is shown first in our listings and marked "Our firm" so you always know. Its profile uses the same fields and checks as every other firm, and you should compare it against other firms before you buy.';
+
+export const BLOG_TITLE = 'Prop Trading Guides & News';
+
+export const BLOG_INTRO: string[] = [
+  'Plain-language guides for traders choosing a prop firm, with a focus on traders in India. We explain how challenges work, what the rules really mean, and how to compare firms on price, drawdown and payouts before you spend money.',
+  'New guides are added about once a week. Firm rules change often, so always check the firm\'s own website for current terms before you buy a challenge.',
+];
+
+export const BLOG_START_LINKS: { href: string; label: string; text: string }[] = [
+  { href: '/firms', label: 'Prop firm directory', text: 'Every listed firm with price in ₹ and $, profit split, platforms and payment methods.' },
+  { href: '/challenges', label: 'Challenge rules', text: 'Profit targets, daily loss and maximum loss limits for each listed challenge.' },
+  { href: '/reviews', label: 'How we check firms', text: 'Our review policy and five checks to make before you trust any prop firm.' },
+];

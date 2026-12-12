@@ -137,6 +137,21 @@ export const INFO_PAGES: Record<InfoPageKey, InfoPage> = {
           { p: 'We cannot give personal investment advice or help with disputes between you and a prop firm; contact the firm directly for account issues.' },
         ],
       },
+      {
+        id: 'corrections',
+        heading: 'Reporting a wrong firm listing',
+        blocks: [
+          { p: 'Prop firms change prices, rules and payout terms often. If a listing on PropFirmMarket is out of date, email us with the firm name, the page link, what is wrong, and a link to the firm’s own page that shows the current rule. We check every correction against the firm’s website before we update the listing.' },
+          { p: 'Firms can also contact us to correct their own profile. We do not change review status or ranking because a firm asks or pays.' },
+        ],
+      },
+      {
+        id: 'response',
+        heading: 'When to expect a reply',
+        blocks: [
+          { p: 'We read every message and usually reply within two working days. Advertising enquiries go to the partnerships team and get a media kit by email.' },
+        ],
+      },
     ],
   },
 
@@ -181,7 +196,7 @@ export const INFO_PAGES: Record<InfoPageKey, InfoPage> = {
     path: '/privacy-policy',
     title: 'Privacy Policy | PropFirmMarket',
     description:
-      'How PropFirmMarket collects and uses data: analytics and advertising cookies, contact and advertising form data, server logs and outbound click tracking, and your rights.',
+      'How PropFirmMarket collects and uses data: analytics and ad cookies, contact form data, server logs, outbound click tracking and your rights.',
     label: 'Privacy Policy',
     eyebrow: 'LEGAL',
     h1: 'Privacy policy',

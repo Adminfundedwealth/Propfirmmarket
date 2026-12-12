@@ -13,7 +13,7 @@ import { desc, eq } from "drizzle-orm";
 import { firms, type Firm } from "../../../propfirmmarket/src/data/firms";
 import { findFirmBySlug, getFirmPath, getFirmSummary } from "../../../propfirmmarket/src/lib/firmService";
 import { challengeService, type PublicChallenge } from "../../../propfirmmarket/src/lib/challengeService";
-import { FIRM_CHECKLIST, OWN_FIRM_DISCLOSURE, TRUST_CHECKS, getFeatureLabels, getFirmAboutParagraphs, isOwnFirm } from "../../../propfirmmarket/src/lib/firmContent";
+import { BLOG_INTRO, BLOG_START_LINKS, BLOG_TITLE, FIRM_CHECKLIST, OWN_FIRM_DISCLOSURE, TRUST_CHECKS, getFeatureLabels, getFirmAboutParagraphs, isOwnFirm } from "../../../propfirmmarket/src/lib/firmContent";
 import {
   AD_PRODUCTS,
   INFO_PAGES,
@@ -399,7 +399,12 @@ async function blogListPage(): Promise<PageData> {
     description:
       "Read published prop trading guides, firm comparison notes, and practical funding strategy articles on PropFirmMarket.",
     jsonLd: [breadcrumb([["Home", "/"], ["Guides", "/blog"]])],
-    body: `<h1>Prop Trading Guides &amp; News</h1>${blogListItems(blogs)}`,
+    body: `<h1>${escapeHtml(BLOG_TITLE)}</h1>
+${BLOG_INTRO.map((text) => `<p>${escapeHtml(text)}</p>`).join("\n")}
+<h2>Start here</h2>
+<ul>${BLOG_START_LINKS.map((item) => `<li>${link(item.href, item.label)}: ${escapeHtml(item.text)}</li>`).join("")}</ul>
+<h2>Latest guides</h2>
+${blogListItems(blogs)}`,
   };
 }
 
