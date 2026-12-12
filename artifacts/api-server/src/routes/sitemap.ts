@@ -22,7 +22,6 @@ const STATIC_PAGES = [
   { loc: "/", priority: "1.0", changefreq: "daily" },
   { loc: "/firms", priority: "0.9", changefreq: "daily" },
   { loc: "/challenges", priority: "0.9", changefreq: "daily" },
-  { loc: "/compare", priority: "0.8", changefreq: "weekly" },
   { loc: "/blog", priority: "0.8", changefreq: "daily" },
   { loc: "/reviews", priority: "0.5", changefreq: "monthly" },
   { loc: "/about", priority: "0.5", changefreq: "monthly" },

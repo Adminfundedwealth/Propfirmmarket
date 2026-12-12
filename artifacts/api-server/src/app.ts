@@ -54,6 +54,16 @@ app.use(
 
 app.set("trust proxy", 1);
 
+// One canonical host for Google: send www.propfirmmarket.in to the apex with a 301.
+app.use((req, res, next) => {
+  const host = req.hostname;
+  if (host && host.startsWith("www.")) {
+    res.redirect(301, `https://${host.slice(4)}${req.originalUrl}`);
+    return;
+  }
+  next();
+});
+
 app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
