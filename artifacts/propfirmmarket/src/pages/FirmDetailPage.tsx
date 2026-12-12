@@ -9,7 +9,7 @@ import { firmDomains } from '@/components/FirmLogo';
 import { analytics } from '@/lib/analytics';
 import { challengeService, type PublicChallenge } from '@/lib/challengeService';
 import { firmService, getFirmPath, getFirmSummary, hasListedPromoCode } from '@/lib/firmService';
-import { FIRM_CHECKLIST, getFirmAboutParagraphs } from '@/lib/firmContent';
+import { FIRM_CHECKLIST, OWN_FIRM_DISCLOSURE, getFeatureLabels, getFirmAboutParagraphs, isOwnFirm } from '@/lib/firmContent';
 import { PlatformChip } from '../components/PlatformIcon';
 import { trackCopy, visitUrl } from '@/lib/track';
 
@@ -174,6 +174,8 @@ export function FirmDetailPage() {
 
             <div className="pf-detail-layout">
               <div className="pf-detail-sections">
+                {isOwnFirm(firm) && <p className="pf-caution-note" role="note">{OWN_FIRM_DISCLOSURE}</p>}
+
                 <section className="pf-detail-panel" aria-labelledby="pf-about-title">
                   <h2 id="pf-about-title">About {firm.name}</h2>
                   {getFirmAboutParagraphs(firm).map((text) => <p className="pf-detail-copy" key={text}>{text}</p>)}
@@ -206,7 +208,7 @@ export function FirmDetailPage() {
                 <section className="pf-detail-panel" aria-labelledby="pf-attributes-title">
                   <h2 id="pf-attributes-title">Listed attributes</h2>
                   {firm.tags.length > 0 && <div className="pf-chip-row">{firm.tags.map((tag) => <span className="pf-chip" key={tag}>{tag}</span>)}</div>}
-                  {firm.features.length > 0 && <p className="pf-detail-copy">Feature fields: {firm.features.join(', ')}</p>}
+                  {getFeatureLabels(firm).length > 0 && <p className="pf-detail-copy">Listed features: {getFeatureLabels(firm).join(', ')}</p>}
                   <p className="pf-detail-copy">Regions listed: {firm.countries.map((country) => country.toUpperCase()).join(', ') || 'Not listed'}</p>
                   {firm.indiaBanned && <p className="pf-caution-note">The current record marks this firm as unavailable in India.</p>}
                 </section>

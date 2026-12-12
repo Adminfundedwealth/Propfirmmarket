@@ -4,6 +4,7 @@ import { FirmLogo } from './FirmLogo';
 import type { Firm } from '../data/firms';
 import { getFirmPath, getFirmSummary, hasListedPromoCode, resolveFirmsByName } from '../lib/firmService';
 import { trackCopy } from '../lib/track';
+import { isOwnFirm } from '../lib/firmContent';
 
 
 const MARKET_STYLE: Record<Firm['market'], { accent: string; end: string; glow: string; icon: string; label: string }> = {
@@ -42,7 +43,7 @@ function SponsorCard({ firm }: { firm: Firm }) {
       <div className="hs-market-tag" style={{ background: accentColor, color: '#000' }}>
         {style.icon} {style.label}
       </div>
-      <div className="hs-sponsored" style={{ color: accentColor }}>PUBLIC PROFILE</div>
+      <div className="hs-sponsored" style={{ color: accentColor }}>{isOwnFirm(firm) ? 'OUR FIRM' : 'PUBLIC PROFILE'}</div>
 
       <div className="hs-head">
         <FirmLogo name={firm.name} abbr={firm.logo} color={firm.color} size={32} radius={8} />
