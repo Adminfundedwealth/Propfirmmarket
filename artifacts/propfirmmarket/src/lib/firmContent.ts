@@ -133,5 +133,6 @@ export const BLOG_INTRO: string[] = [
 export const BLOG_START_LINKS: { href: string; label: string; text: string }[] = [
   { href: '/firms', label: 'Prop firm directory', text: 'Every listed firm with price in ₹ and $, profit split, platforms and payment methods.' },
   { href: '/challenges', label: 'Challenge rules', text: 'Profit targets, daily loss and maximum loss limits for each listed challenge.' },
+  { href: '/cheapest-prop-firms', label: 'Cheapest prop firms', text: 'The lowest challenge fees in ₹ and $, overall and by account size.' },
   { href: '/reviews', label: 'How we check firms', text: 'Our review policy and five checks to make before you trust any prop firm.' },
 ];

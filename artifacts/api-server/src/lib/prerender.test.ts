@@ -100,3 +100,24 @@ describe("sitemap", () => {
     );
   });
 });
+
+describe("cheapest prop firms page", () => {
+  it("renders tables, FAQ data and metadata, and is in the sitemap", async () => {
+    const page = await prerender("localhost", "/cheapest-prop-firms", indexPath);
+    expect(page?.status).toBe(200);
+    expect(page!.html).toContain('<link rel="canonical" href="https://propfirmmarket.in/cheapest-prop-firms" />');
+    expect(page!.html).toContain('<meta name="robots" content="index, follow" />');
+    expect(page!.html).toContain("Cheapest by account size");
+    expect(page!.html).toContain("same team as PropFirmMarket");
+    expect(jsonLd(page!.html).map((o) => o["@type"])).toEqual(["BreadcrumbList", "FAQPage"]);
+    const locs = (await getSitemapEntries()).map((e) => e.loc);
+    expect(locs.some((loc) => loc.endsWith("/cheapest-prop-firms"))).toBe(true);
+  });
+
+  it("is linked from the homepage and the challenges page", async () => {
+    for (const route of ["/", "/challenges"]) {
+      const page = await prerender("localhost", route, indexPath);
+      expect(page!.html).toContain('href="/cheapest-prop-firms"');
+    }
+  });
+});

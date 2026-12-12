@@ -1,35 +1,21 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'wouter';
 import { ChallengeSizeTable } from '@/components/ChallengeSizeTable';
+import { useFaqJsonLd } from '@/components/useFaqJsonLd';
 import {
   STEP_LABELS,
   buildFirmFaq,
-  faqJsonLd,
   formatVerified,
   getProgramsByFirmId,
   programRuleFacts,
 } from '@/lib/challengeData';
-
-const FAQ_SCRIPT_ID = 'pf-firm-faq-jsonld';
 
 /** Account sizes, per-program rules and an FAQ for firms with verified challenge data. */
 export function FirmVerifiedChallenges({ firmId, firmName }: { firmId: number; firmName: string }) {
   const programs = useMemo(() => getProgramsByFirmId(firmId), [firmId]);
   const faq = useMemo(() => buildFirmFaq(firmName, programs), [firmName, programs]);
 
-  useEffect(() => {
-    if (!faq.length) return;
-    // Replace the prerendered copy (or a previous firm's) so the page never has two FAQPage blocks.
-    document.querySelectorAll('script[type="application/ld+json"]').forEach((el) => {
-      if (el.id === FAQ_SCRIPT_ID || el.textContent?.includes('"FAQPage"')) el.remove();
-    });
-    const script = document.createElement('script');
-    script.type = 'application/ld+json';
-    script.id = FAQ_SCRIPT_ID;
-    script.textContent = JSON.stringify(faqJsonLd(faq));
-    document.head.appendChild(script);
-    return () => script.remove();
-  }, [faq]);
+  useFaqJsonLd(faq);
 
   if (!programs.length) return null;
 

@@ -3061,6 +3061,8 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
 .pf-program-block h3 { color: var(--t1); font-size: 15px; margin-bottom: 4px; }
 .pf-program-meta { color: var(--t3); font-size: 12px; margin-bottom: 8px; }
 .pf-program-meta a { color: var(--g1); }
+.pf-plain-list { max-width: 760px; padding-left: 18px; list-style: disc; color: var(--t2); font-size: 14px; }
+.pf-plain-list li { margin-top: 6px; }
 .pf-faq dt { color: var(--t1); font-weight: 700; font-size: 14px; margin-top: 12px; }
 .pf-faq dd { color: var(--t2); font-size: 14px; margin-top: 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }

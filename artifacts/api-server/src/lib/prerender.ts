@@ -29,6 +29,15 @@ import {
   toRows,
   type ChallengeProgram,
 } from "../../../propfirmmarket/src/lib/challengeData";
+import {
+  CHEAPEST_COLUMNS,
+  CHEAPEST_DESCRIPTION,
+  CHEAPEST_H1,
+  CHEAPEST_PATH,
+  CHEAPEST_TITLE,
+  buildCheapestPage,
+  rowFirm,
+} from "../../../propfirmmarket/src/lib/cheapestPage";
 import { BLOG_INTRO, BLOG_START_LINKS, BLOG_TITLE, FIRM_CHECKLIST, OWN_FIRM_DISCLOSURE, TRUST_CHECKS, getFeatureLabels, getFirmAboutParagraphs, isOwnFirm } from "../../../propfirmmarket/src/lib/firmContent";
 import {
   AD_PRODUCTS,
@@ -294,7 +303,7 @@ async function homePage(): Promise<PageData> {
     body: `<h1>PropFirmMarket – Prop Firm Directory, Challenges &amp; Trading Guides</h1>
 <p>Compare ${firms.length} listed prop trading firms and ${challenges.length} challenge rule profiles: prices in USD and INR, profit targets, drawdown limits, profit splits, payout timing and platforms. Confirm current terms with each firm before you buy.</p>
 <section><h2>Listed prop firms</h2>${firmListItems(firms.slice(0, 30))}<p>${link("/firms", `See all ${firms.length} prop firms`)}</p></section>
-<section><h2>Challenge rule profiles</h2>${challengeListItems(challenges.slice(0, 12))}<p>${link("/challenges", "Browse all challenge rules")}</p></section>
+<section><h2>Challenge rule profiles</h2>${challengeListItems(challenges.slice(0, 12))}<p>${link("/challenges", "Browse all challenge rules")} · ${link(CHEAPEST_PATH, "Cheapest prop firms")}</p></section>
 ${blogs.length ? `<section><h2>Latest trading guides</h2>${blogListItems(blogs)}<p>${link("/blog", "Read all guides")}</p></section>` : ""}`,
   };
 }
@@ -410,11 +419,52 @@ async function challengesPage(): Promise<PageData> {
     jsonLd: [breadcrumb([["Home", "/"], ["Challenges", "/challenges"]])],
     body: `<h1>Prop firm challenges compared</h1>
 <h2>Every account size, fee and rule</h2>
-<p>${toRows().length} account sizes from ${getVerifiedFirmIds().length} firms, each read from the firm's own website. PT:DD is the phase-1 profit target divided by the maximum loss; lower is easier.</p>
+<p>${toRows().length} account sizes from ${getVerifiedFirmIds().length} firms, each read from the firm's own website. PT:DD is the phase-1 profit target divided by the maximum loss; lower is easier. On a budget? See the ${link(CHEAPEST_PATH, "cheapest prop firms")}.</p>
 ${sizeTable(undefined, true)}
 <h2>Rule profiles for all listed firms</h2>
 <p>${challenges.length} headline rule profiles, one per listed firm.</p>
 ${challengeListItems(challenges)}`,
+  };
+}
+
+function cheapestPage(): PageData {
+  const content = buildCheapestPage();
+  const head = CHEAPEST_COLUMNS.map((c) => `<th scope="col">${escapeHtml(c.label)}</th>`).join("");
+  const sections = (content?.sections ?? []).map((section) => {
+    const rows = section.rows
+      .map((row) => {
+        const firm = rowFirm(row);
+        const name = firm ? `${link(getFirmPath(firm), firm.name)}${isOwnFirm(firm) ? " (our firm)" : ""} ` : "";
+        const cells = CHEAPEST_COLUMNS.map((c) => `<td>${escapeHtml(c.get(row))}</td>`).join("");
+        return `<tr><th scope="row">${name}${escapeHtml(row.program.program)}</th>${cells}<td>${escapeHtml(formatVerified(row.program.verifiedAt))}</td></tr>`;
+      })
+      .join("");
+    return `<section id="${section.id}"><h2>${escapeHtml(section.heading)}</h2><p>${escapeHtml(section.intro)}</p>
+<table><thead><tr><th scope="col">Firm / program</th>${head}<th scope="col">Checked</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+  });
+  return {
+    status: 200,
+    path: CHEAPEST_PATH,
+    title: CHEAPEST_TITLE,
+    description: CHEAPEST_DESCRIPTION,
+    jsonLd: [
+      breadcrumb([["Home", "/"], ["Challenges", "/challenges"], ["Cheapest prop firms", CHEAPEST_PATH]]),
+      ...(content ? [faqJsonLd(content.faq)] : []),
+    ],
+    body: `<h1>${escapeHtml(CHEAPEST_H1)}</h1>
+${
+  content
+    ? `${content.intro.map((text) => `<p>${escapeHtml(text)}</p>`).join("\n")}
+<p>${escapeHtml(content.disclosure)}</p>
+${sections.join("\n")}
+<p>${escapeHtml(content.tableNote)}</p>
+<h2>${escapeHtml(content.hidden.heading)}</h2>
+${bullets(content.hidden.items)}
+<h2>Cheapest prop firm FAQ</h2>
+<dl>${content.faq.map((f) => `<dt>${escapeHtml(f.q)}</dt><dd>${escapeHtml(f.a)}</dd>`).join("")}</dl>`
+    : ""
+}
+<p>${link("/challenges", "Filter and compare every account size")}</p>`,
   };
 }
 
@@ -608,6 +658,7 @@ async function resolvePage(pathname: string): Promise<PageData> {
   if (decoded === "/") return homePage();
   if (decoded === "/firms") return firmsPage();
   if (decoded === "/challenges") return challengesPage();
+  if (decoded === CHEAPEST_PATH) return cheapestPage();
   if (decoded === "/blog") return blogListPage();
   if (decoded === "/reviews") return reviewsPage();
   if (decoded === "/compare") return comparePage();

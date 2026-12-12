@@ -33,6 +33,7 @@ import { ChallengeDirectoryPage } from './pages/ChallengeDirectoryPage';
 import { ChallengeDetailPage } from './pages/ChallengeDetailPage';
 import { ComparePage } from './pages/ComparePage';
 import { ChallengeSizeComparePage } from './pages/ChallengeSizeComparePage';
+import { CheapestPropFirmsPage } from './pages/CheapestPropFirmsPage';
 import { FirmDirectoryPage } from './pages/FirmDirectoryPage';
 import { FirmDetailPage } from './pages/FirmDetailPage';
 import NotFound from './pages/not-found';
@@ -183,6 +184,7 @@ function App() {
         <Route path={PUBLIC_SITE_PATHS.challenges} component={ChallengeDirectoryPage} />
         <Route path={PUBLIC_SITE_PATHS.compareChallenges} component={ChallengeSizeComparePage} />
         <Route path={PUBLIC_SITE_PATHS.compare} component={ComparePage} />
+        <Route path={PUBLIC_SITE_PATHS.cheapestFirms} component={CheapestPropFirmsPage} />
         <Route path={PUBLIC_SITE_PATHS.reviews} component={ReviewsPolicyPage} />
         <Route path={PUBLIC_SITE_PATHS.about}><InfoContentPage page={INFO_PAGES.about} /></Route>
         <Route path={PUBLIC_SITE_PATHS.contact} component={ContactPage} />
