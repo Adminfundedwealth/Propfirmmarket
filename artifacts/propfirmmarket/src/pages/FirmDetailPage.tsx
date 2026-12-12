@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { FirmVerifiedChallenges } from '@/components/FirmVerifiedChallenges';
+import { getProgramsByFirmId } from '@/lib/challengeData';
 import { Link, useRoute } from 'wouter';
 import type { Firm } from '@/data/firms';
 import { FirmLogo } from '@/components/FirmLogo';
@@ -215,10 +217,14 @@ export function FirmDetailPage() {
                   {firm.indiaBanned && <p className="pf-caution-note">The current record marks this firm as unavailable in India.</p>}
                 </section>
 
+                <FirmVerifiedChallenges firmId={firm.id} firmName={firm.name} />
+
                 <section className="pf-detail-panel" aria-labelledby="pf-rules-title">
                   <h2 id="pf-rules-title">Program notes</h2>
                   <p className="pf-detail-copy">{firm.scalingPlan || 'No scaling plan is listed.'}</p>
-                  <p className="pf-detail-copy">The firm listing does not distinguish rules by account size. Any available rule profile is shown separately below.</p>
+                  {getProgramsByFirmId(firm.id).length === 0 && (
+                    <p className="pf-detail-copy">We have not yet checked this firm's account sizes against its website. Any available rule profile is shown separately below.</p>
+                  )}
                 </section>
 
                 <section className="pf-detail-panel" aria-labelledby="pf-checklist-title">

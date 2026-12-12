@@ -13,6 +13,22 @@ import { desc, eq } from "drizzle-orm";
 import { firms, type Firm } from "../../../propfirmmarket/src/data/firms";
 import { findFirmBySlug, getFirmPath, getFirmSummary } from "../../../propfirmmarket/src/lib/firmService";
 import { challengeService, type PublicChallenge } from "../../../propfirmmarket/src/lib/challengeService";
+import {
+  FX_DATE,
+  LOSS_TYPE_LABELS,
+  STEP_LABELS,
+  buildFirmFaq,
+  faqJsonLd,
+  formatAccountSize,
+  formatMoney,
+  formatTargets,
+  formatVerified,
+  getProgramsByFirmId,
+  getVerifiedFirmIds,
+  programRuleFacts,
+  toRows,
+  type ChallengeProgram,
+} from "../../../propfirmmarket/src/lib/challengeData";
 import { BLOG_INTRO, BLOG_START_LINKS, BLOG_TITLE, FIRM_CHECKLIST, OWN_FIRM_DISCLOSURE, TRUST_CHECKS, getFeatureLabels, getFirmAboutParagraphs, isOwnFirm } from "../../../propfirmmarket/src/lib/firmContent";
 import {
   AD_PRODUCTS,
@@ -297,17 +313,59 @@ ${firmListItems(firms)}`,
   };
 }
 
+// ---------- per-account-size challenge data ----------
+
+function sizeTable(programs?: ChallengeProgram[], withFirm = false): string {
+  const rows = toRows(programs).sort((a, b) => a.priceInr - b.priceInr);
+  if (!rows.length) return "";
+  const firmNames = new Map(firms.map((f) => [f.id, f]));
+  const body = rows
+    .map((r) => {
+      const p = r.program;
+      const firm = firmNames.get(p.firmId);
+      const name = withFirm && firm ? `${link(getFirmPath(firm), firm.name)} ` : "";
+      return `<tr><th scope="row">${name}${escapeHtml(p.program)}</th><td>${escapeHtml(formatAccountSize(r.size.accountSize, p.accountCurrency))}</td><td>${escapeHtml(STEP_LABELS[p.stepType])}</td><td>${escapeHtml(formatTargets(p))}</td><td>${p.dailyLossPct === null ? "None" : `${p.dailyLossPct}%`}</td><td>${p.maxLossPct === null ? "-" : `${p.maxLossPct}%`}${p.maxLossType ? ` ${escapeHtml(LOSS_TYPE_LABELS[p.maxLossType])}` : ""}</td><td>${r.ptDdRatio ?? "-"}</td><td>${p.profitSplitPct === null ? "-" : `${p.profitSplitPct}%`}</td><td>${escapeHtml(formatMoney(r.size.price, p.priceCurrency))}${p.priceCurrency !== "INR" ? ` (about ${escapeHtml(formatMoney(r.priceInr, "INR"))})` : ""}</td><td>${r.feePctOfAccount}%</td><td>${escapeHtml(formatVerified(p.verifiedAt))}</td></tr>`;
+    })
+    .join("");
+  return `<table><thead><tr><th>Program</th><th>Account</th><th>Steps</th><th>Target</th><th>Daily loss</th><th>Max loss</th><th>PT:DD</th><th>Split</th><th>Fee</th><th>Fee % of account</th><th>Checked</th></tr></thead><tbody>${body}</tbody></table>
+<p>Fees are list prices before discount codes. Rupee amounts use ECB reference rates from ${escapeHtml(formatVerified(FX_DATE))}.</p>`;
+}
+
+function firmVerifiedSections(firmName: string, programs: ChallengeProgram[]): string {
+  if (!programs.length) return "";
+  const rules = programs
+    .map(
+      (p) => `<h3>${escapeHtml(p.program)} (${escapeHtml(STEP_LABELS[p.stepType])})</h3>
+<p>Checked ${escapeHtml(formatVerified(p.verifiedAt))} against <a href="${escapeHtml(p.sourceUrl)}" rel="nofollow noopener">${escapeHtml(firmName)}'s official page</a>.</p>
+${facts(programRuleFacts(p))}
+${(p.notes ?? []).map((n) => `<p>${escapeHtml(n)}</p>`).join("\n")}`,
+    )
+    .join("\n");
+  const faq = buildFirmFaq(firmName, programs);
+  return `<h2>${escapeHtml(firmName)} challenges and account sizes</h2>
+${sizeTable(programs)}
+<h2>${escapeHtml(firmName)} rules by program</h2>
+${rules}
+<h2>${escapeHtml(firmName)} FAQ</h2>
+<dl>${faq.map((f) => `<dt>${escapeHtml(f.q)}</dt><dd>${escapeHtml(f.a)}</dd>`).join("")}</dl>`;
+}
+
 async function firmPage(slug: string): Promise<PageData | null> {
   const firm = findFirmBySlug(slug);
   if (!firm) return null;
   const challenges = await challengeService.listByFirmId(firm.id);
   const path = getFirmPath(firm);
+  const programs = getProgramsByFirmId(firm.id);
+  const faq = buildFirmFaq(firm.name, programs);
   return {
     status: 200,
     path,
     title: `${firm.name} details | PropFirmMarket`,
     description: getFirmSummary(firm),
-    jsonLd: [breadcrumb([["Home", "/"], ["Prop firms", "/firms"], [firm.name, path]])],
+    jsonLd: [
+      breadcrumb([["Home", "/"], ["Prop firms", "/firms"], [firm.name, path]]),
+      ...(faq.length ? [faqJsonLd(faq)] : []),
+    ],
     body: `<h1>${escapeHtml(firm.name)}</h1>
 <p>${escapeHtml(getFirmSummary(firm))}</p>
 ${isOwnFirm(firm) ? `<p>${escapeHtml(OWN_FIRM_DISCLOSURE)}</p>` : ""}
@@ -329,6 +387,7 @@ ${facts([
 ])}
 ${firm.tags.length ? `<p>Listed attributes: ${escapeHtml(firm.tags.join(", "))}</p>` : ""}
 ${getFeatureLabels(firm).length ? `<p>Listed features: ${escapeHtml(getFeatureLabels(firm).join(", "))}</p>` : ""}
+${firmVerifiedSections(firm.name, programs)}
 <h2>Program notes</h2>
 <p>${escapeHtml(firm.scalingPlan || "No scaling plan is listed.")}</p>
 <h2>Before you buy from ${escapeHtml(firm.name)}</h2>
@@ -345,12 +404,16 @@ async function challengesPage(): Promise<PageData> {
   return {
     status: 200,
     path: "/challenges",
-    title: "Challenge Rules Directory | PropFirmMarket",
+    title: "Prop Firm Challenges: Prices, Sizes & Rules | PropFirmMarket",
     description:
-      "Browse challenge rule profiles currently listed by PropFirmMarket. Search firms, challenge types, markets, platforms and listed prices.",
+      "Compare prop firm challenges by account size: fees in ₹ and $, profit targets, daily and max loss, PT:DD ratio and splits, checked against official sites.",
     jsonLd: [breadcrumb([["Home", "/"], ["Challenges", "/challenges"]])],
-    body: `<h1>Challenge Rules Directory</h1>
-<p>${challenges.length} challenge rule profiles from listed prop firms.</p>
+    body: `<h1>Prop firm challenges compared</h1>
+<h2>Every account size, fee and rule</h2>
+<p>${toRows().length} account sizes from ${getVerifiedFirmIds().length} firms, each read from the firm's own website. PT:DD is the phase-1 profit target divided by the maximum loss; lower is easier.</p>
+${sizeTable(undefined, true)}
+<h2>Rule profiles for all listed firms</h2>
+<p>${challenges.length} headline rule profiles, one per listed firm.</p>
 ${challengeListItems(challenges)}`,
   };
 }
@@ -548,6 +611,7 @@ async function resolvePage(pathname: string): Promise<PageData> {
   if (decoded === "/blog") return blogListPage();
   if (decoded === "/reviews") return reviewsPage();
   if (decoded === "/compare") return comparePage();
+  if (decoded === "/compare/challenges") return { ...comparePage(), path: "/compare/challenges", title: "Compare Prop Firm Challenges Side by Side | PropFirmMarket" };
   const info = INFO_PAGE_BY_PATH.get(decoded);
   if (info) return infoPage(info);
 

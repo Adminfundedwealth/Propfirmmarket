@@ -1,0 +1,78 @@
+import { useEffect, useMemo } from 'react';
+import { Link } from 'wouter';
+import { ChallengeSizeTable } from '@/components/ChallengeSizeTable';
+import {
+  STEP_LABELS,
+  buildFirmFaq,
+  faqJsonLd,
+  formatVerified,
+  getProgramsByFirmId,
+  programRuleFacts,
+} from '@/lib/challengeData';
+
+const FAQ_SCRIPT_ID = 'pf-firm-faq-jsonld';
+
+/** Account sizes, per-program rules and an FAQ for firms with verified challenge data. */
+export function FirmVerifiedChallenges({ firmId, firmName }: { firmId: number; firmName: string }) {
+  const programs = useMemo(() => getProgramsByFirmId(firmId), [firmId]);
+  const faq = useMemo(() => buildFirmFaq(firmName, programs), [firmName, programs]);
+
+  useEffect(() => {
+    if (!faq.length) return;
+    // Replace the prerendered copy (or a previous firm's) so the page never has two FAQPage blocks.
+    document.querySelectorAll('script[type="application/ld+json"]').forEach((el) => {
+      if (el.id === FAQ_SCRIPT_ID || el.textContent?.includes('"FAQPage"')) el.remove();
+    });
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = FAQ_SCRIPT_ID;
+    script.textContent = JSON.stringify(faqJsonLd(faq));
+    document.head.appendChild(script);
+    return () => script.remove();
+  }, [faq]);
+
+  if (!programs.length) return null;
+
+  return (
+    <>
+      <section className="pf-detail-panel" aria-labelledby="pf-sizes-title">
+        <h2 id="pf-sizes-title">{firmName} challenges and account sizes</h2>
+        <p className="pf-detail-copy">
+          Every account size {firmName} currently sells, read from its official website. Sort by any column.
+        </p>
+        <ChallengeSizeTable programs={programs} compact />
+        <Link className="pf-back-link" href="/challenges#sizes">Compare with other firms' account sizes →</Link>
+      </section>
+
+      <section className="pf-detail-panel" aria-labelledby="pf-program-rules-title">
+        <h2 id="pf-program-rules-title">{firmName} rules by program</h2>
+        {programs.map((p) => (
+          <div className="pf-program-block" key={p.id}>
+            <h3>{p.program} ({STEP_LABELS[p.stepType]})</h3>
+            <p className="pf-program-meta">
+              Checked {formatVerified(p.verifiedAt)} against{' '}
+              <a href={p.sourceUrl} target="_blank" rel="nofollow noopener noreferrer">{firmName}'s official page</a>
+            </p>
+            <dl className="pf-detail-facts">
+              {programRuleFacts(p).map(([label, value]) => (
+                <div className="pf-detail-fact" key={label}><dt>{label}</dt><dd>{value}</dd></div>
+              ))}
+            </dl>
+            {p.notes?.map((n) => <p className="pf-detail-copy" key={n}>{n}</p>)}
+          </div>
+        ))}
+      </section>
+
+      {faq.length > 0 && (
+        <section className="pf-detail-panel" aria-labelledby="pf-faq-title">
+          <h2 id="pf-faq-title">{firmName} FAQ</h2>
+          <dl className="pf-faq">
+            {faq.map((item) => (
+              <div key={item.q}><dt>{item.q}</dt><dd>{item.a}</dd></div>
+            ))}
+          </dl>
+        </section>
+      )}
+    </>
+  );
+}

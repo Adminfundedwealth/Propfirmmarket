@@ -7,6 +7,8 @@ import { AdSlot } from '@/components/AdSlot';
 import { SponsoredChallenges } from '@/components/SponsoredFirms';
 import { firms as catalogFirms } from '@/data/firms';
 import { CompareChallengeButton } from '@/components/CompareChallengeButton';
+import { ChallengeSizeTable } from '@/components/ChallengeSizeTable';
+import { getVerifiedFirmIds, toRows } from '@/lib/challengeData';
 import { PageMetadata } from '@/components/PageMetadata';
 import { PublicSiteHeader } from '@/components/PublicSiteHeader';
 import { analytics } from '@/lib/analytics';
@@ -194,19 +196,33 @@ export function ChallengeDirectoryPage() {
   return (
     <div className="pf-public-page">
       <PageMetadata
-        title="Challenge Rules Directory | PropFirmMarket"
-        description="Browse challenge rule profiles currently listed by PropFirmMarket. Search firms, challenge types, markets, platforms and listed prices."
+        title="Prop Firm Challenges: Prices, Sizes & Rules | PropFirmMarket"
+        description="Compare prop firm challenges by account size: fees in ₹ and $, profit targets, daily and max loss, PT:DD ratio and splits, checked against official sites."
         url="https://propfirmmarket.in/challenges"
       />
       <PublicSiteHeader />
       <main className="pf-directory-main">
         <section className="pf-directory-intro" aria-labelledby="pf-challenges-title">
           <p className="pf-eyebrow">PUBLIC CHALLENGE DIRECTORY</p>
-          <h1 id="pf-challenges-title">Challenge rules directory</h1>
-          <p>Explore the rule profiles currently available in the site’s challenge comparison data. Account sizes and marketed challenge names are not included where the source does not specify them.</p>
+          <h1 id="pf-challenges-title">Prop firm challenges compared</h1>
+          <p>Compare challenge fees, account sizes and rules. The account-size table below is checked against each firm’s official website; the rule profiles further down cover every other listed firm.</p>
           <div className="pf-directory-count" aria-live="polite">
-            {loadState === 'ready' ? `${challenges.length} rule profiles listed` : loadState === 'loading' ? 'Loading challenge profiles…' : 'Challenge profiles unavailable'}
+            {loadState === 'ready' ? `${toRows().length} account sizes · ${challenges.length} rule profiles` : loadState === 'loading' ? 'Loading challenge profiles…' : 'Challenge profiles unavailable'}
           </div>
+        </section>
+
+        {toRows().length > 0 && (
+          <section className="pf-size-section" id="sizes" aria-labelledby="pf-sizes-heading">
+            <p className="pf-eyebrow">ACCOUNT SIZES · CHECKED AGAINST OFFICIAL SITES</p>
+            <h2 id="pf-sizes-heading">Every account size, fee and rule</h2>
+            <p>{toRows().length} account sizes from {getVerifiedFirmIds().length} firms, each read from the firm's own website. Filter by size, steps, loss type or India options, sort by any column, and tick up to 4 rows to compare side by side.</p>
+            <ChallengeSizeTable />
+          </section>
+        )}
+
+        <section className="pf-size-section" aria-labelledby="pf-profiles-heading">
+          <h2 id="pf-profiles-heading">Rule profiles for all listed firms</h2>
+          <p>One headline rule profile per firm, for firms we have not yet checked size by size.</p>
         </section>
 
         {loadState === 'ready' && <SponsoredChallenges challenges={challenges} firms={catalogFirms} />}
