@@ -48,6 +48,7 @@ import {
   INDIA_TITLE,
   buildIndiaPage,
 } from "../../../propfirmmarket/src/lib/indiaPage";
+import { RBI_ALERT_LIST_URL, getRbiWarning } from "../../../propfirmmarket/src/lib/rbiAlert";
 import { BLOG_INTRO, BLOG_START_LINKS, BLOG_TITLE, FIRM_CHECKLIST, OWN_FIRM_DISCLOSURE, TRUST_CHECKS, getFeatureLabels, getFirmAboutParagraphs, isOwnFirm } from "../../../propfirmmarket/src/lib/firmContent";
 import {
   AD_PRODUCTS,
@@ -376,6 +377,7 @@ async function firmPage(slug: string): Promise<PageData | null> {
   const path = getFirmPath(firm);
   const programs = getProgramsByFirmId(firm.id);
   const faq = buildFirmFaq(firm.name, programs);
+  const rbiWarning = getRbiWarning(firm);
   return {
     status: 200,
     path,
@@ -387,6 +389,7 @@ async function firmPage(slug: string): Promise<PageData | null> {
     ],
     body: `<h1>${escapeHtml(firm.name)}</h1>
 <p>${escapeHtml(getFirmSummary(firm))}</p>
+${rbiWarning ? `<p>${escapeHtml(rbiWarning)} ${link(RBI_ALERT_LIST_URL, "See the RBI Alert List")} · ${link(INDIA_PATH, "Prop firms and Indian law")}</p>` : ""}
 ${isOwnFirm(firm) ? `<p>${escapeHtml(OWN_FIRM_DISCLOSURE)}</p>` : ""}
 <h2>About ${escapeHtml(firm.name)}</h2>
 ${getFirmAboutParagraphs(firm).map((text) => `<p>${escapeHtml(text)}</p>`).join("\n")}

@@ -2832,6 +2832,7 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
 .pf-detail-copy { margin-top: 10px; color: var(--t2); font-size: 13px; overflow-wrap: anywhere; }
 .pf-detail-list { display: grid; gap: 8px; padding-left: 18px; color: var(--t2); font-size: 13px; }
 .pf-caution-note, .pf-unavailable { margin-top: 12px; color: #f8c57b; font-size: 12px; }
+.pf-caution-note a { text-decoration: underline; }
 .pf-detail-aside { position: sticky; top: 94px; padding: 18px; border: 1px solid var(--bdr); border-radius: 8px; background: rgba(12,20,32,.8); }
 .pf-listed-code { display: grid; gap: 8px; margin-bottom: 14px; padding: 12px; border: 1px solid var(--bdr); border-radius: 6px; color: var(--t2); font-size: 12px; }
 .pf-listed-code strong { color: var(--gold); font-size: 16px; }

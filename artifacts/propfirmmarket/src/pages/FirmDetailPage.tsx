@@ -13,6 +13,7 @@ import { analytics } from '@/lib/analytics';
 import { challengeService, type PublicChallenge } from '@/lib/challengeService';
 import { firmService, getFirmPath, getFirmSummary, hasListedPromoCode } from '@/lib/firmService';
 import { FIRM_CHECKLIST, OWN_FIRM_DISCLOSURE, getFeatureLabels, getFirmAboutParagraphs, isOwnFirm } from '@/lib/firmContent';
+import { RBI_ALERT_LIST_URL, getRbiWarning } from '@/lib/rbiAlert';
 import { PlatformChip } from '../components/PlatformIcon';
 import { trackCopy, visitUrl } from '@/lib/track';
 import { AFFILIATE_DISCLOSURE, OUTBOUND_FIRM_REL } from '@/lib/sitePages';
@@ -178,6 +179,13 @@ export function FirmDetailPage() {
 
             <div className="pf-detail-layout">
               <div className="pf-detail-sections">
+                {getRbiWarning(firm) && (
+                  <p className="pf-caution-note" role="note">
+                    {getRbiWarning(firm)}{' '}
+                    <a href={RBI_ALERT_LIST_URL} target="_blank" rel="noopener noreferrer">See the RBI Alert List</a>{' · '}
+                    <Link href="/best-prop-firms-india">Prop firms and Indian law</Link>
+                  </p>
+                )}
                 {isOwnFirm(firm) && <p className="pf-caution-note" role="note">{OWN_FIRM_DISCLOSURE}</p>}
 
                 <section className="pf-detail-panel" aria-labelledby="pf-about-title">

@@ -8,6 +8,7 @@ import { firms, type Firm } from '../data/firms';
 import { formatVerified, toRows, type ChallengeRow, type FaqItem } from './challengeData';
 import { CHEAPEST_PATH, describeRow, feeText, rowFirm, type CheapestSection } from './cheapestPage';
 import { isOwnFirm } from './firmContent';
+import { RBI_ALERT_LIST_DATE as alertDate, RBI_ALERT_LIST_FIRM_IDS, RBI_ALERT_LIST_URL } from './rbiAlert';
 
 export const INDIA_PATH = '/best-prop-firms-india';
 export const INDIA_TITLE = 'Best Prop Firms in India 2026: ₹ Fees & RBI Status';
@@ -16,11 +17,6 @@ export const INDIA_DESCRIPTION =
 export const INDIA_H1 = 'Best prop firms in India 2026, compared on facts';
 
 const FACTS_CHECKED = '2026-12-12';
-/** "Updated as on" date printed on the RBI page when we read it. */
-const ALERT_LIST_DATE = '2025-11-19';
-
-/** Directory firms named on the RBI Alert List (FTMO, and FundedNext as fundednext.com). */
-export const RBI_ALERT_LIST_FIRM_IDS = [1, 4];
 
 interface IndiaFacts {
   firmId: number;
@@ -120,7 +116,6 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
   if (!firmRows.length) return null;
 
   const checked = formatVerified(FACTS_CHECKED);
-  const alertDate = formatVerified(ALERT_LIST_DATE);
   const cheapest = firmRows[0].cheapest;
   const indianMarket = firmRows.find((r) => isOwnFirm(r.firm));
   const hundredK = all.find((r) => r.program.accountCurrency === 'USD' && r.size.accountSize === 100000);
@@ -178,7 +173,7 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
         'Prop firms usually say their accounts are simulated, so they are not brokers. We have not found an RBI or SEBI statement that accepts this argument. This is general information, not legal advice. Ask a qualified lawyer or chartered accountant about your own case.',
       ],
       sources: [
-        { label: 'RBI Alert List', href: 'https://rbi.org.in/Scripts/Bs_viewcontent.aspx?Id=4235' },
+        { label: 'RBI Alert List', href: RBI_ALERT_LIST_URL },
         { label: 'RBI FAQ on forex transactions', href: 'https://www.rbi.org.in/scripts/FAQView.aspx?Id=146' },
         { label: 'SEBI advisory, 4 November 2024', href: 'https://www.sebi.gov.in/sebi_data/attachdocs/nov-2024/1730717924773.pdf' },
       ],

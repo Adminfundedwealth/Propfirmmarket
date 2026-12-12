@@ -143,3 +143,16 @@ describe("best prop firms in India page", () => {
     }
   });
 });
+
+describe("RBI warning on firm pages", () => {
+  it("shows on listed firms only, with a link to the official list", async () => {
+    for (const path of ["/firm/ftmo-1", "/firm/funded-next-4", "/firm/fundednext-futures-62"]) {
+      const page = await prerender("localhost", path, indexPath);
+      expect(page?.status).toBe(200);
+      expect(page!.html).toContain("Alert List of unauthorised forex trading platforms");
+      expect(page!.html).toContain('href="https://rbi.org.in/Scripts/Bs_viewcontent.aspx?Id=4235"');
+    }
+    const other = await prerender("localhost", "/firm/fundingpips-11", indexPath);
+    expect(other!.html).not.toContain("Alert List");
+  });
+});
