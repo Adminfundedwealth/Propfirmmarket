@@ -101,7 +101,8 @@ export function ChallengeCompare() {
           <h2 className="cc-title">Compare Prop Firm Rules</h2>
           <p className="cc-sub">Compare the firm-level rules and listing values currently available. Profiles are not account-size-specific offers.</p>
           <Link className="pf-home-directory-link" href="/challenges">Browse all challenge profiles →</Link>{' '}
-          <Link className="pf-home-directory-link" href="/cheapest-prop-firms">Cheapest prop firms →</Link>
+          <Link className="pf-home-directory-link" href="/cheapest-prop-firms">Cheapest prop firms →</Link>{' '}
+          <Link className="pf-home-directory-link" href="/best-prop-firms-india">Best prop firms in India →</Link>
         </div>
         <div className="cc-stats-row">
           <div className="cc-stat"><span className="cc-stat-num">{loading ? '…' : challenges.length}</span><span className="cc-stat-lbl">Rule profiles</span></div>

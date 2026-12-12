@@ -215,7 +215,7 @@ export function ChallengeDirectoryPage() {
           <section className="pf-size-section" id="sizes" aria-labelledby="pf-sizes-heading">
             <p className="pf-eyebrow">ACCOUNT SIZES · CHECKED AGAINST OFFICIAL SITES</p>
             <h2 id="pf-sizes-heading">Every account size, fee and rule</h2>
-            <p>{toRows().length} account sizes from {getVerifiedFirmIds().length} firms, each read from the firm's own website. Filter by size, steps, loss type or India options, sort by any column, and tick up to 4 rows to compare side by side. On a budget? See the <Link href="/cheapest-prop-firms">cheapest prop firms</Link>.</p>
+            <p>{toRows().length} account sizes from {getVerifiedFirmIds().length} firms, each read from the firm's own website. Filter by size, steps, loss type or India options, sort by any column, and tick up to 4 rows to compare side by side. On a budget? See the <Link href="/cheapest-prop-firms">cheapest prop firms</Link>. Trading from India? See the <Link href="/best-prop-firms-india">best prop firms in India</Link>.</p>
             <ChallengeSizeTable />
           </section>
         )}

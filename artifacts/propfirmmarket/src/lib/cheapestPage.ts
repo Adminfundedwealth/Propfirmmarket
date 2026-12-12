@@ -50,7 +50,7 @@ function accountText(row: ChallengeRow): string {
   return formatAccountSize(row.size.accountSize, row.program.accountCurrency);
 }
 
-function describe(row: ChallengeRow): string {
+export function describeRow(row: ChallengeRow): string {
   // Drop size ranges such as "($2.5K–$25K)": the account size follows anyway.
   const program = row.program.program.replace(/ \([$₹][^)]*\)/, '');
   const name = firmName(row);
@@ -113,29 +113,29 @@ export function buildCheapestPage(source: ChallengeRow[] = toRows()): CheapestPa
   const faq: FaqItem[] = [
     {
       q: 'What is the cheapest prop firm challenge?',
-      a: `Among the ${firmCount} firms we have checked size by size, the lowest fee is ${describe(cheapest)}. Firms we have not checked yet may sell a cheaper one.`,
+      a: `Among the ${firmCount} firms we have checked size by size, the lowest fee is ${describeRow(cheapest)}. Firms we have not checked yet may sell a cheaper one.`,
     },
   ];
   if (hundredK) {
     faq.push({
       q: 'What is the cheapest $100K prop firm challenge?',
-      a: `The lowest $100K fee we have checked is ${describe(hundredK)}. Its loss limits are ${hundredK.program.dailyLossPct === null ? 'no daily limit' : `${hundredK.program.dailyLossPct}% a day`} and ${hundredK.program.maxLossPct}% overall, so compare the rules as well as the price.`,
+      a: `The lowest $100K fee we have checked is ${describeRow(hundredK)}. Its loss limits are ${hundredK.program.dailyLossPct === null ? 'no daily limit' : `${hundredK.program.dailyLossPct}% a day`} and ${hundredK.program.maxLossPct}% overall, so compare the rules as well as the price.`,
     });
   }
   if (inIndia) {
     faq.push({
       q: 'Which is the cheapest prop firm for Indian traders?',
-      a: `The lowest fee from a checked firm that does not list India as restricted is ${describe(inIndia)}.${
+      a: `The lowest fee from a checked firm that does not list India as restricted is ${describeRow(inIndia)}.${
         inRupees
-          ? ` The lowest fee charged in rupees is ${describe(inRupees)}${rowFirm(inRupees) && isOwnFirm(rowFirm(inRupees)!) ? '. FundedWealth is our own firm' : ''}.`
+          ? ` The lowest fee charged in rupees is ${describeRow(inRupees)}${rowFirm(inRupees) && isOwnFirm(rowFirm(inRupees)!) ? '. FundedWealth is our own firm' : ''}.`
           : ''
-      }`,
+      } Some offshore forex firms, including FTMO and FundedNext, are on the RBI Alert List.`,
     });
   }
   if (refundable) {
     faq.push({
       q: 'Do cheap prop firms refund the challenge fee?',
-      a: `Some do, usually with a payout after you pass. The cheapest one we have checked with a refundable fee is ${describe(refundable)}. If you fail, the fee is not returned.`,
+      a: `Some do, usually with a payout after you pass. The cheapest one we have checked with a refundable fee is ${describeRow(refundable)}. If you fail, the fee is not returned.`,
     });
   }
   faq.push({
@@ -145,7 +145,7 @@ export function buildCheapestPage(source: ChallengeRow[] = toRows()): CheapestPa
 
   return {
     intro: [
-      `The cheapest challenge we have checked is ${describe(cheapest)}.`,
+      `The cheapest challenge we have checked is ${describeRow(cheapest)}.`,
       `This page ranks ${all.length} account sizes from ${firmCount} firms: ${perFirm.map(firmName).sort((a, b) => a.localeCompare(b)).join(', ')}. Each fee was read from the firm's own website, last checked ${checked}. Other firms may be cheaper; we add them here once their fees are checked.`,
     ],
     disclosure: 'FundedWealth is run by the same team as PropFirmMarket. On this page it is ranked by fee only, like every other firm.',

@@ -121,3 +121,25 @@ describe("cheapest prop firms page", () => {
     }
   });
 });
+
+describe("best prop firms in India page", () => {
+  it("renders RBI status, sources, FAQ data and metadata, and is in the sitemap", async () => {
+    const page = await prerender("localhost", "/best-prop-firms-india", indexPath);
+    expect(page?.status).toBe(200);
+    expect(page!.html).toContain('<link rel="canonical" href="https://propfirmmarket.in/best-prop-firms-india" />');
+    expect(page!.html).toContain('<meta name="robots" content="index, follow" />');
+    expect(page!.html).toContain("https://rbi.org.in/Scripts/Bs_viewcontent.aspx?Id=4235");
+    expect(page!.html).toContain("same team as PropFirmMarket");
+    expect(page!.html).toContain("not legal advice");
+    expect(jsonLd(page!.html).map((o) => o["@type"])).toEqual(["BreadcrumbList", "FAQPage"]);
+    const locs = (await getSitemapEntries()).map((e) => e.loc);
+    expect(locs.some((loc) => loc.endsWith("/best-prop-firms-india"))).toBe(true);
+  });
+
+  it("is linked from the homepage, challenges and cheapest pages", async () => {
+    for (const route of ["/", "/challenges", "/cheapest-prop-firms"]) {
+      const page = await prerender("localhost", route, indexPath);
+      expect(page!.html).toContain('href="/best-prop-firms-india"');
+    }
+  });
+});
