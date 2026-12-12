@@ -35,6 +35,10 @@ function money(value: number, currency: 'USD' | 'INR'): string {
   return currency === 'USD' ? `$${value.toLocaleString('en-US')}` : `₹${value.toLocaleString('en-IN')}`;
 }
 
+function withArticle(phrase: string): string {
+  return `${/^[aeiou]/i.test(phrase) ? 'an' : 'a'} ${phrase}`;
+}
+
 function joinList(items: string[]): string {
   if (items.length <= 1) return items.join('');
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
@@ -48,9 +52,9 @@ export function getFirmAboutParagraphs(firm: Firm): string[] {
       ? 'with no listed entry fee'
       : `priced from ${money(firm.price, 'USD')} (${money(firm.inrPrice, 'INR')}) in the current listing`;
   const paragraphs = [
-    `${firm.name} is a ${MARKET_TEXT[firm.market]} prop trading firm${founded}. Its main listed program is a ${
+    `${firm.name} is ${withArticle(MARKET_TEXT[firm.market])} prop trading firm${founded}. Its main listed program is ${withArticle(
       { '1step': '1-step', '2step': '2-step', instant: 'instant funding', '24h': '24-hour' }[firm.ctype]
-    } challenge, ${price}, with accounts up to ${firm.maxAccount} and a maximum allocation of ${firm.maxAllocation}.`,
+    )} challenge, ${price}, with accounts up to ${firm.maxAccount} and a maximum allocation of ${firm.maxAllocation}.`,
     CHALLENGE_TEXT[firm.ctype],
   ];
 
@@ -95,3 +99,26 @@ export const TRUST_CHECKS: string[] = [
   'Search recent trader discussions for delayed payouts, rule changes or account closures.',
   'Start with the smallest account size until the firm has paid you at least once.',
 ];
+
+const FEATURE_LABELS: Record<string, string> = {
+  india: 'Open to traders in India',
+  ea: 'EAs and trading bots allowed',
+  highsplit: 'High profit split',
+  weekly: 'Weekly payouts',
+  consistency: 'Consistency rule applies',
+};
+
+/** Turns internal feature codes (e.g. "ea") into readable labels; unknown codes are dropped. */
+export function getFeatureLabels(firm: Firm): string[] {
+  return firm.features.map((code) => FEATURE_LABELS[code]).filter((label): label is string => Boolean(label));
+}
+
+/** FundedWealth is run by the same team as PropFirmMarket, so it is always labelled. */
+export const OWN_FIRM_NAME = 'FundedWealth';
+
+export function isOwnFirm(firm: Pick<Firm, 'name'>): boolean {
+  return firm.name === OWN_FIRM_NAME;
+}
+
+export const OWN_FIRM_DISCLOSURE =
+  'Ownership disclosure: FundedWealth is run by the same team that runs PropFirmMarket. It is shown first in our listings and marked "Our firm" so you always know. Its profile uses the same fields and checks as every other firm, and you should compare it against other firms before you buy.';

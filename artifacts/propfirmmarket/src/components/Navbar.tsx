@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'wouter';
 import { firms } from '../data/firms';
-import { AuthModal, UserAvatar, getStoredUser, signOut, type AuthUser } from './AuthModal';
 import { Logo } from './Logo';
 
 interface NavbarProps {
@@ -22,8 +21,6 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
   const [dropOpen, setDropOpen]       = useState<string | null>(null);
   const [searchOpen, setSearchOpen]   = useState(false);
   const [query, setQuery]             = useState('');
-  const [authOpen, setAuthOpen]       = useState<'signin' | 'signup' | null>(null);
-  const [user, setUser]               = useState<AuthUser | null>(getStoredUser);
   const searchRef = useRef<HTMLDivElement>(null);
 
   const results = query.trim().length > 1 ? firms.filter(f =>
@@ -58,7 +55,6 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
       { label: '📅 News Calendar', section: 'calendar' },
       { label: '📺 Prop Firm TV', section: 'tv' },
     ]},
-    { label: '💎 Loyalty', section: 'loyalty' },
     { label: '⭐ Reviews', section: 'reviews' },
     { label: '💸 Payouts', section: 'payouts' },
     { label: '🏅 Awards', section: 'awards' },
@@ -70,11 +66,6 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setQuery(''); setSearchOpen(false);
   };
-
-  function handleSignOut() {
-    signOut();
-    setUser(null);
-  }
 
   return (
     <>
@@ -144,15 +135,6 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
           <button className="btn btn-p nav-cta-btn" onClick={onOpenAI}>
             ✦ AI Chat
           </button>
-
-          {user ? (
-            <UserAvatar user={user} onSignOut={handleSignOut} />
-          ) : (
-            <div className="nav-auth-btns">
-              <button className="nav-login-btn" onClick={() => setAuthOpen('signin')}>Log In</button>
-              <button className="nav-signup-btn" onClick={() => setAuthOpen('signup')}>Sign Up</button>
-            </div>
-          )}
         </div>
         <button className="ham" onClick={() => setMobOpen(true)}>☰</button>
       </nav>
@@ -162,24 +144,6 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
           <Logo size={40} />
           <button className="mob-nav-close" onClick={() => setMobOpen(false)}>✕</button>
         </div>
-
-        {!user ? (
-          <div className="mob-auth-row">
-            <button className="mob-login-btn" onClick={() => { setAuthOpen('signin'); setMobOpen(false); }}>Log In</button>
-            <button className="mob-signup-btn" onClick={() => { setAuthOpen('signup'); setMobOpen(false); }}>Sign Up Free</button>
-          </div>
-        ) : (
-          <div className="mob-user-row">
-            <div className="mob-user-avatar" style={{ background: '#00e87b', color: '#000' }}>
-              {user.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)}
-            </div>
-            <div>
-              <div style={{ fontWeight: 700, fontSize: '14px' }}>{user.name}</div>
-              <div style={{ fontSize: '13px', color: 'var(--t3)' }}>{user.email}</div>
-            </div>
-            <button className="mob-signout-btn" onClick={handleSignOut}>Sign Out</button>
-          </div>
-        )}
 
         <div className="mob-search-wrap">
           <input
@@ -225,14 +189,6 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
           </button>
         </div>
       </div>
-
-      {authOpen && (
-        <AuthModal
-          mode={authOpen}
-          onClose={() => setAuthOpen(null)}
-          onAuthSuccess={(u) => setUser(u)}
-        />
-      )}
     </>
   );
 }

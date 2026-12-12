@@ -21,8 +21,6 @@ import { CommunitySection } from './components/CommunitySection';
 import { ChampionshipSection } from './components/ChampionshipSection';
 import { WhySection } from './components/WhySection';
 import { AiAssistant } from './components/AiAssistant';
-import { EmailCapture } from './components/EmailCapture';
-import { LoyaltyProgram, useLoyalty } from './components/LoyaltyProgram';
 import { EconomicCalendar } from './components/EconomicCalendar';
 import { PropFirmTV } from './components/PropFirmTV';
 import { UnlistedFirms } from './components/UnlistedFirms';
@@ -74,7 +72,6 @@ function HomePage() {
   const [aiOpen, setAiOpen] = useState(false);
   const [smartFinderOpen, setSmartFinderOpen] = useState(false);
   const [heroSearch, setHeroSearch] = useState('');
-  useLoyalty();
 
 
   useEffect(() => {
@@ -119,7 +116,6 @@ function HomePage() {
         <PayoutTracker />
         <ScamDetector />
         <PassCalculator />
-        <LoyaltyProgram />
         <EconomicCalendar />
         <PropFirmTV />
         <UnlistedFirms />
@@ -132,7 +128,6 @@ function HomePage() {
       </div>
       <SmartAiFinder isOpen={smartFinderOpen} onClose={() => setSmartFinderOpen(false)} />
       <AiAssistant isOpen={aiOpen} onClose={() => setAiOpen(false)} onOpen={() => setAiOpen(true)} />
-      <EmailCapture />
       <div id="toast"></div>
     </>
   );

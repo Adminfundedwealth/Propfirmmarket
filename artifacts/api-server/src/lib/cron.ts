@@ -1,11 +1,24 @@
 import cron from "node-cron";
 import { logger } from "./logger.js";
 
-export function startCronJobs() {
-  logger.info("Starting cron jobs");
+// Bulk unedited AI posts risk Google's scaled-content penalty, so the default
+// is one post a week (Monday 06:00 IST). Override with BLOG_CRON (any cron
+// expression) or turn it off with BLOG_CRON=off.
+const DEFAULT_BLOG_SCHEDULE = "0 6 * * 1";
 
-  cron.schedule("0 6 * * *", async () => {
-    logger.info("Running daily blog generation cron");
+export function startCronJobs() {
+  const schedule = (process.env.BLOG_CRON || DEFAULT_BLOG_SCHEDULE).trim();
+  if (schedule === "off") {
+    logger.info("Blog generation cron disabled (BLOG_CRON=off)");
+    return;
+  }
+  if (!cron.validate(schedule)) {
+    logger.error({ schedule }, "Invalid BLOG_CRON expression; blog generation cron not started");
+    return;
+  }
+
+  cron.schedule(schedule, async () => {
+    logger.info("Running scheduled blog generation");
     try {
       const base = process.env.REPLIT_DEV_DOMAIN
         ? `https://${process.env.REPLIT_DEV_DOMAIN}`
@@ -28,10 +41,10 @@ export function startCronJobs() {
             url: data.url,
             socialMessage: data.socialMessage,
           },
-          "Daily blog published successfully",
+          "Scheduled blog published successfully",
         );
       } else {
-        logger.error({ error: data.error }, "Daily blog generation failed");
+        logger.error({ error: data.error }, "Scheduled blog generation failed");
       }
     } catch (err) {
       logger.error({ err }, "Cron blog generation error");
@@ -40,5 +53,5 @@ export function startCronJobs() {
     timezone: "Asia/Kolkata",
   });
 
-  logger.info("Cron jobs started — daily blog at 06:00 IST");
+  logger.info({ schedule }, "Blog generation cron started (Asia/Kolkata)");
 }

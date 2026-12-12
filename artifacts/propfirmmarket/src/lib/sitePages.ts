@@ -109,6 +109,7 @@ export const INFO_PAGES: Record<InfoPageKey, InfoPage> = {
         heading: 'How the site is funded',
         blocks: [
           { p: 'Some links to firms are affiliate links, so we may earn a commission if you buy, at no extra cost to you. We also sell clearly labelled advertising — see [advertise with us](/advertise). Neither affects review scores or organic ranking.' },
+          { p: 'Ownership: PropFirmMarket is run by the same team as FundedWealth, an Indian-market prop firm listed on this site. FundedWealth is shown first in our firm listings and is always marked “Our firm”. Its profile uses the same fields as every other firm, so compare it with the others before you buy.' },
         ],
       },
     ],

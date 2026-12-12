@@ -13,7 +13,7 @@ import { desc, eq } from "drizzle-orm";
 import { firms, type Firm } from "../../../propfirmmarket/src/data/firms";
 import { findFirmBySlug, getFirmPath, getFirmSummary } from "../../../propfirmmarket/src/lib/firmService";
 import { challengeService, type PublicChallenge } from "../../../propfirmmarket/src/lib/challengeService";
-import { FIRM_CHECKLIST, TRUST_CHECKS, getFirmAboutParagraphs } from "../../../propfirmmarket/src/lib/firmContent";
+import { FIRM_CHECKLIST, OWN_FIRM_DISCLOSURE, TRUST_CHECKS, getFeatureLabels, getFirmAboutParagraphs, isOwnFirm } from "../../../propfirmmarket/src/lib/firmContent";
 import {
   AD_PRODUCTS,
   INFO_PAGES,
@@ -310,6 +310,7 @@ async function firmPage(slug: string): Promise<PageData | null> {
     jsonLd: [breadcrumb([["Home", "/"], ["Prop firms", "/firms"], [firm.name, path]])],
     body: `<h1>${escapeHtml(firm.name)}</h1>
 <p>${escapeHtml(getFirmSummary(firm))}</p>
+${isOwnFirm(firm) ? `<p>${escapeHtml(OWN_FIRM_DISCLOSURE)}</p>` : ""}
 <h2>About ${escapeHtml(firm.name)}</h2>
 ${getFirmAboutParagraphs(firm).map((text) => `<p>${escapeHtml(text)}</p>`).join("\n")}
 <h2>Overview</h2>
@@ -327,6 +328,7 @@ ${facts([
   ["Free demo", firm.freeDemo ? "Yes" : "No"],
 ])}
 ${firm.tags.length ? `<p>Listed attributes: ${escapeHtml(firm.tags.join(", "))}</p>` : ""}
+${getFeatureLabels(firm).length ? `<p>Listed features: ${escapeHtml(getFeatureLabels(firm).join(", "))}</p>` : ""}
 <h2>Program notes</h2>
 <p>${escapeHtml(firm.scalingPlan || "No scaling plan is listed.")}</p>
 <h2>Before you buy from ${escapeHtml(firm.name)}</h2>
