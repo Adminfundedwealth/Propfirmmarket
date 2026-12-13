@@ -31,7 +31,7 @@ export function GuideSections({ sections, className = 'pf-size-section', textCla
           {s.table && (
             <>
               <div className="pf-table-scroll" tabIndex={0} role="region" aria-label={s.heading}>
-                <table className="pf-rate-table pf-size-table pf-guide-table">
+                <table className={`pf-rate-table pf-size-table pf-guide-table${s.table.columns.length <= 4 ? ' pf-guide-table-narrow' : ''}`}>
                   <thead>
                     <tr>{s.table.columns.map((c, i) => (c ? <th scope="col" key={c}>{c}</th> : <td key={i} />))}</tr>
                   </thead>

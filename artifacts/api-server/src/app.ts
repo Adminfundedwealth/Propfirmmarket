@@ -14,6 +14,7 @@ import { createGoRouter, isGlobalRateLimitExempt } from "./routes/catalog";
 import { catalogRepo } from "./lib/catalog-instance";
 import { createAdRedirectRouter } from "./routes/ads";
 import { adsRepo } from "./lib/ads-instance";
+import { REPLACED_POSTS } from "../../propfirmmarket/src/lib/blogGuides";
 
 const app: Express = express();
 const publicDirectory = path.resolve(
@@ -56,6 +57,13 @@ app.set("trust proxy", 1);
 
 // Hantec Trader became RZR Funded in October 2026; keep its old profile link working.
 app.get("/firm/hantec-trader-52", (_req, res) => res.redirect(301, "/firm/rzr-funded-52"));
+
+// The first template posts were replaced by researched guides on the same topics.
+app.get("/blog/:slug", (req, res, next) => {
+  const slug = Object.hasOwn(REPLACED_POSTS, req.params.slug) ? REPLACED_POSTS[req.params.slug] : undefined;
+  if (slug) res.redirect(301, `/blog/${slug}`);
+  else next();
+});
 
 // One canonical host for Google: send www.propfirmmarket.in to the apex with a 301.
 app.use((req, res, next) => {

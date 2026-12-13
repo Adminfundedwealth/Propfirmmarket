@@ -3064,7 +3064,9 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
 .pf-program-meta a { color: var(--g1); }
 .pf-plain-list { max-width: 760px; padding-left: 18px; list-style: disc; color: var(--t2); font-size: 14px; }
 .pf-plain-list li { margin-top: 6px; }
-.pf-guide-table td { white-space: normal; min-width: 110px; vertical-align: top; }
+.pf-guide-table td, .pf-guide-table td:last-child { white-space: normal; min-width: 110px; vertical-align: top; }
+.pf-guide-table-narrow { min-width: 0; }
+.pf-guide-table-narrow th, .pf-guide-table-narrow td { white-space: normal; min-width: 84px; overflow-wrap: break-word; }
 .pf-guide-links { margin-top: 10px; color: var(--t3); font-size: 13px; }
 .pf-guide-links a, .pf-guide-table a { color: var(--g1); }
 .pf-detail-panel .pf-plain-list { margin-top: 10px; font-size: 13px; }

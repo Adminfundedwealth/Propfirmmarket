@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { firms } from '../data/firms';
 import { indianFirmProfiles } from '../data/indianFirmProfiles';
+import { blogGuides } from './blogGuides';
 import { toRows } from './challengeData';
 import { COMPARISONS, INSTANT_PATH, STOCK_MARKET_PATH, UPI_PATH, buildFirmReview, getGuidePage, guidePages, type GuidePage } from './guidePages';
 
@@ -33,7 +34,7 @@ describe('guide pages', () => {
   });
 
   it('link only to pages that exist', () => {
-    const known = new Set([...guidePages.map((p) => p.path), '/best-prop-firms-india', '/cheapest-prop-firms']);
+    const known = new Set([...guidePages.map((p) => p.path), ...blogGuides.map((g) => g.path), '/best-prop-firms-india', '/cheapest-prop-firms']);
     for (const p of guidePages) {
       for (const l of p.links.filter((x) => !x.href.startsWith('/firm/'))) expect(known.has(l.href), l.href).toBe(true);
     }

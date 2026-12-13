@@ -301,6 +301,7 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
 }
 
 export const INDIA_MORE_LINKS = [
+  { href: '/blog/is-prop-firm-trading-legal-in-india', label: 'Is prop firm trading legal in India?' },
   { href: '/indian-stock-market-prop-firms', label: 'Prop firms for the Indian stock market' },
   { href: '/instant-funding-prop-firms-india', label: 'Instant funding prop firms in India' },
   { href: '/prop-firms-accept-upi', label: 'Prop firms that accept UPI' },

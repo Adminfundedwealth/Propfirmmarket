@@ -50,6 +50,7 @@ import {
   INDIA_TITLE,
   buildIndiaPage,
 } from "../../../propfirmmarket/src/lib/indiaPage";
+import { GUIDE_AUTHOR, blogGuides, getBlogGuide, guideArticleJsonLd, type BlogGuide } from "../../../propfirmmarket/src/lib/blogGuides";
 import {
   STOCK_MARKET_PATH,
   buildFirmReview,
@@ -70,7 +71,6 @@ import {
   parseInline,
   type InfoPage,
 } from "../../../propfirmmarket/src/lib/sitePages";
-import { getFallbackBlogBySlug, getFallbackBlogSummaries } from "./blog-content.js";
 import { logger } from "./logger.js";
 
 const SITE = "https://propfirmmarket.in";
@@ -244,10 +244,12 @@ interface BlogFull extends BlogSummary {
   category: string;
 }
 
+/** The guides kept in code first, then any posts in the database. */
 async function listBlogs(): Promise<BlogSummary[]> {
+  const guides: BlogSummary[] = blogGuides.map((g) => ({ title: g.title, slug: g.slug, metaDescription: g.description, publishedAt: g.published }));
   try {
-    if (!isDbConfigured) return getFallbackBlogSummaries();
-    return (await db
+    if (!isDbConfigured) return guides;
+    const posts = (await db
       .select({
         title: blogsTable.title,
         slug: blogsTable.slug,
@@ -257,9 +259,10 @@ async function listBlogs(): Promise<BlogSummary[]> {
       .from(blogsTable)
       .orderBy(desc(blogsTable.publishedAt))
       .limit(50)) as BlogSummary[];
+    return [...guides, ...posts.filter((p) => !getBlogGuide(p.slug))];
   } catch (err) {
     logger.error({ err }, "prerender: failed to list blogs");
-    return getFallbackBlogSummaries();
+    return guides;
   }
 }
 
@@ -272,7 +275,7 @@ async function getBlog(slug: string): Promise<BlogFull | null> {
   } catch (err) {
     logger.error({ err }, "prerender: failed to load blog");
   }
-  return getFallbackBlogBySlug(slug);
+  return null;
 }
 
 function formatDate(value: Date | string | null): string {
@@ -646,7 +649,28 @@ ${blogListItems(blogs)}`,
   };
 }
 
+function blogGuidePage(guide: BlogGuide): PageData {
+  return {
+    status: 200,
+    path: guide.path,
+    title: `${guide.seoTitle} | PropFirmMarket`,
+    description: guide.description,
+    jsonLd: [breadcrumb([["Home", "/"], ["Guides", "/blog"], [guide.title, guide.path]]), { ...guideArticleJsonLd(guide), image: DEFAULT_IMAGE }, faqJsonLd(guide.faq)],
+    body: `<article><h1>${escapeHtml(guide.title)}</h1>
+<p>By ${link("/about", GUIDE_AUTHOR)} · Last checked <time datetime="${guide.checked}">${escapeHtml(formatVerified(guide.checked))}</time> · ${guide.readTime} min read</p>
+${paragraphs(guide.intro)}
+<p>${escapeHtml(guide.disclosure)}</p>
+${guide.sections.map(guideSection).join("\n")}
+<h2>Common questions</h2>
+${faqList(guide.faq)}</article>
+<p>${guide.links.map((l) => link(l.href, l.label)).join(" · ")}</p>
+<p>${link("/blog", "All guides")}</p>`,
+  };
+}
+
 async function blogPostPage(slug: string): Promise<PageData | null> {
+  const guide = getBlogGuide(slug);
+  if (guide) return blogGuidePage(guide);
   const blog = await getBlog(slug);
   if (!blog) return null;
   const path = `/blog/${blog.slug}`;

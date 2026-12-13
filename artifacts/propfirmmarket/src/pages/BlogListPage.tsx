@@ -1,22 +1,21 @@
 import { useState, useEffect } from 'react';
-import { useLocation } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { Navbar } from '../components/Navbar';
 import { PageMetadata } from '@/components/PageMetadata';
 import { BlogListSchema } from '../components/SchemaMarkup';
 import { analytics } from '@/lib/analytics';
+import { blogGuides, getBlogGuide } from '@/lib/blogGuides';
 import { BLOG_INTRO, BLOG_START_LINKS, BLOG_TITLE } from '@/lib/firmContent';
 
 const API_BASE = '/api';
 
 interface BlogSummary {
-  id: number;
   title: string;
   slug: string;
   metaDescription: string;
   readTime: number;
   category: string;
   tags: string;
-  views: number;
   publishedAt: string;
 }
 
@@ -33,10 +32,20 @@ function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+const GUIDES: BlogSummary[] = blogGuides.map((g) => ({
+  title: g.title,
+  slug: g.slug,
+  metaDescription: g.description,
+  readTime: g.readTime,
+  category: g.category,
+  tags: JSON.stringify(g.tags),
+  publishedAt: g.published,
+}));
+
 export function BlogListPage() {
-  const [blogs, setBlogs] = useState<BlogSummary[]>([]);
+  const [posts, setPosts] = useState<BlogSummary[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const blogs = [...GUIDES, ...posts];
   const [, navigate] = useLocation();
 
   useEffect(() => {
@@ -44,7 +53,7 @@ export function BlogListPage() {
   }, []);
 
   useEffect(() => {
-    if (!loading && blogs.length >= 0) {
+    if (!loading) {
       analytics.track('blog_view', {
         blog_slug: 'blog_list',
         page: '/blog',
@@ -57,9 +66,9 @@ export function BlogListPage() {
     try {
       const res = await fetch(`${API_BASE}/blogs`);
       const data = await res.json() as { success: boolean; blogs: BlogSummary[] };
-      if (data.success) setBlogs(data.blogs);
+      if (data.success) setPosts(data.blogs.filter((b) => !getBlogGuide(b.slug)));
     } catch {
-      setError('Could not load blogs. API may be starting up.');
+      // The guides are already on the page, so a failed request only hides database posts.
     } finally {
       setLoading(false);
     }
@@ -89,31 +98,12 @@ export function BlogListPage() {
           </div>
         </div>
 
-        {error && (
-          <div className="blp-error">⚠️ {error}</div>
-        )}
-
-        {loading && (
-          <div className="blp-loading">
-            <div className="blp-spinner" />
-            <span>Loading blog posts...</span>
-          </div>
-        )}
-
-        {!loading && blogs.length === 0 && !error && (
-          <div className="blp-empty">
-            <div style={{ fontSize: 48, marginBottom: 16 }}>📝</div>
-            <div style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>No posts yet</div>
-            <div style={{ color: 'var(--t2)', marginBottom: 24 }}>New guides are on the way. Meanwhile, browse the <a href="/firms">prop firm directory</a>.</div>
-          </div>
-        )}
-
         <div className="blp-grid">
           {blogs.map(blog => {
             const tags: string[] = (() => { try { return JSON.parse(blog.tags); } catch { return []; } })();
             return (
               <article
-                key={blog.id}
+                key={blog.slug}
                 className="blp-card"
                 onClick={() => navigate(`/blog/${blog.slug}`)}
               >
@@ -123,7 +113,7 @@ export function BlogListPage() {
                   </span>
                   <span className="blp-date">{formatDate(blog.publishedAt)}</span>
                 </div>
-                <h2 className="blp-card-title">{blog.title}</h2>
+                <h2 className="blp-card-title"><Link href={`/blog/${blog.slug}`} onClick={(e) => e.stopPropagation()}>{blog.title}</Link></h2>
                 <p className="blp-card-excerpt">{blog.metaDescription}</p>
                 <div className="blp-card-tags">
                   {tags.slice(0, 3).map(t => (
@@ -132,7 +122,6 @@ export function BlogListPage() {
                 </div>
                 <div className="blp-card-meta">
                   <span>⏱ {blog.readTime} min read</span>
-                  <span>👁 {blog.views.toLocaleString()} views</span>
                   <span className="blp-read-link">Read article →</span>
                 </div>
               </article>

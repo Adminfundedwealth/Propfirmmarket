@@ -8,6 +8,8 @@ import { analytics } from '@/lib/analytics';
 import { AdSlot } from '@/components/AdSlot';
 import type { AdSlotName } from '@/data/adStore';
 import { splitHtmlAfterBlocks } from '@/lib/htmlBlocks';
+import { getBlogGuide } from '@/lib/blogGuides';
+import { BlogGuidePage } from './BlogGuidePage';
 
 /** In-content ad slots: after the 2nd and the 5th top-level block of the article. */
 const IN_CONTENT_SLOTS: { after: number; slot: AdSlotName }[] = [
@@ -64,9 +66,14 @@ function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+/** Guides kept in code open at once. Any other slug is looked up in the database. */
 export function BlogPostPage() {
-  const params = useParams<{ slug: string }>();
-  const slug = params.slug;
+  const { slug } = useParams<{ slug: string }>();
+  const guide = getBlogGuide(slug);
+  return guide ? <BlogGuidePage guide={guide} /> : <DatabasePost slug={slug} />;
+}
+
+function DatabasePost({ slug }: { slug: string }) {
   const [blog, setBlog] = useState<Blog | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);

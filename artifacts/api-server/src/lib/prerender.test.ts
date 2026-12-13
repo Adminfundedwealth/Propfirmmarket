@@ -4,6 +4,7 @@ import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { prerender } from "./prerender";
 import { getSitemapEntries } from "../routes/sitemap";
+import { blogGuides } from "../../../propfirmmarket/src/lib/blogGuides";
 import { guidePages } from "../../../propfirmmarket/src/lib/guidePages";
 
 const TEMPLATE = `<!doctype html><html><head>
@@ -181,5 +182,31 @@ describe("RBI warning on firm pages", () => {
     }
     const other = await prerender("localhost", "/firm/fundingpips-11", indexPath);
     expect(other!.html).not.toContain("Alert List");
+  });
+});
+
+describe("blog guides", () => {
+  it("are listed on the blog page and in the sitemap", async () => {
+    const html = (await prerender("localhost", "/blog", indexPath))!.html;
+    const locs = (await getSitemapEntries()).map((e) => e.loc);
+    for (const g of blogGuides) {
+      expect(html).toContain(`href="${g.path}"`);
+      expect(locs).toContain(g.path);
+    }
+  });
+
+  it.each(blogGuides.map((g) => [g.slug, g] as const))("%s renders with author, date and one of each schema", async (_slug, g) => {
+    const page = await prerender("localhost", g.path, indexPath);
+    expect(page?.status).toBe(200);
+    expect(page!.html).toContain(`<link rel="canonical" href="https://propfirmmarket.in${g.path}" />`);
+    expect(page!.html).toContain("PropFirmMarket team");
+    expect(page!.html).toContain(`<time datetime="${g.checked}">`);
+    const types = jsonLd(page!.html).map((o) => o["@type"]);
+    for (const type of ["Article", "FAQPage", "BreadcrumbList"]) expect(types.filter((t) => t === type)).toHaveLength(1);
+  });
+
+  it("no longer serves the template posts", async () => {
+    const page = await prerender("localhost", "/blog/how-to-choose-a-prop-firm-with-best-payout-structure", indexPath);
+    expect(page?.status).toBe(404);
   });
 });

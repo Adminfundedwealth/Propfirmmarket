@@ -4,8 +4,8 @@ import { blogsTable } from "@workspace/db/schema";
 import { firms } from "../../../propfirmmarket/src/data/firms";
 import { getFirmSlug } from "../../../propfirmmarket/src/lib/firmService";
 import { guidePages } from "../../../propfirmmarket/src/lib/guidePages";
+import { blogGuides } from "../../../propfirmmarket/src/lib/blogGuides";
 import { challengeService } from "../../../propfirmmarket/src/lib/challengeService";
-import { getFallbackBlogSummaries } from "../lib/blog-content.js";
 import { logger } from "../lib/logger.js";
 
 const router: IRouter = Router();
@@ -53,9 +53,7 @@ function toW3CDate(date: Date | string | null | undefined): string {
 }
 
 async function loadBlogs(): Promise<Array<{ slug: string; date: Date | string | null }>> {
-  if (!isDbConfigured) {
-    return getFallbackBlogSummaries().map((b) => ({ slug: b.slug, date: b.publishedAt }));
-  }
+  if (!isDbConfigured) return [];
   const rows = (await db
     .select({
       slug: blogsTable.slug,
@@ -74,6 +72,10 @@ async function loadBlogs(): Promise<Array<{ slug: string; date: Date | string | 
 export async function getSitemapEntries(): Promise<SitemapEntry[]> {
   const today = toW3CDate(null);
   const entries: SitemapEntry[] = STATIC_PAGES.map((p) => ({ ...p, lastmod: today }));
+
+  for (const guide of blogGuides) {
+    entries.push({ loc: guide.path, lastmod: guide.checked, priority: "0.8", changefreq: "monthly" });
+  }
 
   try {
     for (const firm of firms) {

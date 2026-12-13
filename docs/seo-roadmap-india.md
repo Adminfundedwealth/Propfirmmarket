@@ -70,14 +70,14 @@ FundedNext coupon searches (720) are skipped: we don't promote firms on the RBI 
 - [x] Side-by-side pages only for pairs people really compare, starting with the Indian firms (6 pairs under `/compare/`)
 
 ### Phase 3: Blog that deserves to rank (weeks 2-6)
-- [ ] Replace the 3 thin posts
+- [x] Replace the 3 thin posts (old links redirect to the new guides)
 - [x] Stop automatic AI publishing. It is off unless `BLOG_CRON` is set on the server
 - [ ] Publish 2 strong guides a week, each with sources, an author and a last-checked date:
-  1. Is prop firm trading legal in India? RBI, SEBI and FEMA
-  2. What is a prop firm?
-  3. Funded account meaning, with a rupee example
+  1. (live) Is prop firm trading legal in India? RBI, SEBI, FEMA and the Online Gaming Act
+  2. (live) What is a prop firm?
+  3. (live) Funded account meaning, with a rupee example
   4. Prop firm tax in India (needs review by a chartered accountant)
-  5. Trailing and static drawdown with NIFTY examples
+  5. (live) Trailing and static drawdown with NIFTY examples
   6. Consistency rules, firm by firm
   7. Instant funding or evaluation: real cost compared
   8. How payouts work and why they get rejected

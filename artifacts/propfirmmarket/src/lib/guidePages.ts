@@ -299,7 +299,7 @@ function buildStockMarketPage(): GuidePage {
         a: `The lowest fee we have checked for a ₹10 lakh account is ${describeRow(tenLakh)}.${tieText(tenLakh, indianRows)} You still have to pass the challenge and meet the payout rules.`,
       },
     ],
-    links: [...linksExcept(STOCK_MARKET_PATH), ...COMPARISONS.slice(0, 3).map((c) => ({ label: comparisonLabel(c), href: comparisonPath(c) }))],
+    links: [{ label: 'Is prop firm trading legal in India?', href: '/blog/is-prop-firm-trading-legal-in-india' }, ...linksExcept(STOCK_MARKET_PATH), ...COMPARISONS.slice(0, 3).map((c) => ({ label: comparisonLabel(c), href: comparisonPath(c) }))],
   };
 }
 

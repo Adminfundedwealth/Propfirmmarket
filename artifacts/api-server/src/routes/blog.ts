@@ -12,11 +12,7 @@ import {
   SEO_KEYWORDS,
   type RelatedBlog,
 } from "../lib/ai.js";
-import {
-  createGeneratedFallbackBlog,
-  getFallbackBlogBySlug,
-  getFallbackBlogSummaries,
-} from "../lib/blog-content.js";
+import { createGeneratedFallbackBlog } from "../lib/blog-content.js";
 import { logger } from "../lib/logger.js";
 
 const router: IRouter = Router();
@@ -132,7 +128,7 @@ router.post("/blog/generate", adminAuth, generateLimiter, async (req, res) => {
 router.get("/blogs", async (_req, res) => {
   try {
     if (!hasDatabase()) {
-      res.json({ success: true, blogs: getFallbackBlogSummaries() });
+      res.json({ success: true, blogs: [] });
       return;
     }
 
@@ -167,20 +163,7 @@ router.get("/blog/:slug", async (req, res) => {
     const { slug } = req.params;
 
     if (!hasDatabase()) {
-      const blog = getFallbackBlogBySlug(slug);
-      if (!blog) {
-        return res.status(404).json({ error: "Blog post not found" });
-      }
-
-      return res.json({
-        success: true,
-        blog: {
-          ...blog,
-          views: blog.views + 1,
-          tags: blog.tags,
-        },
-        related: getFallbackBlogSummaries().filter((item) => item.slug !== slug).slice(0, 3),
-      });
+      return res.status(404).json({ error: "Blog post not found" });
     }
 
     const [blog] = await db
@@ -219,17 +202,7 @@ router.get("/blog-keywords", (_req, res) => {
 router.get("/blog-stats", async (_req, res) => {
   try {
     if (!hasDatabase()) {
-      const fallbackBlogs = getFallbackBlogSummaries();
-      const totalViews = fallbackBlogs.reduce((sum, blog) => sum + Number(blog.views || 0), 0);
-      res.json({
-        success: true,
-        stats: {
-          totalPosts: fallbackBlogs.length,
-          totalViews,
-          totalInternalLinks: fallbackBlogs.length,
-          avgViewsPerPost: fallbackBlogs.length ? Math.round(totalViews / fallbackBlogs.length) : 0,
-        },
-      });
+      res.json({ success: true, stats: { totalPosts: 0, totalViews: 0, totalInternalLinks: 0, avgViewsPerPost: 0 } });
       return;
     }
 
