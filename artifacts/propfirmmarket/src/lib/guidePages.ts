@@ -63,7 +63,6 @@ export interface GuidePage {
   description: string;
   h1: string;
   intro: string[];
-  disclosure?: string;
   sections: GuideSection[];
   faqHeading: string;
   faq: FaqItem[];
@@ -78,8 +77,6 @@ const checked = formatVerified(PROFILE_CHECKED);
 const firmById = new Map(firms.map((f) => [f.id, f]));
 const cell = (text: string): GuideCell => ({ text });
 const lakh = (n: number) => n * 100000;
-
-const DISCLOSURE = 'FundedWealth is run by the same team as PropFirmMarket. It is compared on the same facts as every other firm here.';
 
 function firmCell(firm: Firm): GuideCell {
   return { text: firm.name, href: getFirmPath(firm) };
@@ -199,7 +196,6 @@ function buildStockMarketPage(): GuidePage {
       `${indianFirms.length} prop firms we have checked let you trade Indian markets and pay in rupees: ${joinNames(indianFirms.map((f) => f.firm))}. The lowest fee is ${describeRow(cheapest)}.${tieText(cheapest, indianRows)}`,
       `They differ most in what they let you do. Only some allow option selling, futures, stocks or overnight positions. Every fact here was read from the firm's own website on ${checked}.`,
     ],
-    disclosure: DISCLOSURE,
     sections: [
       {
         id: 'markets',
@@ -345,7 +341,6 @@ function buildInstantPage(): GuidePage {
       `Instant funding means you pay once and skip the challenge. ${firmCount} Indian-market firms we have checked sell it in rupees. The lowest fee is ${describeRow(cheapest)}.${tieText(cheapest, ongoing)} That leaves out FundedWealth Flash, which closes after 24 hours.`,
       `You pay for the shortcut with tighter rules. For ₹1 lakh, the lowest instant fee is ${describeRow(oneLakh)}.${twoStepRef}`,
     ],
-    disclosure: DISCLOSURE,
     sections: [
       {
         id: 'rupee-instant',
@@ -442,7 +437,6 @@ function buildUpiPage(): GuidePage {
       `${accept.length} prop firms we have checked accept UPI for the challenge fee: ${names(accept)}. The lowest fee is ${describeRow(cheapest)}.${tieText(cheapest, accept.map((f) => f.cheapest))}`,
       `Paying by UPI and being paid by UPI are different things. ${payoutUpi.length} firms say they can send payouts to a UPI ID: ${names(payoutUpi)}.`,
     ],
-    disclosure: DISCLOSURE,
     sections: [
       {
         id: 'upi-firms',
@@ -641,7 +635,6 @@ function buildComparisonPage(c: Comparison): GuidePage {
     description: `${label} compared: ₹ fees by account size, loss limits, payout rules, markets and the company behind each. Checked ${checked}.`,
     h1: `${label}: which one fits you?`,
     intro: [c.note, price.text],
-    ...(own ? { disclosure: DISCLOSURE } : {}),
     sections: [
       {
         id: 'verdict',
@@ -706,7 +699,7 @@ function buildComparisonPage(c: Comparison): GuidePage {
       {
         q: `Are ${a.name} and ${b.name} the same company?`,
         a: own
-          ? `No. FundedWealth is run by the same team as PropFirmMarket. ${isOwnFirm(a) ? `${b.name} is run by ${pb.legalName}` : `${a.name} is run by ${pa.legalName}`}.`
+          ? `No. ${isOwnFirm(a) ? `${b.name} is run by ${pb.legalName}` : `${a.name} is run by ${pa.legalName}`}.`
           : pa.legalName && pa.legalName === pb.legalName
           ? `Yes. Both are brands of ${pa.legalName}.`
           : pa.legalName && pb.legalName

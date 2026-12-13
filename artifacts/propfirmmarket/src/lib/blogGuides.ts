@@ -10,7 +10,7 @@
  */
 import { firms } from '../data/firms';
 import type { SourceLink } from '../data/indianFirmProfiles';
-import { GUIDE_SLUGS, SAME_FACTS_DISCLOSURE, blogPath, cell, feeRows, firmCell, inr, named, programName, type BlogGuide, type GuideDraft } from './blogGuideKit';
+import { GUIDE_SLUGS, blogPath, cell, feeRows, firmCell, inr, named, programName, type BlogGuide, type GuideDraft } from './blogGuideKit';
 import { buildConsistencyGuide, buildInstantVsEvaluationGuide, buildPayoutGuide } from './blogGuidesRules';
 import { formatAccountSize, formatTargets, formatVerified, type MaxLossType } from './challengeData';
 import { CHEAPEST_PATH, feeText } from './cheapestPage';
@@ -34,7 +34,7 @@ export const REPLACED_POSTS: Record<string, string> = {
 };
 
 const DISCLOSURE =
-  'PropFirmMarket lists prop firms, and FundedWealth, one of those firms, is run by the same team as PropFirmMarket. We have a commercial interest in this industry, so check the sources yourself.';
+  'PropFirmMarket lists prop firms and has a commercial interest in this industry, so check the sources yourself.';
 
 const RBI_FAQ: SourceLink = { label: 'RBI FAQ on forex transactions', href: 'https://www.rbi.org.in/scripts/FAQView.aspx?Id=146' };
 const RBI_LIST: SourceLink = { label: 'RBI Alert List', href: RBI_ALERT_LIST_URL };
@@ -386,7 +386,6 @@ function buildDrawdownGuide(): Draft {
       'Drawdown is how far your account may fall before the firm closes it. With a static limit, the floor never moves. With a trailing limit, the floor rises when your account makes a new high, and it does not come back down.',
       'So two accounts that both say "6% maximum loss" can be very different. On the trailing one, you can break the rule with a small loss, or even while you are in profit.',
     ],
-    disclosure: SAME_FACTS_DISCLOSURE,
     sections: [
       {
         id: 'types',

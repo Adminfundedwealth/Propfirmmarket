@@ -33,8 +33,7 @@ describe('buildIndiaPage', () => {
     expect(new Set(programs).size).toBe(programs.length);
   });
 
-  it('discloses our own firm and is not legal advice', () => {
-    expect(page.disclosure).toContain('same team as PropFirmMarket');
+  it('is not legal advice', () => {
     expect(page.law.paragraphs.join(' ')).toContain('not legal advice');
     expect((page.indian?.firms ?? []).map((f) => f.name)).not.toContain('FundedWealth');
   });

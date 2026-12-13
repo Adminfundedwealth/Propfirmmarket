@@ -20,7 +20,6 @@ export function GuidePage({ page }: { page: GuidePageContent }) {
           <p className="pf-eyebrow">{page.eyebrow}</p>
           <h1>{page.h1}</h1>
           {page.intro.map((text) => <p key={text}>{text}</p>)}
-          {page.disclosure && <p className="pf-caution-note" role="note">{page.disclosure}</p>}
         </section>
 
         <GuideSections sections={page.sections} />

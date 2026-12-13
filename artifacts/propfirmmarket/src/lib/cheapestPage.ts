@@ -96,7 +96,6 @@ export interface CheapestSection {
 
 export interface CheapestPageContent {
   intro: string[];
-  disclosure: string;
   sections: CheapestSection[];
   hidden: { heading: string; items: string[] };
   tableNote: string;
@@ -161,7 +160,6 @@ export function buildCheapestPage(source: ChallengeRow[] = toRows()): CheapestPa
       `The cheapest challenge we have checked is ${describeRow(cheapest)}.${tieText(cheapest, all)}`,
       `This page ranks ${all.length} account sizes from ${firmCount} firms: ${perFirm.map(firmName).sort((a, b) => a.localeCompare(b)).join(', ')}. Each fee was read from the firm's own website, last checked ${checked}. Other firms may be cheaper; we add them here once their fees are checked.`,
     ],
-    disclosure: 'FundedWealth is run by the same team as PropFirmMarket. On this page it is ranked by fee only, like every other firm.',
     sections: [
       {
         id: 'lowest-fees',

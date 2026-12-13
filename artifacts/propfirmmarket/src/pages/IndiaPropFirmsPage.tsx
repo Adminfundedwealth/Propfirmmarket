@@ -32,7 +32,6 @@ export function IndiaPropFirmsPage() {
           <p className="pf-eyebrow">FOR TRADERS IN INDIA</p>
           <h1>{INDIA_H1}</h1>
           {content?.intro.map((text) => <p key={text}>{text}</p>)}
-          {content && <p className="pf-caution-note" role="note">{content.disclosure}</p>}
         </section>
 
         {content && (

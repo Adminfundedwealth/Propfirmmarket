@@ -22,7 +22,7 @@ export interface BlogGuide {
   checked: string;
   readTime: number;
   intro: string[];
-  disclosure: string;
+  disclosure?: string;
   sections: GuideSection[];
   faq: FaqItem[];
   links: SourceLink[];
@@ -41,9 +41,6 @@ export const GUIDE_SLUGS = {
 } as const;
 
 export const blogPath = (slug: string) => `/blog/${slug}`;
-
-export const SAME_FACTS_DISCLOSURE =
-  'FundedWealth is run by the same team as PropFirmMarket. It is listed on the same facts as every other firm here.';
 
 export const cell = (text: string): GuideCell => ({ text });
 export const inr = (n: number) => formatMoney(n, 'INR');

@@ -3,7 +3,7 @@ import { firms, type Firm } from '../data/firms';
 import { getIndianFirmProfile, type SourceLink } from '../data/indianFirmProfiles';
 import { formatAccountSize, formatSplit, formatTargets, type ChallengeRow, type ProgramStepType } from './challengeData';
 import { rowFirm } from './cheapestPage';
-import { GUIDE_SLUGS, SAME_FACTS_DISCLOSURE, blogPath, cell, feeRows, firmCell, inr, programName, type GuideDraft } from './blogGuideKit';
+import { GUIDE_SLUGS, blogPath, cell, feeRows, firmCell, inr, programName, type GuideDraft } from './blogGuideKit';
 import { INSTANT_PATH, UPI_PATH, type GuideCell } from './guidePages';
 import { SEBI_SOURCE, getIndiaFacts } from './indiaPage';
 
@@ -74,7 +74,6 @@ export function buildConsistencyGuide(): GuideDraft {
       'A consistency rule limits how much of your profit may come from a single day, or sometimes a single trade. Break it and you usually do not lose the account. Your payout waits until other days catch up.',
       'The sum is simple: best day ÷ total profit × 100. If the rule is 30% and your best day made half of your profit, you are not ready to withdraw.',
     ],
-    disclosure: SAME_FACTS_DISCLOSURE,
     sections: [
       {
         id: 'example',
@@ -188,7 +187,6 @@ export function buildInstantVsEvaluationGuide(): GuideDraft {
       `For a ₹10 lakh account, instant funding costs ${times(Math.min(...usual))} to ${times(Math.max(...usual))} the price of a two-step challenge at ${usual.length} of the ${pairs.length} Indian-market firms where we could compare both.${exceptions.length ? ` The exception is ${exceptions.join(' and ')}, where instant is cheaper.` : ''} At ${tighter} of the ${pairs.length}, instant also gives you less room to lose.`,
       'What you buy is time: there is no challenge to pass first. Whether that is worth it depends on how likely you are to pass one.',
     ],
-    disclosure: SAME_FACTS_DISCLOSURE,
     sections: [
       {
         id: 'fees',
@@ -293,7 +291,6 @@ export function buildPayoutGuide(): GuideDraft {
       'A payout is your share of the profit on a funded account. It is not automatic. You ask for it, the firm checks your trades against its rules, and it pays your share if everything passes.',
       'The profit split gets the most attention, but the conditions decide whether you are paid at all. Read those first.',
     ],
-    disclosure: SAME_FACTS_DISCLOSURE,
     sections: [
       {
         id: 'steps',

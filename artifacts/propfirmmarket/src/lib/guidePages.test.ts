@@ -27,12 +27,6 @@ describe('guide pages', () => {
     }
   });
 
-  it('disclose our own firm wherever it appears', () => {
-    for (const p of guidePages.filter((g) => JSON.stringify([g.intro, g.sections, g.faq]).includes('FundedWealth'))) {
-      expect(p.disclosure, p.path).toContain('same team as PropFirmMarket');
-    }
-  });
-
   it('link only to pages that exist', () => {
     const known = new Set([...guidePages.map((p) => p.path), ...blogGuides.map((g) => g.path), '/best-prop-firms-india', '/cheapest-prop-firms']);
     for (const p of guidePages) {

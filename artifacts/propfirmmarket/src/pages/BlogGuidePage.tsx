@@ -37,7 +37,7 @@ export function BlogGuidePage({ guide }: { guide: BlogGuide }) {
               By <Link href="/about">{GUIDE_AUTHOR}</Link> · Last checked <time dateTime={guide.checked}>{formatVerified(guide.checked)}</time> · {guide.readTime} min read
             </p>
             {guide.intro.map((text) => <p key={text}>{text}</p>)}
-            <p className="pf-caution-note" role="note">{guide.disclosure}</p>
+            {guide.disclosure && <p className="pf-caution-note" role="note">{guide.disclosure}</p>}
           </section>
 
           <GuideSections sections={guide.sections.slice(0, 2)} />

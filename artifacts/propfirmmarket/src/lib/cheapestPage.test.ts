@@ -41,12 +41,11 @@ describe('buildCheapestPage', () => {
     expect(costs).toEqual([...costs].sort((a, b) => a - b));
   });
 
-  it('names the cheapest challenge in the intro and FAQ, and discloses our own firm', () => {
+  it('names the cheapest challenge in the intro and FAQ', () => {
     const name = section('lowest-fees')[0].program.program.replace(/ \([$₹][^)]*\)/, '');
     expect(page.intro[0]).toContain(name);
     expect(page.faq[0].a).toContain(name);
     expect(JSON.stringify(page)).not.toMatch(/the The /);
-    expect(page.disclosure).toContain('same team as PropFirmMarket');
   });
 
   it('returns null without data', () => {

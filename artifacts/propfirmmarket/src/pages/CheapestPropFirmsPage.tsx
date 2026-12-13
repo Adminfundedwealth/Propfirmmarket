@@ -29,7 +29,6 @@ export function CheapestPropFirmsPage() {
           <p className="pf-eyebrow">FEES CHECKED AGAINST OFFICIAL SITES</p>
           <h1>{CHEAPEST_H1}</h1>
           {content?.intro.map((text) => <p key={text}>{text}</p>)}
-          {content && <p className="pf-caution-note" role="note">{content.disclosure}</p>}
         </section>
 
         {content && (

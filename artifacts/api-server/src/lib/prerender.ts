@@ -515,7 +515,6 @@ function guidePage(page: GuidePage): PageData {
     jsonLd: [breadcrumb([["Home", "/"], ["Firms", "/firms"], [page.label, page.path]]), faqJsonLd(page.faq)],
     body: `<h1>${escapeHtml(page.h1)}</h1>
 ${paragraphs(page.intro)}
-${page.disclosure ? `<p>${escapeHtml(page.disclosure)}</p>` : ""}
 ${page.sections.map(guideSection).join("\n")}
 <h2>${escapeHtml(page.faqHeading)}</h2>
 ${faqList(page.faq)}
@@ -544,7 +543,6 @@ function indiaPage(): PageData {
 ${
   c
     ? `${paragraphs(c.intro)}
-<p>${escapeHtml(c.disclosure)}</p>
 <h2>${escapeHtml(c.firmTable.heading)}</h2><p>${escapeHtml(c.firmTable.intro)}</p>
 <table><thead><tr><th scope="col">Firm</th>${INDIA_COLUMNS.map((col) => `<th scope="col">${escapeHtml(col.label)}</th>`).join("")}</tr></thead><tbody>${firmRows}</tbody></table>
 <p>${escapeHtml(c.firmTable.note)}</p>
@@ -582,7 +580,6 @@ function cheapestPage(): PageData {
 ${
   content
     ? `${paragraphs(content.intro)}
-<p>${escapeHtml(content.disclosure)}</p>
 ${sections.join("\n")}
 <p>${escapeHtml(content.tableNote)}</p>
 <h2>${escapeHtml(content.hidden.heading)}</h2>
@@ -658,7 +655,7 @@ function blogGuidePage(guide: BlogGuide): PageData {
     body: `<article><h1>${escapeHtml(guide.title)}</h1>
 <p>By ${link("/about", GUIDE_AUTHOR)} · Last checked <time datetime="${guide.checked}">${escapeHtml(formatVerified(guide.checked))}</time> · ${guide.readTime} min read</p>
 ${paragraphs(guide.intro)}
-<p>${escapeHtml(guide.disclosure)}</p>
+${guide.disclosure ? `<p>${escapeHtml(guide.disclosure)}</p>` : ""}
 ${guide.sections.map(guideSection).join("\n")}
 <h2>Common questions</h2>
 ${faqList(guide.faq)}</article>

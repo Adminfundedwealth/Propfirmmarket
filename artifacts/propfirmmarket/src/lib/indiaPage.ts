@@ -152,7 +152,6 @@ export const INDIA_COLUMNS: Array<{ label: string; get: (row: IndiaFirmRow) => s
 
 export interface IndiaPageContent {
   intro: string[];
-  disclosure: string;
   firmTable: { heading: string; intro: string; rows: IndiaFirmRow[]; note: string };
   picks: { heading: string; intro: string; items: string[] };
   budget: CheapestSection;
@@ -220,7 +219,6 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
       `There is no single best prop firm for every Indian trader. It depends on what you trade, how you want to be paid, and how much legal risk you accept. This page compares ${firmRows.length} firms whose fees and rules we read on their own websites, last checked ${checked}.`,
       `Read this first: FTMO and FundedNext are named on the Reserve Bank of India's Alert List of unauthorised forex platforms. A firm that is not named is not approved by the RBI either.`,
     ],
-    disclosure: 'FundedWealth is run by the same team as PropFirmMarket. Here it is ordered by fee only, like every other firm.',
     firmTable: {
       heading: 'Prop firms compared for Indian traders',
       intro:

@@ -110,7 +110,6 @@ describe("cheapest prop firms page", () => {
     expect(page!.html).toContain('<link rel="canonical" href="https://propfirmmarket.in/cheapest-prop-firms" />');
     expect(page!.html).toContain('<meta name="robots" content="index, follow" />');
     expect(page!.html).toContain("Cheapest by account size");
-    expect(page!.html).toContain("same team as PropFirmMarket");
     expect(jsonLd(page!.html).map((o) => o["@type"])).toEqual(["BreadcrumbList", "FAQPage"]);
     const locs = (await getSitemapEntries()).map((e) => e.loc);
     expect(locs.some((loc) => loc.endsWith("/cheapest-prop-firms"))).toBe(true);
@@ -131,7 +130,6 @@ describe("best prop firms in India page", () => {
     expect(page!.html).toContain('<link rel="canonical" href="https://propfirmmarket.in/best-prop-firms-india" />');
     expect(page!.html).toContain('<meta name="robots" content="index, follow" />');
     expect(page!.html).toContain("https://rbi.org.in/Scripts/Bs_viewcontent.aspx?Id=4235");
-    expect(page!.html).toContain("same team as PropFirmMarket");
     expect(page!.html).toContain("not legal advice");
     expect(jsonLd(page!.html).map((o) => o["@type"])).toEqual(["BreadcrumbList", "FAQPage"]);
     const locs = (await getSitemapEntries()).map((e) => e.loc);

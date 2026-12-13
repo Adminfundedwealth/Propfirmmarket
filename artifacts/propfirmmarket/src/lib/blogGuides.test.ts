@@ -19,12 +19,11 @@ describe('blog guides', () => {
     }
   });
 
-  it('are substantial, dated, disclosed and free of broken values', () => {
+  it('are substantial, dated and free of broken values', () => {
     for (const g of blogGuides) {
       expect(JSON.stringify(g), g.slug).not.toMatch(/undefined|NaN|null|\[object/);
       expect(g.readTime).toBeGreaterThanOrEqual(3);
       expect(g.checked >= g.published).toBe(true);
-      expect(g.disclosure).toContain('same team as PropFirmMarket');
       expect(new Set(g.sections.map((s) => s.id)).size).toBe(g.sections.length);
       for (const s of g.sections) for (const row of s.table?.rows ?? []) expect(row.length, `${g.slug} ${s.id}`).toBe(s.table!.columns.length);
     }
