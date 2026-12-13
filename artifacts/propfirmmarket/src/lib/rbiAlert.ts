@@ -25,6 +25,15 @@ export function isPromotionPaused(firm: { id: number }): boolean {
   return RBI_ALERT_LIST_FIRM_IDS.includes(firm.id) || SHARES_LISTED_WEBSITE_IDS.includes(firm.id);
 }
 
+const INDIA_TAG = /^india([ -]friendly)?$/i;
+
+/** Drops "India" / "India Friendly" labels from firms tied to the Alert List; others are unchanged. */
+export function withoutIndiaTags(firm: Firm): Firm {
+  if (!isPromotionPaused(firm)) return firm;
+  const keep = (list: string[]) => list.filter((tag) => !INDIA_TAG.test(tag));
+  return { ...firm, tags: keep(firm.tags), features: keep(firm.features), profileTags: keep(firm.profileTags) };
+}
+
 export const PROMOTION_PAUSED_NOTE =
   "We do not list promo codes or a visit link for this firm because of the RBI Alert List warning on this page. Official pages are linked only as sources for fees.";
 

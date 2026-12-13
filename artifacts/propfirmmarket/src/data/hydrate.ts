@@ -2,6 +2,7 @@ import { firms, type Firm } from './firms';
 import { setCatalogMode, setRemoteProfiles, type CatalogMode } from './catalogStore';
 import { parseAdsPayload, setBanners } from './adStore';
 import type { ChallengeRuleProfileSource } from '../lib/challengeService';
+import { withoutIndiaTags } from '../lib/rbiAlert';
 
 interface CatalogPayload {
   firms?: Firm[];
@@ -80,7 +81,7 @@ async function loadCatalog(fetchImpl: typeof fetch, timeoutMs: number): Promise<
     const payload = (await fetchJsonWithTimeout(fetchImpl, '/api/catalog', timeoutMs)) as CatalogPayload | null;
     if (!payload || !Array.isArray(payload.firms) || payload.firms.length === 0) return 'fallback';
 
-    firms.splice(0, firms.length, ...orderLikeBundled(payload.firms));
+    firms.splice(0, firms.length, ...orderLikeBundled(payload.firms).map(withoutIndiaTags));
     setRemoteProfiles(Array.isArray(payload.profiles) ? payload.profiles : []);
     return 'remote';
   } catch {

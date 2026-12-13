@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { firms } from '../data/firms';
 import { hasListedPromoCode } from './firmService';
-import { getRbiWarning, isPromotionPaused } from './rbiAlert';
+import { getRbiWarning, isPromotionPaused, withoutIndiaTags } from './rbiAlert';
 import { visitUrl } from './track';
 
 describe('getRbiWarning', () => {
@@ -27,6 +27,16 @@ describe('promotion of firms tied to the Alert List', () => {
       expect(hasListedPromoCode(fromCatalog)).toBe(false);
       expect(visitUrl(fromCatalog)).toBe('');
     }
+  });
+
+  it('carries no India tags, in our data or from the live catalog', () => {
+    for (const firm of firms.filter(isPromotionPaused)) {
+      expect([...firm.tags, ...firm.features, ...firm.profileTags].filter((t) => /india/i.test(t))).toEqual([]);
+      const fromCatalog = { ...firm, tags: ['India Friendly', '1-Step'], features: ['india', 'ea'], profileTags: ['india'] };
+      expect(withoutIndiaTags(fromCatalog)).toMatchObject({ tags: ['1-Step'], features: ['ea'], profileTags: [] });
+    }
+    const pips = firms.find((f) => f.name === 'FundingPips')!;
+    expect(withoutIndiaTags(pips)).toBe(pips);
   });
 
   it('leaves other firms alone', () => {

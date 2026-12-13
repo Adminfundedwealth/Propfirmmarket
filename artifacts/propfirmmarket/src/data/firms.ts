@@ -59,8 +59,8 @@ export const firms: Firm[] = [
     price: 155, inrPrice: 12900, split: 90,  maxAccount: '$200K', maxAllocation: '$400K',
     
     code: '', aff: '#', 
-    tags: ['2-Step', 'EA Allowed', 'India Friendly'],
-    features: ['india', 'ea', 'highsplit'],
+    tags: ['2-Step', 'EA Allowed'],
+    features: ['ea', 'highsplit'],
     payment: ['card', 'paypal', 'skrill', 'crypto', 'bank'],
     indiaBanned: false, payoutDays: 2, founded: 2015,
     
@@ -101,8 +101,8 @@ export const firms: Firm[] = [
     price: 49, inrPrice: 4100, split: 90,  maxAccount: '$200K', maxAllocation: '$500K',
     
     code: '', aff: '#', 
-    tags: ['1-Step', 'India', '90% Split'],
-    features: ['india', 'highsplit'],
+    tags: ['1-Step', '90% Split'],
+    features: ['highsplit'],
     payment: ['card', 'paypal', 'skrill', 'crypto'],
     indiaBanned: false, payoutDays: 1, founded: 2022,
     
@@ -110,7 +110,7 @@ export const firms: Firm[] = [
     
     
     
-     profileTags: ['india', 'budget', 'beginners'], riskProfile: 'moderate',
+     profileTags: ['budget', 'beginners'], riskProfile: 'moderate',
     strategies: ['day', 'swing', 'scalping'], experienceLevel: 'beginner', 
     platforms: ['mt4', 'mt5'], freeDemo: true,
     scalingPlan: 'Scale from $25K → $500K over 6 months with consistent 5%+ monthly returns.',
