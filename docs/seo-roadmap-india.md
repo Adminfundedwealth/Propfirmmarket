@@ -16,7 +16,7 @@ Written 13 December 2026. Covers Google, AI answers, the blog, tools, analytics 
 | Blog | Found by Google, not indexed |
 | "Best prop firm in india", "prop firm india" and "prop firm for indian stock market" | Not in the top 10 |
 | AI Overview (Google's AI answer) | Shown on all 9 searches checked today |
-| Google Analytics | **Not working.** The live site has no Measurement ID |
+| Google Analytics | Working since 13 December 2026 (page views only, live domain only) |
 | Firm page titles | "PropaTrade details", which is not what people search for |
 | Blog posts | 3 short, general posts that share the same paragraphs |
 | AI crawlers | Not blocked. The pages also load without JavaScript |
@@ -55,7 +55,8 @@ FundedNext coupon searches (720) are skipped: we don't promote firms on the RBI 
 ### Phase 1: Get found and measured (week 1)
 - [ ] Request indexing for the India, Cheapest, Challenges and Blog pages
 - [ ] Send all pages to Bing through IndexNow, which other search engines also use
-- [ ] Turn on Google Analytics and record clicks to firms, comparisons and tool use
+- [x] Turn on Google Analytics page views
+- [ ] Check that clicks to firms, comparisons and tool use arrive in Google Analytics
 - [ ] Rewrite firm page titles, e.g. "PropaTrade Review 2026: Fees, Rules and Payouts"
 - [ ] Link the India and Cheapest pages from the main menu and every Indian firm page
 - [ ] Make `http://` links redirect permanently (today it is a temporary redirect)
@@ -131,7 +132,6 @@ If the 90-day targets are missed, look at links and trust first, not at publishi
 
 | You | Claude |
 |---|---|
-| Create the Google Analytics property and share the Measurement ID (starts with `G-`) | Connect it and set up the events |
 | Click "Request indexing" in Search Console for 4 pages | Give you the exact links and check the result |
 | Sign in to Bing Webmaster Tools | Everything after sign-in |
 | Choose a real person to be named as author or reviewer | Write and source the guides |
