@@ -9,6 +9,9 @@ interface CatalogPayload {
   profiles?: ChallengeRuleProfileSource[];
 }
 
+/** Firms that have shut down, kept off the site even if the live catalog still has them. 8: True Forex Funds (closed May 2024). */
+const CLOSED_FIRM_IDS = new Set([8]);
+
 /**
  * Frozen snapshot of the bundled firms, taken at module load (before hydrateCatalog splices
  * the shared array). Lets lookups fall back to a bundled entry the live catalog lacks.
@@ -81,7 +84,7 @@ async function loadCatalog(fetchImpl: typeof fetch, timeoutMs: number): Promise<
     const payload = (await fetchJsonWithTimeout(fetchImpl, '/api/catalog', timeoutMs)) as CatalogPayload | null;
     if (!payload || !Array.isArray(payload.firms) || payload.firms.length === 0) return 'fallback';
 
-    firms.splice(0, firms.length, ...orderLikeBundled(payload.firms).map(withoutIndiaTags));
+    firms.splice(0, firms.length, ...orderLikeBundled(payload.firms.filter((f) => !CLOSED_FIRM_IDS.has(f.id))).map(withoutIndiaTags));
     setRemoteProfiles(Array.isArray(payload.profiles) ? payload.profiles : []);
     return 'remote';
   } catch {

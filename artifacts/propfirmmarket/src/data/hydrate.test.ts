@@ -48,6 +48,16 @@ describe('hydrateCatalog', () => {
     expect(firms[0].name).toBe('Remote A');
   });
 
+  it('never shows a closed firm the live catalog still has', async () => {
+    const { firms, hydrateCatalog } = await load();
+    const closed = remoteFirm(firms[0], { id: 8, name: 'True Forex' });
+    const fetchImpl = vi.fn(async () => jsonResponse({ firms: [closed, remoteFirm(firms[0])], profiles: [] }));
+
+    await expect(hydrateCatalog(fetchImpl as unknown as typeof fetch)).resolves.toBe('remote');
+    expect(firms).toHaveLength(1);
+    expect(firms[0].name).not.toBe('True Forex');
+  });
+
   it('falls back on timeout', async () => {
     vi.useFakeTimers();
     const { firms, hydrateCatalog } = await load();
@@ -57,7 +67,7 @@ describe('hydrateCatalog', () => {
     await vi.advanceTimersByTimeAsync(3000);
 
     await expect(pending).resolves.toBe('fallback');
-    expect(firms).toHaveLength(74);
+    expect(firms).toHaveLength(73);
   });
 
   it('falls back on 503', async () => {
@@ -65,7 +75,7 @@ describe('hydrateCatalog', () => {
     const fetchImpl = vi.fn(async () => jsonResponse({ error: 'catalog_unavailable' }, 503));
 
     await expect(hydrateCatalog(fetchImpl as unknown as typeof fetch)).resolves.toBe('fallback');
-    expect(firms).toHaveLength(74);
+    expect(firms).toHaveLength(73);
     expect(getRemoteProfiles()).toBeNull();
   });
 
@@ -74,7 +84,7 @@ describe('hydrateCatalog', () => {
     const fetchImpl = vi.fn(async () => { throw new TypeError('network'); });
 
     await expect(hydrateCatalog(fetchImpl as unknown as typeof fetch)).resolves.toBe('fallback');
-    expect(firms).toHaveLength(74);
+    expect(firms).toHaveLength(73);
   });
 
   it('falls back on empty firms list', async () => {
@@ -82,7 +92,7 @@ describe('hydrateCatalog', () => {
     const fetchImpl = vi.fn(async () => jsonResponse({ firms: [], profiles: [profile(100)], generatedAt: 'x' }));
 
     await expect(hydrateCatalog(fetchImpl as unknown as typeof fetch)).resolves.toBe('fallback');
-    expect(firms).toHaveLength(74);
+    expect(firms).toHaveLength(73);
     expect(getRemoteProfiles()).toBeNull();
   });
 
@@ -279,7 +289,7 @@ describe('featured firm lookups survive a catalog without them', () => {
     await hydrateCatalog(fetchImpl as unknown as typeof fetch);
 
     expect(firms).toHaveLength(1);
-    expect(bundledFirms).toHaveLength(74);
+    expect(bundledFirms).toHaveLength(73);
     expect(Object.isFrozen(bundledFirms)).toBe(true);
   });
 

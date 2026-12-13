@@ -180,27 +180,6 @@ export const firms: Firm[] = [
     countries: ['india', 'uk', 'us', 'eu', 'ae'],
   },
   {
-    id: 8, name: 'True Forex', logo: 'TF', color: '#0d1a3d',
-      market: 'forex', ctype: '1step',
-    price: 39, inrPrice: 3200, split: 80,  maxAccount: '$200K', maxAllocation: '$400K',
-    
-    code: 'TRUE50', aff: '#', 
-    tags: ['1-Step', 'India', 'No Time Limit'],
-    features: ['india', 'ea', 'consistency'],
-    payment: [],
-    indiaBanned: false, payoutDays: 2, founded: 2020,
-    
-      
-    
-    
-    
-     profileTags: ['budget', 'beginners', 'india'], riskProfile: 'conservative',
-    strategies: ['swing', 'day', 'ea'], experienceLevel: 'beginner', 
-    platforms: ['mt4', 'mt5'], freeDemo: true,
-    scalingPlan: 'Scale from $10K → $400K. 25% increase for every 10% profit milestone.',
-    countries: ['india', 'uk', 'us', 'eu', 'sg', 'ae', 'pk'],
-  },
-  {
     id: 9, name: 'Earn2Trade', logo: 'E2', color: '#1a3d0d',
       market: 'futures', ctype: '2step',
     price: 150, inrPrice: 12500, split: 80,  maxAccount: '$200K', maxAllocation: '$200K',
@@ -1551,7 +1530,6 @@ export const forexFirms: RichFirm[] = [
   { name: 'FTMO', logo: 'FT', color: '#1a3c5e', rating: 4.9, reviews: 12400, discount: '40% OFF', discountPct: 40, split: '90%', type: 'forex', followers: 142000, country: 'CZ', countryFlag: '🇨🇿', years: 11, assets: ['FX', 'Indices', 'Metals', 'Crypto'], platforms: ['MT4', 'MT5', 'cTrader'], maxAlloc: '$400K', code: 'MARKET50', aff: '#' },
   { name: 'The 5%ers', logo: '5%', color: '#2d1a3d', rating: 4.8, reviews: 1131, discount: '5% OFF', discountPct: 5, split: '100%', type: 'forex', followers: 69936, country: 'GB', countryFlag: '🇬🇧', years: 10, assets: ['Crypto', 'Energy', 'FX', 'Indices', 'Metals', 'Other Commodities'], platforms: ['MT5', 'cTrader'], maxAlloc: '$597.5K', code: 'MARKET5', aff: '#' },
   { name: 'Funded Next', logo: 'FN', color: '#0d2a1a', rating: 4.6, reviews: 5400, discount: '50% OFF', discountPct: 50, split: '90%', type: 'forex', followers: 45000, country: 'IN', countryFlag: '🇮🇳', years: 4, assets: ['FX', 'Indices', 'Metals', 'Crypto'], platforms: ['MT4', 'MT5'], maxAlloc: '$500K', code: 'FN50OFF', aff: '#' },
-  { name: 'True Forex', logo: 'TF', color: '#0d1a3d', rating: 4.6, reviews: 4100, discount: '45% OFF', discountPct: 45, split: '80%', type: 'forex', followers: 31000, country: 'IN', countryFlag: '🇮🇳', years: 6, assets: ['FX', 'Indices', 'Metals'], platforms: ['MT4', 'MT5'], maxAlloc: '$400K', code: 'TRUE50', aff: '#' },
   { name: 'Funder Pro', logo: 'FP', color: '#1a0a3d', rating: 4.5, reviews: 3200, discount: '25% OFF', discountPct: 25, split: '80%', type: 'forex', followers: 22000, country: 'AE', countryFlag: '🇦🇪', years: 5, assets: ['FX', 'Indices', 'Metals', 'Crypto'], platforms: ['MT4', 'MT5'], maxAlloc: '$200K', code: 'FP24H', aff: '#' },
   { name: 'FXIFY', logo: 'FX', color: '#0d2d1a', rating: 4.6, reviews: 3800, discount: '30% OFF', discountPct: 30, split: '90%', type: 'forex', followers: 38000, country: 'GB', countryFlag: '🇬🇧', years: 4, assets: ['FX', 'Indices', 'Metals', 'Crypto'], platforms: ['MT4', 'MT5'], maxAlloc: '$400K', code: 'FXIFY25', aff: '#' },
   { name: 'FundingPips', logo: 'Fp', color: '#0e2a4a', rating: 4.3, reviews: 968, discount: '20% OFF', discountPct: 20, split: '85%', type: 'forex', followers: 75785, country: 'AE', countryFlag: '🇦🇪', years: 3, assets: ['Crypto', 'Energy', 'FX', 'Indices', 'Metals'], platforms: ['MT5'], maxAlloc: '$300K', code: 'PIPS20', aff: '#' },

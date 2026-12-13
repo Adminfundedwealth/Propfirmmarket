@@ -6,7 +6,6 @@ export const firmDomains: Record<number, string> = {
   5: 'apextraderfunding.com',
   6: 'topstep.com',
   7: 'funderpro.com',
-  8: 'trueforexfunds.com',
   9: 'earn2trade.com',
   10: 'instantfunding.com',
   11: 'fundingpips.com',

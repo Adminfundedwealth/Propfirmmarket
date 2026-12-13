@@ -22,7 +22,6 @@ export const SEO_KEYWORDS = [
   "best prop firm for scalping",
   "prop firm drawdown rules explained",
   "Funded Next review 2026",
-  "True Forex Funds review India",
   "prop firm vs stock trading India",
   "how to get funded as a trader India",
   "best 1-step prop firm challenges",
