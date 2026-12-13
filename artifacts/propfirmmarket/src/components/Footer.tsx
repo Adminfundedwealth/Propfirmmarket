@@ -16,7 +16,7 @@ export function Footer({ onNavTo, onOpenAI }: Props) {
             <img src={logoImg} alt="PropFirmMarket" style={{ height: '28px', objectFit: 'contain' }} />
             PropFirmMarket
           </div>
-          <p className="ft-desc">Public comparison platform for prop firms, run by the FundedWealth team. Built to help traders compare challenge rules, pricing, and payouts transparently.</p>
+          <p className="ft-desc">Public comparison platform for prop firms. Built to help traders compare challenge rules, pricing, and payouts transparently.</p>
           <div className="ft-soc">
             <span>YT</span><span>DC</span><span>IG</span><span>WA</span>
           </div>
@@ -64,7 +64,7 @@ export function Footer({ onNavTo, onOpenAI }: Props) {
         </div>
       </div>
       <div className="ft-bot">
-        <span>© 2026 PropFirmMarket — Comparison site run by the team behind FundedWealth, which is listed here and marked “Our firm”. Trading involves risk.</span>
+        <span>© 2026 PropFirmMarket — PropFirmMarket and FundedWealth are run by the same team. Trading involves risk.</span>
       </div>
     </footer>
   );

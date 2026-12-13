@@ -89,7 +89,7 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
 
   if (sort === 'price-asc') filtered = [...filtered].sort((a, b) => a.price - b.price);
   else if (sort === 'price-desc') filtered = [...filtered].sort((a, b) => b.price - a.price);
-  // Our own firm, FundedWealth, comes first when it is in the results; its card is labelled "Our firm"
+  // FundedWealth comes first when it is in the results, so its card is labelled "Promoted"
   filtered = [...filtered.filter(isOwnFirm), ...filtered.filter(f => !isOwnFirm(f))];
 
   const resetAll = () => { setMarket('all'); setCtype('all'); setFeatures(new Set()); setPayment('all'); setInrTier('all'); setPlatform('all'); setFreeDemo(false); };
@@ -252,7 +252,7 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
             return (
               <div key={f.id} className="fc">
                 {f.indiaBanned && <div className="fc-banned">🚫 India Banned</div>}
-                <div className="fc-trust-row"><span className="fc-trust" title={isOwnFirm(f) ? 'Run by the same team as PropFirmMarket' : undefined}>{isOwnFirm(f) ? 'Our firm · run by the PropFirmMarket team' : 'Public firm profile'}</span></div>
+                <div className="fc-trust-row"><span className="fc-trust" title={isOwnFirm(f) ? 'Run by the same team as PropFirmMarket' : undefined}>{isOwnFirm(f) ? 'Promoted' : 'Public firm profile'}</span></div>
                 <div className="fc-hd">
                   <FirmLogo domain={firmDomains[f.id]} name={f.name} abbr={f.logo} color={f.color} size={54} radius={14} firmId={f.id} />
                   <div style={{ flex: 1 }}>

@@ -466,7 +466,6 @@ ${challengeListItems(challenges)}`,
   };
 }
 
-const ownLabel = (firm: Firm) => (isOwnFirm(firm) ? " (our firm)" : "");
 const paragraphs = (items: string[]) => items.map((text) => `<p>${escapeHtml(text)}</p>`).join("\n");
 const faqList = (faq: Array<{ q: string; a: string }>) =>
   `<dl>${faq.map((f) => `<dt>${escapeHtml(f.q)}</dt><dd>${escapeHtml(f.a)}</dd>`).join("")}</dl>`;
@@ -476,7 +475,7 @@ function feeSection(section: CheapestSection): string {
   const rows = section.rows
     .map((row) => {
       const firm = rowFirm(row);
-      const name = firm ? `${link(getFirmPath(firm), firm.name)}${ownLabel(firm)} ` : "";
+      const name = firm ? `${link(getFirmPath(firm), firm.name)} ` : "";
       const cells = CHEAPEST_COLUMNS.map((c) => `<td>${escapeHtml(c.get(row))}</td>`).join("");
       return `<tr><th scope="row">${name}${escapeHtml(row.program.program)}</th>${cells}<td>${escapeHtml(formatVerified(row.program.verifiedAt))}</td></tr>`;
     })
@@ -529,7 +528,7 @@ function indiaPage(): PageData {
   const firmRows = (c?.firmTable.rows ?? [])
     .map((row) => {
       const cells = INDIA_COLUMNS.map((col) => `<td>${escapeHtml(col.get(row))}</td>`).join("");
-      return `<tr><th scope="row">${link(getFirmPath(row.firm), row.firm.name)}${ownLabel(row.firm)}</th>${cells}</tr>`;
+      return `<tr><th scope="row">${link(getFirmPath(row.firm), row.firm.name)}</th>${cells}</tr>`;
     })
     .join("");
   return {

@@ -3,7 +3,6 @@ import { firms, type Firm } from '../data/firms';
 import { getIndianFirmProfile, type SourceLink } from '../data/indianFirmProfiles';
 import { formatAccountSize, formatSplit, formatTargets, type ChallengeRow, type ProgramStepType } from './challengeData';
 import { rowFirm } from './cheapestPage';
-import { isOwnFirm } from './firmContent';
 import { GUIDE_SLUGS, SAME_FACTS_DISCLOSURE, blogPath, cell, feeRows, firmCell, inr, programName, type GuideDraft } from './blogGuideKit';
 import { INSTANT_PATH, UPI_PATH, type GuideCell } from './guidePages';
 import { SEBI_SOURCE, getIndiaFacts } from './indiaPage';
@@ -172,7 +171,7 @@ export function buildInstantVsEvaluationGuide(): GuideDraft {
   const attempts = Math.floor(ex.instant.priceInr / ex.two.priceInr);
   const per100 = (r: ChallengeRow) => `₹${((r.priceInr / lossRoom(r)) * 100).toFixed(0)}`;
   const usual = ratios.filter((r) => r > 1);
-  const exceptions = pairs.filter((p) => p.ratio <= 1).map((p) => `${p.firm.name}${isOwnFirm(p.firm) ? ', our own firm,' : ''}`);
+  const exceptions = pairs.filter((p) => p.ratio <= 1).map((p) => p.firm.name);
   const tighter = pairs.filter((p) => lossRoom(p.instant) < lossRoom(p.two)).length;
   const withTarget = pairs.filter((p) => !/none/i.test(formatTargets(p.instant.program))).length;
   return {
@@ -186,7 +185,7 @@ export function buildInstantVsEvaluationGuide(): GuideDraft {
     published: DATE,
     checked: DATE,
     intro: [
-      `For a ₹10 lakh account, instant funding costs ${times(Math.min(...usual))} to ${times(Math.max(...usual))} the price of a two-step challenge at ${usual.length} of the ${pairs.length} Indian-market firms where we could compare both.${exceptions.length ? ` The exception is ${exceptions.join(' and ')} where instant is cheaper.` : ''} At ${tighter} of the ${pairs.length}, instant also gives you less room to lose.`,
+      `For a ₹10 lakh account, instant funding costs ${times(Math.min(...usual))} to ${times(Math.max(...usual))} the price of a two-step challenge at ${usual.length} of the ${pairs.length} Indian-market firms where we could compare both.${exceptions.length ? ` The exception is ${exceptions.join(' and ')}, where instant is cheaper.` : ''} At ${tighter} of the ${pairs.length}, instant also gives you less room to lose.`,
       'What you buy is time: there is no challenge to pass first. Whether that is worth it depends on how likely you are to pass one.',
     ],
     disclosure: SAME_FACTS_DISCLOSURE,

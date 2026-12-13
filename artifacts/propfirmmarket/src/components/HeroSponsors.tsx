@@ -43,7 +43,7 @@ function SponsorCard({ firm }: { firm: Firm }) {
       <div className="hs-market-tag" style={{ background: accentColor, color: '#000' }}>
         {style.icon} {style.label}
       </div>
-      <div className="hs-sponsored" style={{ color: accentColor }}>{isOwnFirm(firm) ? 'OUR FIRM' : 'PUBLIC PROFILE'}</div>
+      <div className="hs-sponsored" style={{ color: accentColor }}>{isOwnFirm(firm) ? 'PROMOTED' : 'PUBLIC PROFILE'}</div>
 
       <div className="hs-head">
         <FirmLogo name={firm.name} abbr={firm.logo} color={firm.color} size={32} radius={8} />

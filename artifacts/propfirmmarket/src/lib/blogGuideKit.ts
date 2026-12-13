@@ -2,8 +2,7 @@
 import type { Firm } from '../data/firms';
 import type { SourceLink } from '../data/indianFirmProfiles';
 import { formatMoney, toRows, type ChallengeRow, type FaqItem } from './challengeData';
-import { describeRow, rowFirm } from './cheapestPage';
-import { isOwnFirm } from './firmContent';
+import { describeRow } from './cheapestPage';
 import { getFirmPath } from './firmService';
 import type { GuideCell, GuideSection } from './guidePages';
 
@@ -53,14 +52,11 @@ export const inr = (n: number) => formatMoney(n, 'INR');
 export const feeRows: ChallengeRow[] = toRows().sort((a, b) => a.priceInr - b.priceInr || b.accountSizeUsd - a.accountSizeUsd);
 
 export function firmCell(firm: Firm): GuideCell {
-  return { text: firm.name, href: getFirmPath(firm), ...(isOwnFirm(firm) ? { small: 'Our firm' } : {}) };
+  return { text: firm.name, href: getFirmPath(firm) };
 }
 
-/** A fee in words, marked when the firm is ours. */
-export function named(row: ChallengeRow): string {
-  const firm = rowFirm(row);
-  return `${describeRow(row)}${firm && isOwnFirm(firm) ? ' (our own firm)' : ''}`;
-}
+/** A fee in words. */
+export const named = (row: ChallengeRow): string => describeRow(row);
 
 /** Program name without an account size range such as "($2.5K–$25K)". */
 export const programName = (row: ChallengeRow) => row.program.program.replace(/ \([$₹][^)]*\)/, '');

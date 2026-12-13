@@ -82,24 +82,16 @@ const lakh = (n: number) => n * 100000;
 const DISCLOSURE = 'FundedWealth is run by the same team as PropFirmMarket. It is compared on the same facts as every other firm here.';
 
 function firmCell(firm: Firm): GuideCell {
-  return { text: firm.name, href: getFirmPath(firm), ...(isOwnFirm(firm) ? { small: 'Our firm' } : {}) };
-}
-
-/** Firm name for prose, marked when it is ours. */
-function named(firm: Firm): string {
-  return isOwnFirm(firm) ? `${firm.name} (our own firm)` : firm.name;
+  return { text: firm.name, href: getFirmPath(firm) };
 }
 
 function joinNames(list: Firm[]): string {
-  const names = list.map(named);
+  const names = list.map((firm) => firm.name);
   return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
-/** A fee in words, marked when the firm is ours. */
-function describeRow(row: ChallengeRow): string {
-  const firm = rowFirm(row);
-  return `${describeFee(row)}${firm && isOwnFirm(firm) ? ' (our own firm)' : ''}`;
-}
+/** A fee in words. */
+const describeRow = (row: ChallengeRow): string => describeFee(row);
 
 /** A 24-hour account is not comparable with instant accounts that stay open, so it never wins "cheapest instant". */
 const isDayAccount = (r: ChallengeRow) => r.program.id === 'fundedwealth-flash';
@@ -330,7 +322,7 @@ function buildInstantPage(): GuidePage {
       const days = r.program.firstPayoutDays;
       const alert = RBI_ALERT_LIST_FIRM_IDS.includes(firm.id) ? ' · On RBI Alert List' : '';
       return [
-        { text: firm.name, href: getFirmPath(firm), small: `${isOwnFirm(firm) ? 'Our firm · ' : ''}${r.program.program}${alert}` },
+        { text: firm.name, href: getFirmPath(firm), small: `${r.program.program}${alert}` },
         cell(`${feeText(r)} for ${formatAccountSize(r.size.accountSize, r.program.accountCurrency)}`),
         cell(dailyLossText(r)),
         cell(maxLossText(r)),
@@ -412,7 +404,7 @@ function buildInstantPage(): GuidePage {
       },
       {
         q: 'Can I withdraw on the first day with instant funding?',
-        a: 'Usually not. Most of these firms make you wait 7 to 14 days, meet a minimum profit and pass a best-day check first. FundedWealth Flash, from our own firm, takes one payout request after its 24-hour window, if net profit is at least 3%.',
+        a: 'Usually not. Most of these firms make you wait 7 to 14 days, meet a minimum profit and pass a best-day check first. FundedWealth Flash takes one payout request after its 24-hour window, if net profit is at least 3%.',
       },
       {
         q: 'Is instant funding better than a challenge?',
@@ -543,7 +535,7 @@ export const COMPARISONS: Comparison[] = [
   },
   {
     a: 100, b: 108, slug: 'fundedwealth-vs-propatrade',
-    note: 'Both cover stocks, futures and index options. FundedWealth sells instant accounts and a 1-step challenge, while PropaTrade sells only 2-step programs but allows option selling from ₹10L. FundedWealth is our own firm, so check both websites yourself before you decide.',
+    note: 'Both cover stocks, futures and index options. FundedWealth sells instant accounts and a 1-step challenge, while PropaTrade sells only 2-step programs but allows option selling from ₹10L. Check both websites yourself before you decide.',
   },
 ];
 
@@ -770,7 +762,7 @@ export function buildFirmReview(firm: Firm): GuideSection[] {
         `${firm.name} suits ${profile.suits} Think twice if ${profile.thinkTwice}`,
         `The lowest fee is ${describeRow(rows[0])}. ${refund}`,
         isOwnFirm(firm)
-          ? 'FundedWealth is our own firm, so this is a summary of its published terms, not an independent review.'
+          ? 'This is a summary of the firm\'s published terms, not an independent review.'
           : 'This view is based on the firm\'s published fees, rules and terms. We have not bought an account or tested a payout.',
       ],
     },

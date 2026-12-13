@@ -7,7 +7,6 @@
 import { firms, type Firm } from '../data/firms';
 import { formatVerified, toRows, type ChallengeRow, type FaqItem } from './challengeData';
 import { CHEAPEST_PATH, describeRow, feeText, rowFirm, tieText, type CheapestSection } from './cheapestPage';
-import { isOwnFirm } from './firmContent';
 import { RBI_ALERT_LIST_DATE as alertDate, RBI_ALERT_LIST_FIRM_IDS, RBI_ALERT_LIST_URL } from './rbiAlert';
 
 export const INDIA_PATH = '/best-prop-firms-india';
@@ -166,14 +165,12 @@ export interface IndiaPageContent {
 
 const byFee = (a: ChallengeRow, b: ChallengeRow) => a.priceInr - b.priceInr || b.accountSizeUsd - a.accountSizeUsd;
 
-const firmNames = (rows: IndiaFirmRow[]) => rows.map((r) => (isOwnFirm(r.firm) ? `${r.firm.name} (our own firm)` : r.firm.name)).join(', ');
+const firmNames = (rows: IndiaFirmRow[]) => rows.map((r) => r.firm.name).join(', ');
 
 /** A sentence naming the row, plus a warning when the firm is on the RBI Alert List. */
 function pick(need: string, row: ChallengeRow, rows: ChallengeRow[]): string {
   const warning = RBI_ALERT_LIST_FIRM_IDS.includes(row.program.firmId) ? ' This firm is on the RBI Alert List.' : '';
-  const firm = rowFirm(row);
-  const own = firm && isOwnFirm(firm) ? ' This is our own firm.' : '';
-  return `${need}: ${describeRow(row)}.${tieText(row, rows)}${own}${warning}`;
+  return `${need}: ${describeRow(row)}.${tieText(row, rows)}${warning}`;
 }
 
 export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageContent | null {

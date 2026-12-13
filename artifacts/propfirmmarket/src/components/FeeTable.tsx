@@ -1,7 +1,6 @@
 import { Link } from 'wouter';
 import { CHEAPEST_COLUMNS, rowFirm, type CheapestSection } from '@/lib/cheapestPage';
 import { formatVerified } from '@/lib/challengeData';
-import { isOwnFirm } from '@/lib/firmContent';
 import { getFirmPath } from '@/lib/firmService';
 
 /** A heading, intro and fee table for verified challenge rows. */
@@ -26,7 +25,6 @@ export function FeeTable({ section }: { section: CheapestSection }) {
                 <tr key={row.key}>
                   <th scope="row">
                     {firm && <Link href={getFirmPath(firm)}>{firm.name}</Link>}
-                    {firm && isOwnFirm(firm) && <small> Our firm</small>}
                     <span className="pf-size-program">{row.program.program}</span>
                   </th>
                   {CHEAPEST_COLUMNS.map((c) => <td key={c.label}>{c.get(row)}</td>)}

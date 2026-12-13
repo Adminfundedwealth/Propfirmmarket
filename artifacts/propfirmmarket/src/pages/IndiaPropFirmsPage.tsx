@@ -3,7 +3,6 @@ import { FeeTable } from '@/components/FeeTable';
 import { PageMetadata } from '@/components/PageMetadata';
 import { PublicSiteHeader } from '@/components/PublicSiteHeader';
 import { useFaqJsonLd } from '@/components/useFaqJsonLd';
-import { isOwnFirm } from '@/lib/firmContent';
 import { getFirmPath } from '@/lib/firmService';
 import {
   INDIA_COLUMNS,
@@ -55,7 +54,6 @@ export function IndiaPropFirmsPage() {
                       <tr key={row.firm.id}>
                         <th scope="row">
                           <Link href={getFirmPath(row.firm)}>{row.firm.name}</Link>
-                          {isOwnFirm(row.firm) && <small> Our firm</small>}
                         </th>
                         {INDIA_COLUMNS.map((c) => <td key={c.label}>{c.get(row)}</td>)}
                         <td><a href={row.facts.sourceUrl} target="_blank" rel="nofollow noopener noreferrer">Payments</a></td>

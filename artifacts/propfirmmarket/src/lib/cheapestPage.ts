@@ -17,7 +17,6 @@ import {
   type ChallengeRow,
   type FaqItem,
 } from './challengeData';
-import { isOwnFirm } from './firmContent';
 
 export const CHEAPEST_PATH = '/cheapest-prop-firms';
 export const CHEAPEST_TITLE = 'Cheapest Prop Firms 2026: Challenge Fees in ₹ Compared';
@@ -141,7 +140,7 @@ export function buildCheapestPage(source: ChallengeRow[] = toRows()): CheapestPa
       q: 'Which is the cheapest prop firm for Indian traders?',
       a: `The lowest fee from a checked firm that does not list India as restricted is ${describeRow(inIndia)}.${tieText(inIndia, all)}${
         inRupees && inRupees.key !== inIndia.key
-          ? ` The lowest fee charged in rupees is ${describeRow(inRupees)}${rowFirm(inRupees) && isOwnFirm(rowFirm(inRupees)!) ? '. FundedWealth is our own firm' : ''}.`
+          ? ` The lowest fee charged in rupees is ${describeRow(inRupees)}.`
           : ''
       } Some offshore forex firms, including FTMO and FundedNext, are on the RBI Alert List.`,
     });
