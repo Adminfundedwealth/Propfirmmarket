@@ -10,14 +10,14 @@ const METRICS: { key: keyof Firm; label: string; unit?: string; format?: (v: unk
   { key: 'split', label: '💸 Listed profit split', unit: '%' },
   { key: 'maxAccount', label: '💰 Maximum account listed' },
   { key: 'payoutDays', label: '⚡ Payout interval listed', format: (v) => `${v} day${Number(v) > 1 ? 's' : ''}` },
-  { key: 'founded', label: '📅 Founded (listed)' },
+  { key: 'founded', label: '📅 Founded (listed)', format: (v) => v ? String(v) : 'Not stated' },
   { key: 'indiaBanned', label: '🇮🇳 India availability listed', format: (v) => v ? 'Unavailable' : 'Available' },
   { key: 'ctype', label: '🎯 Challenge Type', format: (v) => ({ '1step': '1-Step', '2step': '2-Step', 'instant': 'Instant', '24h': '24h' }[v as string] || String(v)) },
   { key: 'market', label: '📊 Market', format: (v) => String(v).charAt(0).toUpperCase() + String(v).slice(1) },
 ];
 
 export function CompareSection() {
-  const [picks, setPicks] = useState<number[]>([1, 4, 8]);
+  const [picks, setPicks] = useState<number[]>([1, 4, 3]);
   const [showPicker, setShowPicker] = useState<number | null>(null);
 
   // Bundled fallback keeps each column aligned with its pick slot when the catalog lacks a firm.

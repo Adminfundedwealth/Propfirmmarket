@@ -37,7 +37,8 @@ const CHALLENGE_LABEL: Record<Firm['ctype'], string> = {
 
 function yearsLabel(founded: number): string {
   const years = new Date().getFullYear() - founded;
-  if (!founded || years <= 0) return 'New';
+  if (!founded) return '—';
+  if (years <= 0) return 'New';
   return years >= 10 ? '10+ years' : `${years} year${years === 1 ? '' : 's'}`;
 }
 
