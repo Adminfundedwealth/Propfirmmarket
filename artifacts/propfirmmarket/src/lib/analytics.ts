@@ -180,10 +180,18 @@ function loadGtagScript(measurementId: string): void {
   }
 }
 
+/** The live site's GA4 stream. Public by design: it is visible in any page that loads Analytics. */
+const LIVE_MEASUREMENT_ID = 'G-HJ671XBH42';
+
+/** VITE_GA_MEASUREMENT_ID wins; otherwise only the live domain reports, so test copies add no visits. */
+export function getMeasurementId(hostname: string, configured: string = import.meta.env.VITE_GA_MEASUREMENT_ID ?? ''): string {
+  return configured.trim() || (hostname === 'propfirmmarket.in' ? LIVE_MEASUREMENT_ID : '');
+}
+
 export function initializeAnalytics(): void {
   if (!isBrowser()) return;
 
-  const measurementId = (import.meta.env.VITE_GA_MEASUREMENT_ID ?? '').trim();
+  const measurementId = getMeasurementId(window.location.hostname);
   const gtag = ensureGtag();
   // Consent default (denied) must precede any config; then re-apply a saved choice.
   ensureConsentDefault();
