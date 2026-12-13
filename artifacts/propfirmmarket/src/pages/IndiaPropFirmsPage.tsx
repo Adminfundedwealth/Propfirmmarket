@@ -86,11 +86,13 @@ export function IndiaPropFirmsPage() {
               </p>
             </section>
 
-            <section className="pf-size-section" aria-labelledby="pf-india-other">
-              <h2 id="pf-india-other">{content.indian.heading}</h2>
-              <p>{content.indian.intro}</p>
-              <ul className="pf-plain-list">{content.indian.firms.map((f) => <li key={f.id}><Link href={getFirmPath(f)}>{f.name}</Link></li>)}</ul>
-            </section>
+            {content.indian && (
+              <section className="pf-size-section" aria-labelledby="pf-india-other">
+                <h2 id="pf-india-other">{content.indian.heading}</h2>
+                <p>{content.indian.intro}</p>
+                <ul className="pf-plain-list">{content.indian.firms.map((f) => <li key={f.id}><Link href={getFirmPath(f)}>{f.name}</Link></li>)}</ul>
+              </section>
+            )}
 
             <section className="pf-size-section" aria-labelledby="pf-india-checklist">
               <h2 id="pf-india-checklist">{content.checklist.heading}</h2>

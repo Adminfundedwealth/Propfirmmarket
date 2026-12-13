@@ -78,6 +78,11 @@ describe('verified dataset', () => {
 });
 
 describe('buildFirmFaq', () => {
+  it('shows a points target instead of claiming there is none', () => {
+    const [, , rules] = buildFirmFaq('Firm', [{ ...base, profitTargets: [], targetText: '550 points' }]);
+    expect(rules.a).toContain('a profit target of 550 points');
+  });
+
   it('returns nothing for firms without verified data', () => {
     expect(buildFirmFaq('Nobody', [])).toEqual([]);
   });

@@ -490,8 +490,8 @@ ${feeSection(c.budget)}
 <h2>${escapeHtml(c.law.heading)}</h2>
 ${paragraphs(c.law.paragraphs)}
 <p>Sources: ${c.law.sources.map((s) => link(s.href, s.label)).join(" · ")}</p>
-<h2>${escapeHtml(c.indian.heading)}</h2><p>${escapeHtml(c.indian.intro)}</p>
-<ul>${c.indian.firms.map((f) => `<li>${link(getFirmPath(f), f.name)}</li>`).join("")}</ul>
+${c.indian ? `<h2>${escapeHtml(c.indian.heading)}</h2><p>${escapeHtml(c.indian.intro)}</p>
+<ul>${c.indian.firms.map((f) => `<li>${link(getFirmPath(f), f.name)}</li>`).join("")}</ul>` : ""}
 <h2>${escapeHtml(c.checklist.heading)}</h2>
 ${bullets(c.checklist.items)}
 <h2>Prop firms in India FAQ</h2>

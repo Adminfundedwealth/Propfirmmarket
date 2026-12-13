@@ -6,7 +6,7 @@
  */
 import { firms, type Firm } from '../data/firms';
 import { formatVerified, toRows, type ChallengeRow, type FaqItem } from './challengeData';
-import { CHEAPEST_PATH, describeRow, feeText, rowFirm, type CheapestSection } from './cheapestPage';
+import { CHEAPEST_PATH, describeRow, feeText, rowFirm, tieText, type CheapestSection } from './cheapestPage';
 import { isOwnFirm } from './firmContent';
 import { RBI_ALERT_LIST_DATE as alertDate, RBI_ALERT_LIST_FIRM_IDS, RBI_ALERT_LIST_URL } from './rbiAlert';
 
@@ -16,7 +16,7 @@ export const INDIA_DESCRIPTION =
   'Compare prop firms for Indian traders: lowest fees in ₹, UPI and bank payouts, markets you can trade, and which firms are on the RBI Alert List.';
 export const INDIA_H1 = 'Best prop firms in India 2026, compared on facts';
 
-const FACTS_CHECKED = '2026-12-12';
+const FACTS_CHECKED = '2026-12-13';
 
 interface IndiaFacts {
   firmId: number;
@@ -63,6 +63,62 @@ const INDIA_FACTS: IndiaFacts[] = [
     paidBy: 'Card, Rise, crypto; bank transfer in some regions',
     sourceUrl: 'https://help.fundingpips.com/hc/en-us/articles/44390730743825-Get-Started',
   },
+  {
+    firmId: 101,
+    markets: 'NSE index options (simulated)',
+    payWith: 'UPI, cards, net banking',
+    paidBy: 'UPI or Indian bank transfer',
+    sourceUrl: 'https://www.indiefunded.in/faq',
+  },
+  {
+    firmId: 102,
+    markets: 'NSE index options and stocks (simulated)',
+    payWith: 'UPI, cards, net banking',
+    paidBy: 'UPI or Indian bank transfer',
+    sourceUrl: 'https://www.niftyprop.com/payouts',
+  },
+  {
+    firmId: 103,
+    markets: 'NSE and BSE options',
+    payWith: 'UPI',
+    paidBy: 'UPI, IMPS or NEFT',
+    sourceUrl: 'https://indifunded.com/faq',
+  },
+  {
+    firmId: 104,
+    markets: 'NSE and BSE index F&O (simulated)',
+    payWith: 'UPI',
+    paidBy: 'Indian bank transfer',
+    sourceUrl: 'https://propfunded.in/docs/propfunded-programmes-fees-rules.pdf',
+  },
+  {
+    firmId: 105,
+    markets: 'NSE and BSE index options (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'UPI or Indian bank transfer',
+    sourceUrl: 'https://dhanfunded.com/how-it-works',
+  },
+  {
+    firmId: 106,
+    markets: 'NSE and BSE index and stock F&O (simulated)',
+    payWith: 'UPI',
+    paidBy: 'Indian bank transfer',
+    sourceUrl: 'https://bharathfundedtrader.com/refund-policy',
+  },
+  {
+    firmId: 107,
+    markets: 'NSE and BSE index options, crypto (simulated)',
+    payWith: 'UPI, net banking',
+    paidBy: 'Indian bank transfer',
+    sourceUrl: 'https://propfunddesk.com/',
+  },
+  {
+    firmId: 108,
+    markets: 'NSE and BSE stocks and F&O (simulated)',
+    payWith: 'UPI, bank transfer',
+    paidBy: 'UPI or Indian bank transfer',
+    sourceUrl: 'https://propatrade.com/faq',
+  },
 ];
 
 const LOW_BUDGET_INR = 5000;
@@ -90,17 +146,22 @@ export interface IndiaPageContent {
   picks: { heading: string; intro: string; items: string[] };
   budget: CheapestSection;
   law: { heading: string; paragraphs: string[]; sources: Array<{ label: string; href: string }> };
-  indian: { heading: string; intro: string; firms: Firm[] };
+  /** Indian-market firms not checked size by size yet, or null when there are none. */
+  indian: { heading: string; intro: string; firms: Firm[] } | null;
   checklist: { heading: string; items: string[] };
   faq: FaqItem[];
 }
 
 const byFee = (a: ChallengeRow, b: ChallengeRow) => a.priceInr - b.priceInr || b.accountSizeUsd - a.accountSizeUsd;
 
+const firmNames = (rows: IndiaFirmRow[]) => rows.map((r) => (isOwnFirm(r.firm) ? `${r.firm.name} (our own firm)` : r.firm.name)).join(', ');
+
 /** A sentence naming the row, plus a warning when the firm is on the RBI Alert List. */
-function pick(need: string, row: ChallengeRow): string {
+function pick(need: string, row: ChallengeRow, rows: ChallengeRow[]): string {
   const warning = RBI_ALERT_LIST_FIRM_IDS.includes(row.program.firmId) ? ' This firm is on the RBI Alert List.' : '';
-  return `${need}: ${describeRow(row)}.${warning}`;
+  const firm = rowFirm(row);
+  const own = firm && isOwnFirm(firm) ? ' This is our own firm.' : '';
+  return `${need}: ${describeRow(row)}.${tieText(row, rows)}${own}${warning}`;
 }
 
 export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageContent | null {
@@ -117,22 +178,27 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
 
   const checked = formatVerified(FACTS_CHECKED);
   const cheapest = firmRows[0].cheapest;
-  const indianMarket = firmRows.find((r) => isOwnFirm(r.firm));
+  const indianMarket = firmRows.filter((r) => r.firm.market === 'india');
+  const indianRows = all.filter((r) => indianMarket.some((f) => f.firm.id === r.program.firmId));
+  const upiFirms = firmRows.filter((r) => r.facts.payWith.includes('UPI'));
+  const unchecked = firms.filter((f) => f.market === 'india' && !firmRows.some((r) => r.firm.id === f.id));
   const hundredK = all.find((r) => r.program.accountCurrency === 'USD' && r.size.accountSize === 100000);
   const refundable = all.find((r) => r.program.refundableFee === true);
 
-  const picks = [pick('Lowest fee', cheapest)];
-  if (indianMarket) {
-    picks.push(
-      `${pick('Indian markets, with fees and payouts in rupees', indianMarket.cheapest)} This is our own firm, and the only Indian-market firm we have checked so far.`,
-    );
+  const picks = [pick('Lowest fee', cheapest, all)];
+  for (const [need, row] of [
+    ['Lowest fee for a ₹1 lakh Indian-market account', indianRows.find((r) => r.size.accountSize === 100000)],
+    ['Lowest fee for a ₹10 lakh Indian-market account', indianRows.find((r) => r.size.accountSize === 1000000)],
+    ['Lowest fee for instant funding on Indian markets', indianRows.find((r) => r.program.stepType === 'instant')],
+  ] as const) {
+    if (row) picks.push(pick(need, row, indianRows));
   }
   if (hundredK) {
     const { dailyLossPct, maxLossPct } = hundredK.program;
     const limits = dailyLossPct !== null && maxLossPct !== null ? ` Its loss limits are ${dailyLossPct}% a day and ${maxLossPct}% overall, so compare the rules too.` : '';
-    picks.push(`${pick('Lowest fee for a $100K account', hundredK)}${limits}`);
+    picks.push(`${pick('Lowest fee for a $100K account', hundredK, all)}${limits}`);
   }
-  if (refundable) picks.push(pick('Lowest fee that can be refunded after you pass', refundable));
+  if (refundable) picks.push(pick('Lowest fee that can be refunded after you pass', refundable, all));
 
   // The largest account each program sells within the budget.
   const affordable = all.filter((r) => r.priceInr <= LOW_BUDGET_INR);
@@ -178,11 +244,11 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
         { label: 'SEBI advisory, 4 November 2024', href: 'https://www.sebi.gov.in/sebi_data/attachdocs/nov-2024/1730717924773.pdf' },
       ],
     },
-    indian: {
+    indian: unchecked.length === 0 ? null : {
       heading: 'Other Indian-market firms we list',
       intro:
         'We have not checked the fees and rules of these firms size by size yet, so they are not in the tables above. A listing is not a recommendation.',
-      firms: firms.filter((f) => f.market === 'india' && !firmRows.some((r) => r.firm.id === f.id)),
+      firms: unchecked,
     },
     checklist: {
       heading: 'Before you pay any prop firm from India',
@@ -198,8 +264,8 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
     faq: [
       {
         q: 'Which is the best prop firm in India?',
-        a: `No firm is best for everyone. Of the ${firmRows.length} we have checked, the lowest fee is ${describeRow(cheapest)}.${
-          indianMarket ? ` For Indian markets with rupee fees and payouts, the only one checked so far is ${indianMarket.firm.name}, which is our own firm.` : ''
+        a: `No firm is best for everyone. Of the ${firmRows.length} we have checked, the lowest fee is ${describeRow(cheapest)}.${tieText(cheapest, all)}${
+          indianMarket.length ? ` ${indianMarket.length} of them offer Indian markets with rupee fees and payouts: ${firmNames(indianMarket)}.` : ''
         }`,
       },
       {
@@ -212,11 +278,11 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
       },
       {
         q: 'Which prop firms accept UPI?',
-        a: 'Of the firms we have checked, only FundedWealth, our own firm, names UPI on its website. FundedNext offers local payment methods in some countries, but India is not on its published list.',
+        a: `These firms name UPI for paying the fee: ${firmNames(upiFirms)}. None of the international firms we have checked does. FundedNext offers local payment methods in some countries, but India is not on its published list.`,
       },
       {
         q: 'Can I trade NIFTY and BANKNIFTY with a prop firm?',
-        a: 'Some Indian-market firms offer simulated accounts on NIFTY, BANKNIFTY and SENSEX. FundedWealth, our own firm, is the only one we have checked so far. Read the SEBI warning on this page before you buy one.',
+        a: `Yes, mostly on simulated accounts. The Indian-market firms we have checked are ${firmNames(indianMarket)}. Some allow only buying options, and several close every position by 3:15 PM. Read the SEBI warning on this page before you buy one.`,
       },
     ],
   };

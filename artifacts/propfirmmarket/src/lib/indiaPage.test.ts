@@ -36,11 +36,26 @@ describe('buildIndiaPage', () => {
   it('discloses our own firm and is not legal advice', () => {
     expect(page.disclosure).toContain('same team as PropFirmMarket');
     expect(page.law.paragraphs.join(' ')).toContain('not legal advice');
-    expect(page.indian.firms.map((f) => f.name)).not.toContain('FundedWealth');
+    expect((page.indian?.firms ?? []).map((f) => f.name)).not.toContain('FundedWealth');
   });
 
   it('returns null without data', () => {
     expect(buildIndiaPage([])).toBeNull();
+  });
+});
+
+describe('Indian-market firms', () => {
+  it('are all checked size by size, with a summary price that matches the lowest fee', () => {
+    const indian = firms.filter((f) => f.market === 'india');
+    expect(page.indian).toBeNull();
+    for (const firm of indian) {
+      const fees = rows.filter((r) => r.program.firmId === firm.id).map((r) => r.priceInr);
+      expect([firm.name, firm.inrPrice]).toEqual([firm.name, Math.min(...fees)]);
+    }
+  });
+
+  it('names a firm that ties for the lowest fee', () => {
+    expect(page.picks.items[0]).toMatch(/IndieFunded.*₹999.*NiftyProp charges the same/);
   });
 });
 

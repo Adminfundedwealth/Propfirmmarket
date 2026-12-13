@@ -1,4 +1,5 @@
 import type { ChallengeProgram } from '../lib/challengeData';
+import { verifiedIndianPrograms } from './verifiedIndianChallenges';
 
 /**
  * Challenge programs checked against each firm's official website.
@@ -886,4 +887,4 @@ const fundingPips: ChallengeProgram[] = [
   }),
 ];
 
-export const verifiedPrograms: ChallengeProgram[] = [...fundedWealth, ...ftmo, ...fundedNext, ...the5ers, ...fundingPips];
+export const verifiedPrograms: ChallengeProgram[] = [...fundedWealth, ...ftmo, ...fundedNext, ...the5ers, ...fundingPips, ...verifiedIndianPrograms];

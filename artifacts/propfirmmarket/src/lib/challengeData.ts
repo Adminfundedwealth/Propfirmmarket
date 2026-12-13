@@ -35,6 +35,8 @@ export interface ChallengeProgram {
   sizes: ChallengeSize[];
   /** % per phase, in order. Empty for instant funding. */
   profitTargets: number[];
+  /** Target as the firm words it, when it is not a percentage (e.g. "550 points"). */
+  targetText?: string;
   dailyLossPct: number | null;
   maxLossPct: number | null;
   maxLossType: MaxLossType | null;
@@ -52,6 +54,8 @@ export interface ChallengeProgram {
   copyTrading: RuleFlag;
   consistencyRule: string | null;
   refundableFee: boolean | null;
+  /** When a refundable fee comes back. Defaults to "with first payout". */
+  refundTiming?: string;
   platforms: string[];
   availableInIndia: boolean | null;
   notes?: string[];
@@ -169,6 +173,7 @@ export function getVerifiedFirmIds(): number[] {
 }
 
 export function formatTargets(program: ChallengeProgram): string {
+  if (program.targetText) return program.targetText;
   return program.profitTargets.length ? program.profitTargets.map((t) => `${t}%`).join(' / ') : 'None';
 }
 
@@ -209,7 +214,7 @@ export function programRuleFacts(p: ChallengeProgram): Array<[string, string]> {
     ['EAs / bots', RULE_FLAG_LABELS[p.eaAllowed]],
     ['Copy trading', RULE_FLAG_LABELS[p.copyTrading]],
     ['Consistency rule', p.consistencyRule ?? 'None listed'],
-    ['Fee refunded', p.refundableFee === null ? 'Not confirmed' : p.refundableFee ? 'Yes, with first payout' : 'No'],
+    ['Fee refunded', p.refundableFee === null ? 'Not confirmed' : p.refundableFee ? `Yes, ${p.refundTiming ?? 'with first payout'}` : 'No'],
     ['Platforms', p.platforms.join(', ') || 'Not confirmed'],
     ['Available in India', p.availableInIndia === null ? 'Not confirmed' : p.availableInIndia ? 'Yes' : 'No'],
   ];
@@ -237,7 +242,7 @@ export function buildFirmFaq(firmName: string, programs: ChallengeProgram[]): Fa
   });
   for (const p of programs) {
     const parts = [
-      p.profitTargets.length ? `a profit target of ${formatTargets(p)}` : 'no profit target',
+      p.profitTargets.length || p.targetText ? `a profit target of ${formatTargets(p)}` : 'no profit target',
       p.dailyLossPct === null ? 'no daily loss limit' : `a ${p.dailyLossPct}% daily loss limit`,
       p.maxLossPct === null ? null : `a ${p.maxLossPct}% maximum loss${p.maxLossType ? ` (${LOSS_TYPE_LABELS[p.maxLossType].toLowerCase()})` : ''}`,
     ].filter(Boolean);

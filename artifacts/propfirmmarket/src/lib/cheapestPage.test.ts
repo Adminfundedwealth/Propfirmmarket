@@ -28,6 +28,14 @@ describe('buildCheapestPage', () => {
     }
   });
 
+  it('picks the lowest fee for each rupee account size', () => {
+    expect(section('by-rupee-size').length).toBeGreaterThan(0);
+    for (const row of section('by-rupee-size')) {
+      const same = rows.filter((r) => r.program.accountCurrency === 'INR' && r.size.accountSize === row.size.accountSize);
+      expect(row.priceInr).toBe(Math.min(...same.map((r) => r.priceInr)));
+    }
+  });
+
   it('ranks best value by cost per $10,000', () => {
     const costs = section('best-value').map((r) => r.costPer10k);
     expect(costs).toEqual([...costs].sort((a, b) => a - b));

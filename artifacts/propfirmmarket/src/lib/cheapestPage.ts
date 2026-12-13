@@ -27,6 +27,8 @@ export const CHEAPEST_H1 = 'Cheapest prop firms in 2026, by real challenge fee';
 
 /** Dollar account sizes most firms sell, so the fees can be compared like for like. */
 const COMPARED_SIZES_USD = [5000, 10000, 25000, 50000, 100000, 200000];
+/** Rupee account sizes most Indian-market firms sell. */
+const COMPARED_SIZES_INR = [50000, 100000, 200000, 500000, 1000000, 2500000, 5000000];
 
 const firmById = new Map(firms.map((f) => [f.id, f]));
 
@@ -55,6 +57,17 @@ export function describeRow(row: ChallengeRow): string {
   const program = row.program.program.replace(/ \([$₹][^)]*\)/, '');
   const name = firmName(row);
   return `${name}${name.endsWith('s') ? "'" : "'s"} ${program} (${accountText(row)} account) at ${feeText(row)}`;
+}
+
+/** Names other firms selling the same account size at the same fee, or '' when there is no tie. */
+export function tieText(row: ChallengeRow, rows: ChallengeRow[]): string {
+  const names = new Set(
+    rows
+      .filter((r) => r.program.firmId !== row.program.firmId && r.priceInr === row.priceInr && r.accountSizeUsd === row.accountSizeUsd)
+      .map(firmName),
+  );
+  if (!names.size) return '';
+  return ` ${[...names].join(' and ')} ${names.size === 1 ? 'charges' : 'charge'} the same for that size.`;
 }
 
 /** Table columns after the firm/program cell. Shared so the app and prerender match. */
@@ -98,9 +111,10 @@ export function buildCheapestPage(source: ChallengeRow[] = toRows()): CheapestPa
 
   const perFirm = all.filter((row, i) => all.findIndex((r) => r.program.firmId === row.program.firmId) === i);
   const usd = all.filter((r) => r.program.accountCurrency === 'USD');
-  const bySize = COMPARED_SIZES_USD.map((size) => usd.find((r) => r.size.accountSize === size)).filter(
-    (r): r is ChallengeRow => Boolean(r),
-  );
+  const cheapestPerSize = (rows: ChallengeRow[], sizes: number[]) =>
+    sizes.map((size) => rows.find((r) => r.size.accountSize === size)).filter((r): r is ChallengeRow => Boolean(r));
+  const bySize = cheapestPerSize(usd, COMPARED_SIZES_USD);
+  const byRupeeSize = cheapestPerSize(all.filter((r) => r.program.accountCurrency === 'INR'), COMPARED_SIZES_INR);
   const value = [...usd].sort(byCost).slice(0, 10);
 
   const firmCount = perFirm.length;
@@ -113,7 +127,7 @@ export function buildCheapestPage(source: ChallengeRow[] = toRows()): CheapestPa
   const faq: FaqItem[] = [
     {
       q: 'What is the cheapest prop firm challenge?',
-      a: `Among the ${firmCount} firms we have checked size by size, the lowest fee is ${describeRow(cheapest)}. Firms we have not checked yet may sell a cheaper one.`,
+      a: `Among the ${firmCount} firms we have checked size by size, the lowest fee is ${describeRow(cheapest)}.${tieText(cheapest, all)} Firms we have not checked yet may sell a cheaper one.`,
     },
   ];
   if (hundredK) {
@@ -125,8 +139,8 @@ export function buildCheapestPage(source: ChallengeRow[] = toRows()): CheapestPa
   if (inIndia) {
     faq.push({
       q: 'Which is the cheapest prop firm for Indian traders?',
-      a: `The lowest fee from a checked firm that does not list India as restricted is ${describeRow(inIndia)}.${
-        inRupees
+      a: `The lowest fee from a checked firm that does not list India as restricted is ${describeRow(inIndia)}.${tieText(inIndia, all)}${
+        inRupees && inRupees.key !== inIndia.key
           ? ` The lowest fee charged in rupees is ${describeRow(inRupees)}${rowFirm(inRupees) && isOwnFirm(rowFirm(inRupees)!) ? '. FundedWealth is our own firm' : ''}.`
           : ''
       } Some offshore forex firms, including FTMO and FundedNext, are on the RBI Alert List.`,
@@ -145,7 +159,7 @@ export function buildCheapestPage(source: ChallengeRow[] = toRows()): CheapestPa
 
   return {
     intro: [
-      `The cheapest challenge we have checked is ${describeRow(cheapest)}.`,
+      `The cheapest challenge we have checked is ${describeRow(cheapest)}.${tieText(cheapest, all)}`,
       `This page ranks ${all.length} account sizes from ${firmCount} firms: ${perFirm.map(firmName).sort((a, b) => a.localeCompare(b)).join(', ')}. Each fee was read from the firm's own website, last checked ${checked}. Other firms may be cheaper; we add them here once their fees are checked.`,
     ],
     disclosure: 'FundedWealth is run by the same team as PropFirmMarket. On this page it is ranked by fee only, like every other firm.',
@@ -164,9 +178,15 @@ export function buildCheapestPage(source: ChallengeRow[] = toRows()): CheapestPa
       },
       {
         id: 'by-size',
-        heading: 'Cheapest by account size',
-        intro: 'The lowest fee for the same dollar balance. Rupee accounts are left out because FundedWealth is the only firm checked so far that sells them.',
+        heading: 'Cheapest by account size, in dollars',
+        intro: 'The lowest fee for the same dollar balance. Rupee accounts have their own table below.',
         rows: bySize,
+      },
+      {
+        id: 'by-rupee-size',
+        heading: 'Cheapest by account size, in rupees',
+        intro: 'The lowest fee for the same rupee balance at Indian-market firms. Most of these accounts are simulated, and rules differ a lot between firms.',
+        rows: byRupeeSize,
       },
       {
         id: 'best-value',
