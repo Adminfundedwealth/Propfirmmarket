@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { firms } from '../data/firms';
 import { getVerifiedFirmIds, toRows } from './challengeData';
 import { INDIA_COLUMNS, buildIndiaPage } from './indiaPage';
 
@@ -40,5 +41,13 @@ describe('buildIndiaPage', () => {
 
   it('returns null without data', () => {
     expect(buildIndiaPage([])).toBeNull();
+  });
+});
+
+describe('UPI and Paytm listings', () => {
+  // Checked against each firm's own pages, 13 Dec 2026: no international firm names UPI or Paytm.
+  it('are kept to firms in the Indian market', () => {
+    const listed = firms.filter((f) => f.payment.includes('upi') || f.payment.includes('paytm'));
+    expect(listed.filter((f) => f.market !== 'india').map((f) => f.name)).toEqual([]);
   });
 });

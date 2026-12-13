@@ -236,7 +236,7 @@ export function showLossPopup() {
       Your current pass probability is lower than ideal. Try a beginner-friendly firm with more relaxed rules to build confidence while you refine your approach.
     </div>
     <div style="background:rgba(251,191,36,0.07);border:1px solid rgba(251,191,36,0.2);border-radius:10px;padding:12px;font-size:13px;color:#fde68a;margin-bottom:20px">
-      🎯 Recommended: <strong>Funder Pro</strong> or <strong>FundingPips</strong> — Easier rules, high pass rates, India-friendly payments
+      🎯 Recommended: <strong>Funder Pro</strong> or <strong>FundingPips</strong> — Easier rules, high pass rates
     </div>
     <button class="pfm-btn-gold" id="pfm-loss-cta">📋 See Beginner-Friendly Firms</button>
     <button class="pfm-btn-o" id="pfm-loss-close" style="margin-top:0">I'll Keep Practicing</button>

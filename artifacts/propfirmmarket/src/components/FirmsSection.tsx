@@ -198,7 +198,7 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
             <div className="f-row">
               <span className="f-lbl">🇮🇳 Payment</span>
               <div className="chips">
-                {(['all','upi','paytm','card','crypto','paypal','bank'] as Payment[]).map(v => (
+                {(['all','upi','paytm','card','crypto','paypal','bank'] as Payment[]).filter(v => v === 'all' || firms.some(f => f.payment.includes(v))).map(v => (
                   <button key={v} className={`chip ${payment === v ? 'on' : ''}`} onClick={() => setPayment(v)}>{PAY_LABELS[v]}</button>
                 ))}
               </div>
@@ -274,7 +274,7 @@ export function FirmsSection({ externalSearch = '' }: { externalSearch?: string 
                   <div className="fc-m"><span>Challenge</span><strong>{f.ctype}</strong></div>
                 </div>
                 <div className="fc-pay-row">
-                  <span className="fc-pay-lbl">Accepts:</span>
+                  <span className="fc-pay-lbl">{f.payment.length > 0 ? 'Accepts:' : 'Payment methods not listed'}</span>
                   {f.payment.map(p => (
                     <span key={p} className={`fc-pay-tag ${p === 'upi' || p === 'paytm' ? 'india' : ''}`}>
                       {p === 'upi' ? '🇮🇳 UPI' : p === 'paytm' ? '📱 Paytm' : p === 'card' ? '💳 Card' : p === 'crypto' ? '₿ Crypto' : p === 'paypal' ? '🅿️ PayPal' : p === 'bank' ? '🏦 Bank' : `${p.charAt(0).toUpperCase()}${p.slice(1)}`}

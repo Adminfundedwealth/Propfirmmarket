@@ -166,7 +166,7 @@ export const firms: Firm[] = [
     code: 'FP24H', aff: '#', 
     tags: ['24h Challenge', 'Quick Funded'],
     features: ['india'],
-    payment: ['upi', 'card', 'crypto'],
+    payment: ['card', 'crypto'],
     indiaBanned: false, payoutDays: 3, founded: 2021,
     
       
@@ -187,7 +187,7 @@ export const firms: Firm[] = [
     code: 'TRUE50', aff: '#', 
     tags: ['1-Step', 'India', 'No Time Limit'],
     features: ['india', 'ea', 'consistency'],
-    payment: ['upi', 'card', 'crypto', 'paytm'],
+    payment: [],
     indiaBanned: false, payoutDays: 2, founded: 2020,
     
       
@@ -334,7 +334,7 @@ export const firms: Firm[] = [
     code: 'FXIFY25', aff: '#', 
     tags: ['1-Step', '90% Split', 'India'],
     features: ['india', 'highsplit', 'ea'],
-    payment: ['upi', 'card', 'crypto'],
+    payment: ['card', 'paypal', 'crypto'],
     indiaBanned: false, payoutDays: 3, founded: 2022,
     
       
@@ -397,7 +397,7 @@ export const firms: Firm[] = [
     code: 'GOAT25', aff: '#', 
     tags: ['2-Step', 'India', 'High Scale'],
     features: ['india'],
-    payment: ['upi', 'card', 'crypto'],
+    payment: ['card', 'paypal', 'skrill', 'astropay', 'crypto'],
     indiaBanned: false, payoutDays: 4, founded: 2022,
     
       
@@ -439,7 +439,7 @@ export const firms: Firm[] = [
     code: 'HOLA30', aff: '#', 
     tags: ['1-Step', 'India', 'Hindi Support'],
     features: ['india'],
-    payment: ['upi', 'card', 'crypto', 'paytm'],
+    payment: ['card', 'paypal', 'crypto'],
     indiaBanned: false, payoutDays: 3, founded: 2023,
     
       
@@ -586,7 +586,7 @@ export const firms: Firm[] = [
     code: 'AQUA20', aff: '#', 
     tags: ['1-Step', 'Rising Star', 'India'],
     features: ['india'],
-    payment: ['upi', 'card', 'crypto'],
+    payment: ['card', 'crypto'],
     indiaBanned: false, payoutDays: 4, founded: 2023,
     
       
@@ -647,9 +647,9 @@ export const firms: Firm[] = [
     price: 79, inrPrice: 6600, split: 80,  maxAccount: '$200K', maxAllocation: '$200K',
     
     code: 'THINK20', aff: '#', 
-    tags: ['1-Step', 'India Focus', 'UPI'],
+    tags: ['1-Step', 'India Focus'],
     features: ['india'],
-    payment: ['upi', 'card', 'crypto', 'paytm'],
+    payment: ['card', 'crypto'],
     indiaBanned: false, payoutDays: 3, founded: 2023,
     
       
