@@ -220,6 +220,10 @@ function emitProviderEvent(eventName: string, properties: AnalyticsProperties = 
   }
 }
 
+// GA4's enhanced measurement (on for our stream) already sends a page_view for every in-app
+// navigation, so only the first view of a page load is sent here; sending both counts it twice.
+let landingViewSent = false;
+
 export function analyticsPageView(path: string, metadata: AnalyticsProperties = {}): string | null {
   if (!isBrowser()) return null;
 
@@ -241,7 +245,10 @@ export function analyticsPageView(path: string, metadata: AnalyticsProperties = 
     ...metadata,
   });
 
-  emitProviderEvent('page_view', payload);
+  if (!landingViewSent) {
+    landingViewSent = true;
+    emitProviderEvent('page_view', payload);
+  }
 
   try {
     window.sessionStorage.setItem(LAST_PAGE_KEY, currentPath);
