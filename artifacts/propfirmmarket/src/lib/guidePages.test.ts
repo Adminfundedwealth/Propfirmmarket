@@ -98,7 +98,7 @@ describe('firm reviews', () => {
     }
   });
 
-  it('never suggests our own firm as an alternative', () => {
+  it('never suggests the promoted firm as an alternative', () => {
     for (const p of indianFirmProfiles) {
       const alt = buildFirmReview(firms.find((f) => f.id === p.firmId)!).find((s) => s.id === 'alternatives');
       const names = alt?.table?.rows.map((r) => r[0].text) ?? [];

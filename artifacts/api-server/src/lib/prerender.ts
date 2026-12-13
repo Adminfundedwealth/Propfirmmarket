@@ -60,7 +60,7 @@ import {
   type GuideSection,
 } from "../../../propfirmmarket/src/lib/guidePages";
 import { RBI_ALERT_LIST_URL, getRbiWarning } from "../../../propfirmmarket/src/lib/rbiAlert";
-import { BLOG_INTRO, BLOG_START_LINKS, BLOG_TITLE, FIRM_CHECKLIST, OWN_FIRM_DISCLOSURE, TRUST_CHECKS, getFeatureLabels, getFirmAboutParagraphs, isOwnFirm } from "../../../propfirmmarket/src/lib/firmContent";
+import { BLOG_INTRO, BLOG_START_LINKS, BLOG_TITLE, FIRM_CHECKLIST, TRUST_CHECKS, getFeatureLabels, getFirmAboutParagraphs } from "../../../propfirmmarket/src/lib/firmContent";
 import {
   AD_PRODUCTS,
   INFO_PAGES,
@@ -412,7 +412,6 @@ async function firmPage(slug: string): Promise<PageData | null> {
     body: `<h1>${escapeHtml(seo.heading)}</h1>
 <p>${escapeHtml(seo.description)}</p>
 ${rbiWarning ? `<p>${escapeHtml(rbiWarning)} ${link(RBI_ALERT_LIST_URL, "See the RBI Alert List")} · ${link(INDIA_PATH, "Prop firms and Indian law")}</p>` : ""}
-${isOwnFirm(firm) ? `<p>${escapeHtml(OWN_FIRM_DISCLOSURE)}</p>` : ""}
 ${
   review.length
     ? review.map(guideSection).join("\n")

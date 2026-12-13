@@ -1,6 +1,6 @@
 import type { Firm } from '../data/firms';
 import { formatMoney, formatVerified, getProgramsByFirmId, toRows } from './challengeData';
-import { isOwnFirm } from './firmContent';
+import { isPromotedFirm } from './firmContent';
 
 const TYPE_TEXT: Record<Firm['ctype'], string> = {
   '1step': '1-step',
@@ -44,7 +44,7 @@ export function getFirmSeo(firm: Firm): FirmSeo {
   const checked = programs.map((p) => p.verifiedAt).reduce((a, b) => (b > a ? b : a));
   const year = checked.slice(0, 4);
   const sizes = `${rows.length} account size${rows.length === 1 ? '' : 's'}`;
-  const own = isOwnFirm(firm);
+  const own = isPromotedFirm(firm);
   return {
     title: own
       ? `${firm.name} Fees, Rules & Payouts ${year}`

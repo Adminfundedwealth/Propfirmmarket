@@ -113,15 +113,12 @@ export function getFeatureLabels(firm: Firm): string[] {
   return firm.features.map((code) => FEATURE_LABELS[code]).filter((label): label is string => Boolean(label));
 }
 
-/** FundedWealth is run by the same team as PropFirmMarket, so its pages carry a disclosure. */
-export const OWN_FIRM_NAME = 'FundedWealth';
+/** The firm pinned first in the listings; its cards are labelled "Promoted". */
+export const PROMOTED_FIRM_NAME = 'FundedWealth';
 
-export function isOwnFirm(firm: Pick<Firm, 'name'>): boolean {
-  return firm.name === OWN_FIRM_NAME;
+export function isPromotedFirm(firm: Pick<Firm, 'name'>): boolean {
+  return firm.name === PROMOTED_FIRM_NAME;
 }
-
-export const OWN_FIRM_DISCLOSURE =
-  'FundedWealth is run by the same team as PropFirmMarket and is a promoted listing. Its profile uses the same fields as every other firm, so compare it with the others before you buy.';
 
 export const BLOG_TITLE = 'Prop Trading Guides & News';
 

@@ -10,7 +10,7 @@ import { verifiedIndianPrograms } from './verifiedIndianChallenges';
 const CHECKED = '2026-12-12';
 
 // ---------------------------------------------------------------------------
-// FundedWealth (id 100), run by the PropFirmMarket team; see OWN_FIRM_DISCLOSURE.
+// FundedWealth (id 100).
 // Source: fundedwealth.com/plans/, /rules/, /faq/. Where /rules/ and /faq/ disagree we show the
 // stricter reading and say so in notes.
 // ---------------------------------------------------------------------------

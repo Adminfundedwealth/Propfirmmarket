@@ -27,7 +27,7 @@ import {
   type ProgramStepType,
 } from './challengeData';
 import { CHEAPEST_PATH, describeRow as describeFee, feeText, rowFirm, tieText } from './cheapestPage';
-import { isOwnFirm } from './firmContent';
+import { isPromotedFirm } from './firmContent';
 import { getFirmPath } from './firmService';
 import { INDIA_PATH, SEBI_SOURCE, SEBI_SUMMARY, getIndiaFacts } from './indiaPage';
 import { RBI_ALERT_LIST_FIRM_IDS } from './rbiAlert';
@@ -625,7 +625,7 @@ function buildComparisonPage(c: Comparison): GuidePage {
   const columns = ['', a.name, b.name];
   const lowest = (id: number) => indianRows.find((r) => r.program.firmId === id)!;
   const profileRow = (name: string, get: (p: IndianFirmProfile) => string) => [cell(name), cell(get(pa)), cell(get(pb))];
-  const own = isOwnFirm(a) || isOwnFirm(b);
+  const own = isPromotedFirm(a) || isPromotedFirm(b);
 
   return {
     path: comparisonPath(c),
@@ -699,7 +699,7 @@ function buildComparisonPage(c: Comparison): GuidePage {
       {
         q: `Are ${a.name} and ${b.name} the same company?`,
         a: own
-          ? `No. ${isOwnFirm(a) ? `${b.name} is run by ${pb.legalName}` : `${a.name} is run by ${pa.legalName}`}.`
+          ? `No. ${isPromotedFirm(a) ? `${b.name} is run by ${pb.legalName}` : `${a.name} is run by ${pa.legalName}`}.`
           : pa.legalName && pa.legalName === pb.legalName
           ? `Yes. Both are brands of ${pa.legalName}.`
           : pa.legalName && pb.legalName
@@ -741,7 +741,7 @@ export function buildFirmReview(firm: Firm): GuideSection[] {
   const others = comparedSize
     ? indianFirms
         // A second brand of the same company is not an alternative.
-        .filter((f) => f.firm.id !== firm.id && !isOwnFirm(f.firm) && !(profile.legalName && f.profile.legalName === profile.legalName))
+        .filter((f) => f.firm.id !== firm.id && !isPromotedFirm(f.firm) && !(profile.legalName && f.profile.legalName === profile.legalName))
         .flatMap((f) => cheapestAt(comparedSize, f.firm.id) ?? [])
         .sort(byFee)
         .slice(0, 3)
@@ -750,11 +750,11 @@ export function buildFirmReview(firm: Firm): GuideSection[] {
   return [
     {
       id: 'verdict',
-      heading: isOwnFirm(firm) ? `${firm.name} in short` : `Our verdict on ${firm.name}`,
+      heading: isPromotedFirm(firm) ? `${firm.name} in short` : `Our verdict on ${firm.name}`,
       paragraphs: [
         `${firm.name} suits ${profile.suits} Think twice if ${profile.thinkTwice}`,
         `The lowest fee is ${describeRow(rows[0])}. ${refund}`,
-        isOwnFirm(firm)
+        isPromotedFirm(firm)
           ? 'This is a summary of the firm\'s published terms, not an independent review.'
           : 'This view is based on the firm\'s published fees, rules and terms. We have not bought an account or tested a payout.',
       ],

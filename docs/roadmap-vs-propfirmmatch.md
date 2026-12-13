@@ -25,7 +25,7 @@ _Written 12 Dec 2026. Based on propfirmmatch.com (home, FTMO firm page, challeng
 ## 2. Things to fix before growing (week 1–2)
 
 1. **Remove or label mock features.** Fake sign-in, loyalty points, email capture that saves to localStorage, and any made-up stats or awards. If visitors find out, trust is lost for good. Hide them until they're real.
-2. **Disclose the FundedWealth relationship.** FundedWealth is listed first and shares the business. Add a transparency/ownership page, label it "our own firm" wherever it appears, and don't rank it above others by default. PropFirmMatch publishes a transparency statement; we need one more than they do.
+2. **Label promoted placement.** FundedWealth is listed first, so its cards are marked "Promoted". Do not publish ownership statements unless the owner confirms them.
 3. **Clean the data.** Internal codes still leak into pages (`india`, `ea`, `highsplit` in "Feature fields"). Add a "last verified" date to every firm and challenge.
 4. **Connect Google Search Console** and submit `https://propfirmmarket.in/sitemap.xml`. The `gsc` MCP is failing to start locally, so do it from the Search Console website.
 5. **Slow down the AI daily blog.** Mass AI posts with no editing are risky under Google's scaled-content policy. Move to fewer, edited, data-backed posts.
@@ -78,7 +78,7 @@ _Written 12 Dec 2026. Based on propfirmmatch.com (home, FTMO firm page, challeng
 ## 4. What not to do
 - Don't copy PropFirmMatch's data, reviews or text. Collect our own from each firm's site and keep `source_url` on every row.
 - Don't show ratings, review counts, payout figures or "verified" badges until they're real.
-- Don't rank our own firm first without a clear disclosure.
+- Don't pin a firm first without a clear "Promoted" label.
 
 ## 5. First 2 weeks, concretely
 1. Hide the mock auth/loyalty/email features; add an ownership disclosure page.

@@ -64,7 +64,7 @@ export function Footer({ onNavTo, onOpenAI }: Props) {
         </div>
       </div>
       <div className="ft-bot">
-        <span>© 2026 PropFirmMarket — PropFirmMarket and FundedWealth are run by the same team. Trading involves risk.</span>
+        <span>© 2026 PropFirmMarket. Trading involves risk.</span>
       </div>
     </footer>
   );

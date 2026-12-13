@@ -16,7 +16,7 @@ import { getFirmSeo } from '@/lib/firmSeo';
 import { GuideSections } from '@/components/GuideSections';
 import { buildFirmReview } from '@/lib/guidePages';
 import { getIndianFirmProfile } from '@/data/indianFirmProfiles';
-import { FIRM_CHECKLIST, OWN_FIRM_DISCLOSURE, getFeatureLabels, getFirmAboutParagraphs, isOwnFirm } from '@/lib/firmContent';
+import { FIRM_CHECKLIST, getFeatureLabels, getFirmAboutParagraphs } from '@/lib/firmContent';
 import { PROMOTION_PAUSED_NOTE, RBI_ALERT_LIST_URL, getRbiWarning, isPromotionPaused } from '@/lib/rbiAlert';
 import { PlatformChip } from '../components/PlatformIcon';
 import { trackCopy, visitUrl } from '@/lib/track';
@@ -191,7 +191,6 @@ export function FirmDetailPage() {
                     <Link href="/best-prop-firms-india">Prop firms and Indian law</Link>
                   </p>
                 )}
-                {isOwnFirm(firm) && <p className="pf-caution-note" role="note">{OWN_FIRM_DISCLOSURE}</p>}
 
                 {review.length > 0 ? (
                   <GuideSections sections={review} className="pf-detail-panel" textClassName="pf-detail-copy" />
