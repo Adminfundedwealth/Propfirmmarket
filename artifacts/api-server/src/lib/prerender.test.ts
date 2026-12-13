@@ -4,6 +4,7 @@ import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { prerender } from "./prerender";
 import { getSitemapEntries } from "../routes/sitemap";
+import { guidePages } from "../../../propfirmmarket/src/lib/guidePages";
 
 const TEMPLATE = `<!doctype html><html><head>
 <title>PropFirmMarket</title>
@@ -141,6 +142,32 @@ describe("best prop firms in India page", () => {
       const page = await prerender("localhost", route, indexPath);
       expect(page!.html).toContain('href="/best-prop-firms-india"');
     }
+  });
+});
+
+describe("guide pages", () => {
+  it.each(guidePages.map((p) => [p.path, p] as const))("%s renders its own metadata, FAQ data and tables, and is in the sitemap", async (route, guide) => {
+    const page = await prerender("localhost", route, indexPath);
+    expect(page?.status).toBe(200);
+    expect(page!.html).toContain(`<link rel="canonical" href="https://propfirmmarket.in${route}" />`);
+    expect(page!.html).toContain('<meta name="robots" content="index, follow" />');
+    expect(page!.html).toContain("<table>");
+    expect(jsonLd(page!.html).map((o) => o["@type"])).toEqual(["BreadcrumbList", "FAQPage"]);
+    const locs = (await getSitemapEntries()).map((e) => e.loc);
+    expect(locs.filter((loc) => loc.endsWith(guide.path))).toHaveLength(1);
+  });
+
+  it("keeps the old compare pages and returns 404 for an unknown pair", async () => {
+    expect((await prerender("localhost", "/compare/challenges", indexPath))?.status).toBe(200);
+    expect((await prerender("localhost", "/compare/not-a-real-pair", indexPath))?.status).toBe(404);
+  });
+
+  it("gives Indian firm pages a verdict, the company name and nofollow sources", async () => {
+    const page = await prerender("localhost", "/firm/propatrade-108", indexPath);
+    expect(page!.html).toContain("Our verdict on PropaTrade");
+    expect(page!.html).toContain("PropaTrade Education Private Limited");
+    expect(page!.html).toContain('href="https://propatrade.com/legal/refund-policy" rel="nofollow noopener"');
+    expect(page!.html).not.toContain("<h2>About PropaTrade</h2>");
   });
 });
 

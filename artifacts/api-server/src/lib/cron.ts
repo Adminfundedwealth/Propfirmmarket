@@ -1,15 +1,14 @@
 import cron from "node-cron";
 import { logger } from "./logger.js";
 
-// Bulk unedited AI posts risk Google's scaled-content penalty, so the default
-// is one post a week (Monday 06:00 IST). Override with BLOG_CRON (any cron
-// expression) or turn it off with BLOG_CRON=off.
-const DEFAULT_BLOG_SCHEDULE = "0 6 * * 1";
+// Unedited AI posts risk Google's scaled-content penalty, so automatic posting is
+// off unless BLOG_CRON is set to a cron expression (Asia/Kolkata time).
+const DEFAULT_BLOG_SCHEDULE = "off";
 
 export function startCronJobs() {
   const schedule = (process.env.BLOG_CRON || DEFAULT_BLOG_SCHEDULE).trim();
   if (schedule === "off") {
-    logger.info("Blog generation cron disabled (BLOG_CRON=off)");
+    logger.info("Automatic blog posts are off; set BLOG_CRON to a cron expression to turn them on");
     return;
   }
   if (!cron.validate(schedule)) {

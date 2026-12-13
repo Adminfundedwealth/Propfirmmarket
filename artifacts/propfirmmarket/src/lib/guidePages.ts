@@ -1,0 +1,832 @@
+/**
+ * Guide pages for Indian traders: stock market firms, instant funding, UPI, and side-by-side pages.
+ * Fees, rules and rankings are computed from the verified challenge records. Company and policy
+ * facts come from indianFirmProfiles. One model, one React page and one prerender function.
+ *
+ * Pure module: imported by the React app and by the api-server (prerender and sitemap).
+ */
+import { firms, type Firm } from '../data/firms';
+import {
+  PROFILE_CHECKED,
+  getIndianFirmProfile,
+  indianFirmProfiles,
+  type IndianFirmProfile,
+  type SourceLink,
+} from '../data/indianFirmProfiles';
+import {
+  LOSS_TYPE_LABELS,
+  formatAccountSize,
+  formatMoney,
+  formatSplit,
+  formatTargets,
+  formatVerified,
+  getProgramsByFirmId,
+  toRows,
+  type ChallengeRow,
+  type FaqItem,
+  type ProgramStepType,
+} from './challengeData';
+import { CHEAPEST_PATH, describeRow as describeFee, feeText, rowFirm, tieText } from './cheapestPage';
+import { isOwnFirm } from './firmContent';
+import { getFirmPath } from './firmService';
+import { INDIA_PATH, SEBI_SOURCE, SEBI_SUMMARY, getIndiaFacts } from './indiaPage';
+import { RBI_ALERT_LIST_FIRM_IDS } from './rbiAlert';
+
+export interface GuideCell {
+  text: string;
+  href?: string;
+  small?: string;
+}
+
+export interface GuideTable {
+  columns: string[];
+  /** The first cell of each row is the row header. */
+  rows: GuideCell[][];
+  note?: string;
+}
+
+export interface GuideSection {
+  id: string;
+  heading: string;
+  paragraphs?: string[];
+  table?: GuideTable;
+  items?: string[];
+  sources?: SourceLink[];
+}
+
+export interface GuidePage {
+  path: string;
+  /** Short name for breadcrumbs. */
+  label: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  h1: string;
+  intro: string[];
+  disclosure?: string;
+  sections: GuideSection[];
+  faqHeading: string;
+  faq: FaqItem[];
+  links: SourceLink[];
+}
+
+export const STOCK_MARKET_PATH = '/indian-stock-market-prop-firms';
+export const INSTANT_PATH = '/instant-funding-prop-firms-india';
+export const UPI_PATH = '/prop-firms-accept-upi';
+
+const checked = formatVerified(PROFILE_CHECKED);
+const firmById = new Map(firms.map((f) => [f.id, f]));
+const cell = (text: string): GuideCell => ({ text });
+const lakh = (n: number) => n * 100000;
+
+const DISCLOSURE = 'FundedWealth is run by the same team as PropFirmMarket. It is compared on the same facts as every other firm here.';
+
+function firmCell(firm: Firm): GuideCell {
+  return { text: firm.name, href: getFirmPath(firm), ...(isOwnFirm(firm) ? { small: 'Our firm' } : {}) };
+}
+
+/** Firm name for prose, marked when it is ours. */
+function named(firm: Firm): string {
+  return isOwnFirm(firm) ? `${firm.name} (our own firm)` : firm.name;
+}
+
+function joinNames(list: Firm[]): string {
+  const names = list.map(named);
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
+
+/** A fee in words, marked when the firm is ours. */
+function describeRow(row: ChallengeRow): string {
+  const firm = rowFirm(row);
+  return `${describeFee(row)}${firm && isOwnFirm(firm) ? ' (our own firm)' : ''}`;
+}
+
+/** A 24-hour account is not comparable with instant accounts that stay open, so it never wins "cheapest instant". */
+const isDayAccount = (r: ChallengeRow) => r.program.id === 'fundedwealth-flash';
+
+const byFee = (a: ChallengeRow, b: ChallengeRow) => a.priceInr - b.priceInr || b.accountSizeUsd - a.accountSizeUsd;
+
+const indianRows: ChallengeRow[] = toRows()
+  .filter((r) => getIndianFirmProfile(r.program.firmId))
+  .sort(byFee);
+
+/** Profiles with their firm, ordered by the firm's lowest fee. */
+const indianFirms: Array<{ firm: Firm; profile: IndianFirmProfile; cheapest: ChallengeRow }> = indianFirmProfiles
+  .flatMap((profile) => {
+    const firm = firmById.get(profile.firmId);
+    const cheapest = indianRows.find((r) => r.program.firmId === profile.firmId);
+    return firm && cheapest ? [{ firm, profile, cheapest }] : [];
+  })
+  .sort((a, b) => byFee(a.cheapest, b.cheapest));
+
+const firmsWhere = (test: (p: IndianFirmProfile) => boolean) => indianFirms.filter((f) => test(f.profile)).map((f) => f.firm);
+const saysYes = (value: string) => /^(yes|options yes)/i.test(value);
+
+/** Cheapest account of one size for a firm, optionally limited to a program type. */
+function cheapestAt(size: number, firmId?: number, step?: ProgramStepType): ChallengeRow | undefined {
+  return indianRows.find(
+    (r) =>
+      r.size.accountSize === size &&
+      (firmId === undefined || r.program.firmId === firmId) &&
+      (step === undefined || (r.program.stepType === step && !isDayAccount(r))),
+  );
+}
+
+function maxLossText(row: ChallengeRow): string {
+  const { maxLossPct, maxLossType } = row.program;
+  if (maxLossPct === null) return 'Not confirmed';
+  return `${maxLossPct}%${maxLossType ? ` ${LOSS_TYPE_LABELS[maxLossType].replace('EOD', 'end-of-day').toLowerCase()}` : ''}`;
+}
+
+const dailyLossText = (row: ChallengeRow) => (row.program.dailyLossPct === null ? 'None' : `${row.program.dailyLossPct}%`);
+
+function refundText(row: ChallengeRow): string {
+  const { refundableFee, refundTiming } = row.program;
+  if (refundableFee === null) return 'Not confirmed';
+  return refundableFee ? `Yes, ${refundTiming ?? 'with first payout'}` : 'No';
+}
+
+/** Fee of the cheapest account per firm at a few sizes. "-" means the firm does not sell it. */
+function feeGrid(sizes: number[], step?: ProgramStepType): GuideTable {
+  const rows = indianFirms
+    .map(({ firm }) => ({ firm, fees: sizes.map((size) => cheapestAt(size, firm.id, step)) }))
+    .filter((r) => r.fees.some(Boolean));
+  const lowest = sizes.map((size) => cheapestAt(size, undefined, step)?.priceInr);
+  return {
+    columns: ['Firm', ...sizes.map((s) => `${formatAccountSize(s, 'INR')} account`)],
+    rows: rows.map(({ firm, fees }) => [
+      firmCell(firm),
+      ...fees.map((row, i) =>
+        row ? { text: formatMoney(row.size.price, 'INR'), ...(row.priceInr === lowest[i] ? { small: 'Lowest' } : {}) } : cell('-'),
+      ),
+    ]),
+    note: `List prices before sales and discount codes, checked ${formatVerified(indianRows[0].program.verifiedAt)}. "-" means the firm does not sell that size.`,
+  };
+}
+
+const LAW_SECTION: GuideSection = {
+  id: 'legal',
+  heading: 'What SEBI has said',
+  paragraphs: [
+    SEBI_SUMMARY,
+    'All nine firms say their evaluations are simulated, or describe them as virtual accounts. This is general information, not legal advice.',
+  ],
+  sources: [SEBI_SOURCE, { label: 'Our full guide to the law', href: INDIA_PATH }],
+};
+
+const BASE_LINKS: SourceLink[] = [
+  { label: 'Best prop firms in India', href: INDIA_PATH },
+  { label: 'Prop firms for the Indian stock market', href: STOCK_MARKET_PATH },
+  { label: 'Instant funding prop firms in India', href: INSTANT_PATH },
+  { label: 'Prop firms that accept UPI', href: UPI_PATH },
+  { label: 'Cheapest prop firms', href: CHEAPEST_PATH },
+];
+const linksExcept = (path: string) => BASE_LINKS.filter((l) => l.href !== path);
+
+// ---------------------------------------------------------------------------
+// Indian stock market
+// ---------------------------------------------------------------------------
+function buildStockMarketPage(): GuidePage {
+  const cheapest = indianFirms[0].cheapest;
+  const oneLakh = cheapestAt(lakh(1))!;
+  const tenLakh = cheapestAt(lakh(10))!;
+  const stocks = firmsWhere((p) => saysYes(p.stocks) || p.stocks.startsWith('F&O'));
+  const sellers = firmsWhere((p) => saysYes(p.optionSelling) || p.optionSelling.includes('allowed from'));
+  const futures = firmsWhere((p) => saysYes(p.futures));
+  const overnight = firmsWhere((p) => saysYes(p.overnight) || p.overnight.startsWith('Monday'));
+  const unnamed = firmsWhere((p) => p.legalName === null);
+
+  return {
+    path: STOCK_MARKET_PATH,
+    label: 'Indian stock market prop firms',
+    eyebrow: 'NIFTY · BANK NIFTY · SENSEX · STOCKS',
+    title: 'Indian Stock Market Prop Firms 2026: NIFTY, SENSEX, Stocks',
+    description: `${indianFirms.length} prop firms for NIFTY, BANK NIFTY, SENSEX and stocks, compared on ₹ fees, option selling, overnight holding, payout rules and the company behind each.`,
+    h1: 'Prop firms for the Indian stock market, compared',
+    intro: [
+      `${indianFirms.length} prop firms we have checked let you trade Indian markets and pay in rupees: ${joinNames(indianFirms.map((f) => f.firm))}. The lowest fee is ${describeRow(cheapest)}.${tieText(cheapest, indianRows)}`,
+      `They differ most in what they let you do. Only some allow option selling, futures, stocks or overnight positions. Every fact here was read from the firm's own website on ${checked}.`,
+    ],
+    disclosure: DISCLOSURE,
+    sections: [
+      {
+        id: 'markets',
+        heading: 'What you can trade at each firm',
+        paragraphs: ['Ordered by lowest fee. Check this table before the price: a cheap account is no use if it bans your strategy.'],
+        table: {
+          columns: ['Firm', 'Index options', 'Option selling', 'Futures', 'Stocks', 'Overnight', 'Lowest fee'],
+          rows: indianFirms.map(({ firm, profile, cheapest: row }) => [
+            firmCell(firm),
+            cell(profile.indexOptions),
+            cell(profile.optionSelling),
+            cell(profile.futures),
+            cell(profile.stocks),
+            cell(profile.overnight),
+            cell(feeText(row)),
+          ]),
+        },
+      },
+      {
+        id: 'by-strategy',
+        heading: 'Which firm fits how you trade',
+        items: [
+          `You sell options: ${joinNames(sellers)}. IndieFunded charges extra for it, and PropaTrade allows it only from ₹10L.`,
+          `You trade futures: ${joinNames(futures)}.`,
+          `You trade stocks: ${joinNames(stocks)}.`,
+          `You hold overnight: ${joinNames(overnight)}. The limits differ, so read the table above.`,
+          `You want a ₹1 lakh account: the lowest fee is ${describeRow(oneLakh)}.${tieText(oneLakh, indianRows)}`,
+          `You want a ₹10 lakh account: the lowest fee is ${describeRow(tenLakh)}.${tieText(tenLakh, indianRows)}`,
+        ],
+      },
+      {
+        id: 'fees',
+        heading: 'Lowest fee by account size',
+        paragraphs: ['The cheapest program each firm sells at that size, whatever the number of steps. Cheaper programs often have tighter loss limits.'],
+        table: feeGrid([lakh(1), lakh(2), lakh(5), lakh(10), lakh(25)]),
+      },
+      {
+        id: 'companies',
+        heading: 'Who is behind each firm',
+        paragraphs: [
+          `You are paying a company, not a brand. ${unnamed.length} of these ${indianFirms.length} firms do not name a registered company on the pages we read: ${joinNames(unnamed)}. Ask for the name and a GST invoice before you pay.`,
+          'IndieFunded and NiftyProp are the same company. You can look up any company name or CIN free on the Ministry of Corporate Affairs website.',
+        ],
+        table: {
+          columns: ['Firm', 'Company', 'Place', 'Registered', 'Source'],
+          rows: indianFirms.map(({ firm, profile }) => [
+            firmCell(firm),
+            cell(profile.legalName ?? 'Not named'),
+            cell(profile.place),
+            cell(profile.registered),
+            { text: profile.sources[0].label, href: profile.sources[0].href },
+          ]),
+          note: `Read from each firm's website on ${checked}. We have not checked these details against government records.`,
+        },
+      },
+      LAW_SECTION,
+      {
+        id: 'before-you-pay',
+        heading: 'Before you pay',
+        items: [
+          'Check that your strategy is allowed: option selling, overnight positions and the number of lots.',
+          'Work out the daily loss limit in rupees. A 3% limit on ₹1 lakh is ₹3,000, which one NIFTY lot can lose in minutes.',
+          'Read the payout conditions. A best-day rule can delay a payout even when you are in profit.',
+          'Ask whether the fee comes back after you pass, and with which payout.',
+          'Start with the smallest account and complete one payout before you buy a larger one.',
+        ],
+      },
+    ],
+    faqHeading: 'Indian stock market prop firms FAQ',
+    faq: [
+      {
+        q: 'Which prop firm is best for the Indian stock market?',
+        a: `It depends on your strategy. For option selling, look at ${joinNames(sellers)}. For stocks, look at ${joinNames(stocks)}. On price alone, the lowest fee we have checked is ${describeRow(cheapest)}.${tieText(cheapest, indianRows)}`,
+      },
+      {
+        q: 'Can I sell options with a prop firm in India?',
+        a: `Yes, at ${joinNames(sellers)}. IndieFunded needs a paid add-on and PropaTrade allows it only from ₹10L. NiftyProp and FundedWealth do not allow it.`,
+      },
+      {
+        q: 'Can I trade NIFTY futures with a prop firm?',
+        a: `${joinNames(futures)} list index futures. The other firms we checked offer options only, or do not say.`,
+      },
+      {
+        q: 'Is the trading real or simulated?',
+        a: 'It is simulated. Your orders do not reach NSE or BSE. The firm pays a share of your simulated profit from its own money, if you meet its payout conditions. IndiFunded is the exception on one point: it says funded Classic accounts connect to a broker.',
+      },
+      {
+        q: 'How much does a ₹10 lakh funded account cost?',
+        a: `The lowest fee we have checked for a ₹10 lakh account is ${describeRow(tenLakh)}.${tieText(tenLakh, indianRows)} You still have to pass the challenge and meet the payout rules.`,
+      },
+    ],
+    links: [...linksExcept(STOCK_MARKET_PATH), ...COMPARISONS.slice(0, 3).map((c) => ({ label: comparisonLabel(c), href: comparisonPath(c) }))],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Instant funding
+// ---------------------------------------------------------------------------
+function buildInstantPage(): GuidePage {
+  const all = toRows()
+    .filter((r) => r.program.stepType === 'instant' && r.program.availableInIndia === true)
+    .sort(byFee);
+  const rupee = all.filter((r) => getIndianFirmProfile(r.program.firmId));
+  const dollar = all.filter((r) => !getIndianFirmProfile(r.program.firmId));
+  const programs = (rows: ChallengeRow[]) => rows.filter((row, i) => rows.findIndex((r) => r.program.id === row.program.id) === i);
+  const firmCount = new Set(rupee.map((r) => r.program.firmId)).size;
+  const ongoing = rupee.filter((r) => !isDayAccount(r));
+  const cheapest = ongoing[0];
+  const oneLakh = cheapestAt(lakh(1), undefined, 'instant')!;
+  const twoStepOneLakh = cheapestAt(lakh(1), oneLakh.program.firmId, '2step');
+  const tenLakh = cheapestAt(lakh(10), undefined, 'instant')!;
+  const twoStepRef = twoStepOneLakh
+    ? ` The same firm's 2-step account of that size costs ${formatMoney(twoStepOneLakh.size.price, 'INR')} and allows a ${maxLossText(twoStepOneLakh)} maximum loss instead of ${maxLossText(oneLakh)}.`
+    : '';
+
+  const ruleTable = (rows: ChallengeRow[]): GuideTable => ({
+    columns: ['Firm / program', 'Fees from', 'Daily loss', 'Max loss', 'Profit needed first', 'Split', 'First payout', 'Best-day or other limits'],
+    rows: programs(rows).map((r) => {
+      const firm = rowFirm(r)!;
+      const days = r.program.firstPayoutDays;
+      const alert = RBI_ALERT_LIST_FIRM_IDS.includes(firm.id) ? ' · On RBI Alert List' : '';
+      return [
+        { text: firm.name, href: getFirmPath(firm), small: `${isOwnFirm(firm) ? 'Our firm · ' : ''}${r.program.program}${alert}` },
+        cell(`${feeText(r)} for ${formatAccountSize(r.size.accountSize, r.program.accountCurrency)}`),
+        cell(dailyLossText(r)),
+        cell(maxLossText(r)),
+        cell(formatTargets(r.program)),
+        cell(formatSplit(r.program)),
+        cell(days === null ? 'Not confirmed' : `After ${days} day${days === 1 ? '' : 's'}`),
+        cell(r.program.consistencyRule ?? 'None listed'),
+      ];
+    }),
+  });
+
+  return {
+    path: INSTANT_PATH,
+    label: 'Instant funding in India',
+    eyebrow: 'NO CHALLENGE TO PASS',
+    title: 'Instant Funding Prop Firms in India 2026: Fees & Rules',
+    description: `Instant funding from ${firmCount} Indian-market prop firms compared: ₹ fees, loss limits, profit needed before a payout and best-day rules. Checked ${checked}.`,
+    h1: 'Instant funding prop firms in India, compared',
+    intro: [
+      `Instant funding means you pay once and skip the challenge. ${firmCount} Indian-market firms we have checked sell it in rupees. The lowest fee is ${describeRow(cheapest)}.${tieText(cheapest, ongoing)} That leaves out FundedWealth Flash, which closes after 24 hours.`,
+      `You pay for the shortcut with tighter rules. For ₹1 lakh, the lowest instant fee is ${describeRow(oneLakh)}.${twoStepRef}`,
+    ],
+    disclosure: DISCLOSURE,
+    sections: [
+      {
+        id: 'rupee-instant',
+        heading: 'Instant funding for Indian markets',
+        paragraphs: ['Ordered by lowest fee. "Profit needed first" is the profit target a firm sets on an instant account. Some firms set none but hold back the first part of your profit.'],
+        table: { ...ruleTable(rupee), note: `List prices before sales and codes. Rules read from each firm's website on ${checked}.` },
+      },
+      {
+        id: 'instant-fees',
+        heading: 'Instant funding fees by account size',
+        paragraphs: ['The cheapest instant program at each firm. FundedWealth Flash is left out, because the account closes after 24 hours.'],
+        table: feeGrid([lakh(1), lakh(2), lakh(5), lakh(10), lakh(25)], 'instant'),
+      },
+      ...(dollar.length
+        ? [{
+            id: 'dollar-instant',
+            heading: 'Instant funding in dollars (forex and CFDs)',
+            paragraphs: [
+              'These international firms do not list India as a restricted country. That is their own policy. The RBI allows residents to trade forex only with authorised persons and platforms, so read the legal section of our India guide before you pay.',
+            ],
+            table: ruleTable(dollar),
+          }]
+        : []),
+      {
+        id: 'trade-offs',
+        heading: 'What instant funding really costs you',
+        items: [
+          'Smaller loss limits. Most instant accounts here allow 5% or 6% in total, against 8% to 10% on many 2-step accounts.',
+          'Trailing limits. On several accounts the loss limit rises as you profit, so giving back gains can close the account.',
+          'Held-back profit. IndieFunded, NiftyProp and IndiFunded keep the first 3% of profit in the account as a buffer.',
+          'Best-day rules. One very good day can push your payout back until other days catch up.',
+          'It is still simulated. "Funded" describes the payout deal, not real money in a trading account.',
+        ],
+      },
+      {
+        id: 'who-for',
+        heading: 'When instant funding makes sense',
+        items: [
+          'You already have steady results with small daily swings.',
+          'You trade small enough that a 3% daily limit is far away.',
+          'You have compared the price with a 2-step account of the same size, and the time saved is worth the difference.',
+          'Otherwise, a 2-step challenge usually gives you more room for less money.',
+        ],
+      },
+      LAW_SECTION,
+    ],
+    faqHeading: 'Instant funding in India FAQ',
+    faq: [
+      {
+        q: 'Which prop firm gives instant funding in India?',
+        a: `${joinNames([...new Map(rupee.map((r) => [r.program.firmId, rowFirm(r)!])).values()])} sell instant accounts for Indian markets in rupees. PropaTrade does not: both of its programs have two steps.`,
+      },
+      {
+        q: 'What is the cheapest instant funding account in India?',
+        a: `The lowest fee we have checked is ${describeRow(cheapest)}.${tieText(cheapest, ongoing)} For ₹10 lakh it is ${describeRow(tenLakh)}.${tieText(tenLakh, ongoing)} FundedWealth Flash starts lower, but the account closes after 24 hours.`,
+      },
+      {
+        q: 'Can I withdraw on the first day with instant funding?',
+        a: 'Usually not. Most of these firms make you wait 7 to 14 days, meet a minimum profit and pass a best-day check first. FundedWealth Flash, from our own firm, takes one payout request after its 24-hour window, if net profit is at least 3%.',
+      },
+      {
+        q: 'Is instant funding better than a challenge?',
+        a: 'It is faster, not easier. You skip the profit target phases but usually get a smaller loss limit and stricter payout rules, for a higher fee.',
+      },
+    ],
+    links: linksExcept(INSTANT_PATH),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// UPI
+// ---------------------------------------------------------------------------
+function buildUpiPage(): GuidePage {
+  const withFacts = indianFirms.flatMap((f) => {
+    const facts = getIndiaFacts(f.firm.id);
+    return facts ? [{ ...f, facts }] : [];
+  });
+  const accept = withFacts.filter((f) => f.facts.payWith.includes('UPI'));
+  const unsure = withFacts.filter((f) => !f.facts.payWith.includes('UPI'));
+  const payoutUpi = withFacts.filter((f) => f.facts.paidBy.includes('UPI'));
+  const bankOnly = withFacts.filter((f) => !f.facts.paidBy.includes('UPI'));
+  const foreign = firms.filter((f) => getIndiaFacts(f.id) && !getIndianFirmProfile(f.id));
+  const cheapest = accept[0].cheapest;
+  const names = (list: typeof withFacts) => joinNames(list.map((f) => f.firm));
+
+  return {
+    path: UPI_PATH,
+    label: 'Prop firms that accept UPI',
+    eyebrow: 'PAY IN RUPEES',
+    title: 'Prop Firms That Accept UPI in India (2026 List)',
+    description: `${accept.length} prop firms take UPI for the challenge fee, and ${payoutUpi.length} can pay you by UPI. See fees in ₹, payout methods and refund terms, checked ${checked}.`,
+    h1: 'Prop firms that accept UPI',
+    intro: [
+      `${accept.length} prop firms we have checked accept UPI for the challenge fee: ${names(accept)}. The lowest fee is ${describeRow(cheapest)}.${tieText(cheapest, accept.map((f) => f.cheapest))}`,
+      `Paying by UPI and being paid by UPI are different things. ${payoutUpi.length} firms say they can send payouts to a UPI ID: ${names(payoutUpi)}.`,
+    ],
+    disclosure: DISCLOSURE,
+    sections: [
+      {
+        id: 'upi-firms',
+        heading: 'UPI for fees and payouts, firm by firm',
+        table: {
+          columns: ['Firm', 'Pay the fee with', 'Get paid by', 'Lowest fee', 'Refund before you trade', 'Source'],
+          rows: withFacts.map(({ firm, profile, facts, cheapest: row }) => [
+            firmCell(firm),
+            cell(facts.payWith),
+            cell(facts.paidBy),
+            cell(feeText(row)),
+            cell(profile.refundBeforeTrading),
+            { text: 'Payments', href: facts.sourceUrl },
+          ]),
+          note: `Payment methods read from each firm's website on ${checked}. They can change, so check the payment page before you buy.`,
+        },
+      },
+      {
+        id: 'not-upi',
+        heading: 'Firms that do not list UPI',
+        paragraphs: [
+          ...(unsure.length
+            ? [`${names(unsure)} does not state its payment methods. Its contact page asks for a UPI transaction reference with payment questions, which suggests it takes UPI, but we have not confirmed it.`]
+            : []),
+          `None of the international firms we have checked names UPI: ${joinNames(foreign)}. They take cards, e-wallets or crypto, and your bank may add a currency charge.`,
+        ],
+      },
+      {
+        id: 'safe-upi',
+        heading: 'How to pay a prop firm by UPI safely',
+        items: [
+          'Look at the payee name your UPI app shows before you enter your PIN. It should match the company named on the website, or its payment gateway.',
+          'Pay only from the checkout on the firm\'s own website. Do not pay a UPI ID sent to you on WhatsApp or Telegram.',
+          'You never need to enter your UPI PIN to receive money. Anyone who asks for it to "release a payout" is trying to steal from you.',
+          'Save the UTR number and ask for a GST invoice. You may need both if the account is not created.',
+          'If you paid and got no account, write to the firm the same day. Then raise it in your UPI app. For fraud, call 1930, the national cyber crime helpline.',
+        ],
+      },
+      {
+        id: 'payouts',
+        heading: 'Getting paid by UPI or bank transfer',
+        paragraphs: [
+          `${names(bankOnly)} name bank transfer for payouts, not UPI. Either way, the account must normally be in the same name as your KYC documents.`,
+          'Payouts can be taxable, and some firms deduct tax before they pay you. Keep the records and ask a chartered accountant how to report them.',
+        ],
+      },
+    ],
+    faqHeading: 'Prop firms and UPI FAQ',
+    faq: [
+      { q: 'Which prop firms accept UPI in India?', a: `${names(accept)} name UPI as a way to pay the challenge fee on their websites, checked ${checked}.` },
+      { q: 'Which prop firms pay out by UPI?', a: `${names(payoutUpi)} say they can pay to a UPI ID. FundedWealth uses UPI only for amounts under ₹1 lakh per cycle.` },
+      { q: 'Does FTMO accept UPI?', a: 'We did not find UPI among the payment methods FTMO lists. FTMO is also on the RBI Alert List of unauthorised forex platforms.' },
+      { q: 'Is it safe to pay a prop firm by UPI?', a: 'UPI payments are hard to reverse, so check the payee name first and pay only through the firm\'s own checkout. Read the refund policy before you pay: several firms give no refund once the account is created.' },
+    ],
+    links: linksExcept(UPI_PATH),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Side-by-side pages
+// ---------------------------------------------------------------------------
+interface Comparison {
+  a: number;
+  b: number;
+  slug: string;
+  /** What makes this pair worth a page of its own. Placed first on the page. */
+  note: string;
+}
+
+export const COMPARISONS: Comparison[] = [
+  {
+    a: 101, b: 102, slug: 'indiefunded-vs-niftyprop',
+    note: 'IndieFunded and NiftyProp are two brands of the same company, IndieFunded Private Limited. The challenge rules match, so the choice comes down to price, option selling and stocks.',
+  },
+  {
+    a: 101, b: 103, slug: 'indiefunded-vs-indifunded',
+    note: 'The names differ by one letter, but these are two separate companies: IndieFunded Private Limited in Rajasthan and BRVS Education Pvt Ltd in Gujarat. Check the web address before you pay: indiefunded.in is not indifunded.com.',
+  },
+  {
+    a: 104, b: 106, slug: 'propfunded-vs-bharath-funded-trader',
+    note: 'Both firms say they are based in Mumbai, close positions at 3:15 PM, and tell nearly the same company history on their About pages. We have not found a statement explaining the link. The clearest difference is that Bharath Funded Trader names its company and PropFunded does not.',
+  },
+  {
+    a: 104, b: 105, slug: 'propfunded-vs-dhanfunded',
+    note: 'These two have near-identical evaluation rules, and the same individual is named as the seller in both refund policies. The differences are in futures, the per-trade limit, fees and whether the fee comes back.',
+  },
+  {
+    a: 101, b: 108, slug: 'indiefunded-vs-propatrade',
+    note: 'IndieFunded is an index options firm with a fixed payout cycle. PropaTrade adds stocks, futures and very large accounts, but its terms make the funded account an invitation, not a right.',
+  },
+  {
+    a: 100, b: 108, slug: 'fundedwealth-vs-propatrade',
+    note: 'Both cover stocks, futures and index options. FundedWealth sells instant accounts and a 1-step challenge, while PropaTrade sells only 2-step programs but allows option selling from ₹10L. FundedWealth is our own firm, so check both websites yourself before you decide.',
+  },
+];
+
+function comparisonFirms(c: Comparison): [Firm, Firm] {
+  return [firmById.get(c.a)!, firmById.get(c.b)!];
+}
+
+export function comparisonPath(c: Comparison): string {
+  return `/compare/${c.slug}`;
+}
+
+function comparisonLabel(c: Comparison): string {
+  const [a, b] = comparisonFirms(c);
+  return `${a.name} vs ${b.name}`;
+}
+
+/** Links to every side-by-side page that includes the firm. */
+export function getComparisonLinks(firmId: number): SourceLink[] {
+  return COMPARISONS.filter((c) => c.a === firmId || c.b === firmId).map((c) => ({ label: comparisonLabel(c), href: comparisonPath(c) }));
+}
+
+const COMPARED_STEPS: Array<[ProgramStepType, string]> = [
+  ['2step', '2-step'],
+  ['1step', '1-step'],
+  ['instant', 'Instant'],
+];
+
+/** Where the two firms sell the same type and size, who charges less and how often. */
+function priceVerdict(a: Firm, b: Firm): { text: string; rows: GuideCell[][] } {
+  const rows: GuideCell[][] = [];
+  const wins = new Map([[a.id, 0], [b.id, 0]]);
+  let compared = 0;
+  for (const [step, label] of COMPARED_STEPS) {
+    const sizes = [...new Set(indianRows.filter((r) => r.program.stepType === step).map((r) => r.size.accountSize))].sort((x, y) => x - y);
+    for (const size of sizes) {
+      const rowA = cheapestAt(size, a.id, step);
+      const rowB = cheapestAt(size, b.id, step);
+      if (!rowA || !rowB) continue;
+      compared += 1;
+      const low = Math.min(rowA.priceInr, rowB.priceInr);
+      const tie = rowA.priceInr === rowB.priceInr;
+      if (!tie) {
+        const winner = rowA.priceInr === low ? a.id : b.id;
+        wins.set(winner, wins.get(winner)! + 1);
+      }
+      const price = (r: ChallengeRow): GuideCell => ({
+        text: formatMoney(r.size.price, 'INR'),
+        ...(!tie && r.priceInr === low ? { small: 'Lower' } : {}),
+      });
+      rows.push([cell(`${label}, ${formatAccountSize(size, 'INR')}`), price(rowA), price(rowB)]);
+    }
+  }
+  if (!compared) return { text: `${a.name} and ${b.name} do not sell the same account type and size, so their fees cannot be compared directly.`, rows };
+  const [winA, winB] = [wins.get(a.id)!, wins.get(b.id)!];
+  const same = compared - winA - winB;
+  if (winA === compared || winB === compared) {
+    return { text: `${winA ? a.name : b.name} is cheaper for all ${compared} account types and sizes that both firms sell.`, rows };
+  }
+  const parts = [
+    winA ? `${a.name} is cheaper for ${winA}` : '',
+    winB ? `${b.name} is cheaper for ${winB}` : '',
+    same ? `the price is the same for ${same}` : '',
+  ].filter(Boolean);
+  return { text: `Of the ${compared} account types and sizes both firms sell, ${parts.join(', ').replace(/, ([^,]*)$/, ' and $1')}.`, rows };
+}
+
+function rulesRows(a: Firm, b: Firm): GuideCell[][] {
+  const rows: GuideCell[][] = [];
+  for (const [step, label] of COMPARED_STEPS) {
+    const pick = (firm: Firm) => indianRows.find((r) => r.program.firmId === firm.id && r.program.stepType === step && r.size.accountSize === lakh(1))
+      ?? indianRows.find((r) => r.program.firmId === firm.id && r.program.stepType === step);
+    const [rowA, rowB] = [pick(a), pick(b)];
+    if (!rowA && !rowB) continue;
+    const add = (name: string, get: (r: ChallengeRow) => string) =>
+      rows.push([cell(`${label}: ${name}`), cell(rowA ? get(rowA) : 'Not sold'), cell(rowB ? get(rowB) : 'Not sold')]);
+    add('profit target', (r) => formatTargets(r.program));
+    if (rowA && rowB) {
+      add('daily / maximum loss', (r) => `${dailyLossText(r)} / ${maxLossText(r)}`);
+      add('profit split', (r) => formatSplit(r.program));
+      add('payouts', (r) => r.program.payoutFrequency ?? 'Not confirmed');
+      add('fee refunded after passing', refundText);
+    }
+  }
+  return rows;
+}
+
+function buildComparisonPage(c: Comparison): GuidePage {
+  const [a, b] = comparisonFirms(c);
+  const [pa, pb] = [getIndianFirmProfile(c.a)!, getIndianFirmProfile(c.b)!];
+  const [fa, fb] = [getIndiaFacts(c.a), getIndiaFacts(c.b)];
+  const price = priceVerdict(a, b);
+  const label = `${a.name} vs ${b.name}`;
+  const columns = ['', a.name, b.name];
+  const lowest = (id: number) => indianRows.find((r) => r.program.firmId === id)!;
+  const profileRow = (name: string, get: (p: IndianFirmProfile) => string) => [cell(name), cell(get(pa)), cell(get(pb))];
+  const own = isOwnFirm(a) || isOwnFirm(b);
+
+  return {
+    path: comparisonPath(c),
+    label,
+    eyebrow: 'SIDE BY SIDE',
+    title: `${label}: Fees, Rules & Payouts 2026`,
+    description: `${label} compared: ₹ fees by account size, loss limits, payout rules, markets and the company behind each. Checked ${checked}.`,
+    h1: `${label}: which one fits you?`,
+    intro: [c.note, price.text],
+    ...(own ? { disclosure: DISCLOSURE } : {}),
+    sections: [
+      {
+        id: 'verdict',
+        heading: 'Short answer',
+        items: [
+          `${a.name} suits ${pa.suits} Think twice if ${pa.thinkTwice}`,
+          `${b.name} suits ${pb.suits} Think twice if ${pb.thinkTwice}`,
+        ],
+      },
+      ...(price.rows.length
+        ? [{
+            id: 'fees',
+            heading: 'Fees for the same account',
+            table: { columns, rows: price.rows, note: `The cheapest program each firm sells at that type and size. List prices before sales and codes, checked ${formatVerified(lowest(a.id).program.verifiedAt)}.` },
+          }]
+        : []),
+      {
+        id: 'rules',
+        heading: 'Rules and payouts',
+        paragraphs: ['Rules for the ₹1 lakh account where the firm sells one. Some programs change with size, so check the firm page as well.'],
+        table: { columns, rows: rulesRows(a, b) },
+      },
+      {
+        id: 'markets',
+        heading: 'Markets and strategies',
+        table: {
+          columns,
+          rows: [
+            profileRow('Index options', (p) => p.indexOptions),
+            profileRow('Option selling', (p) => p.optionSelling),
+            profileRow('Futures', (p) => p.futures),
+            profileRow('Stocks', (p) => p.stocks),
+            profileRow('Overnight positions', (p) => p.overnight),
+          ],
+        },
+      },
+      {
+        id: 'company',
+        heading: 'Company, payments and refunds',
+        table: {
+          columns,
+          rows: [
+            profileRow('Company', (p) => p.legalName ?? 'Not named on the site'),
+            profileRow('Place', (p) => p.place),
+            profileRow('Registered', (p) => p.registered),
+            [cell('Pay the fee with'), cell(fa?.payWith ?? 'Not confirmed'), cell(fb?.payWith ?? 'Not confirmed')],
+            [cell('Get paid by'), cell(fa?.paidBy ?? 'Not confirmed'), cell(fb?.paidBy ?? 'Not confirmed')],
+            profileRow('Refund before you trade', (p) => p.refundBeforeTrading),
+          ],
+        },
+        sources: [
+          ...pa.sources.map((s) => ({ label: `${a.name} ${s.label}`, href: s.href })),
+          ...pb.sources.map((s) => ({ label: `${b.name} ${s.label}`, href: s.href })),
+        ],
+      },
+      { id: 'watch-a', heading: `Check this before you buy from ${a.name}`, items: pa.watch },
+      { id: 'watch-b', heading: `Check this before you buy from ${b.name}`, items: pb.watch },
+    ],
+    faqHeading: `${label} FAQ`,
+    faq: [
+      { q: `Is ${a.name} cheaper than ${b.name}?`, a: `${price.text} The lowest fees are ${describeRow(lowest(a.id))} and ${describeRow(lowest(b.id))}.` },
+      {
+        q: `Are ${a.name} and ${b.name} the same company?`,
+        a: own
+          ? `No. FundedWealth is run by the same team as PropFirmMarket. ${isOwnFirm(a) ? `${b.name} is run by ${pb.legalName}` : `${a.name} is run by ${pa.legalName}`}.`
+          : pa.legalName && pa.legalName === pb.legalName
+          ? `Yes. Both are brands of ${pa.legalName}.`
+          : pa.legalName && pb.legalName
+            ? `No. ${a.name} is run by ${pa.legalName} and ${b.name} by ${pb.legalName}.`
+            : `We cannot confirm it. ${[pa.legalName ? `${a.name} names ${pa.legalName}` : `${a.name} does not name its company`, pb.legalName ? `${b.name} names ${pb.legalName}` : `${b.name} does not name its company`].join(', and ').replace(/\.$/, '')}.`,
+      },
+      {
+        q: 'Which one allows option selling?',
+        a: `${a.name}: ${pa.optionSelling}. ${b.name}: ${pb.optionSelling}.`,
+      },
+    ],
+    links: [
+      { label: `${a.name} fees and rules`, href: getFirmPath(a) },
+      { label: `${b.name} fees and rules`, href: getFirmPath(b) },
+      ...[...getComparisonLinks(a.id), ...getComparisonLinks(b.id)].filter((l, i, list) => l.href !== comparisonPath(c) && list.findIndex((x) => x.href === l.href) === i),
+      { label: 'All Indian stock market prop firms', href: STOCK_MARKET_PATH },
+    ],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Firm pages
+// ---------------------------------------------------------------------------
+/** Verdict, payout, company and alternatives sections for an Indian-market firm page. */
+export function buildFirmReview(firm: Firm): GuideSection[] {
+  const profile = getIndianFirmProfile(firm.id);
+  const rows = indianRows.filter((r) => r.program.firmId === firm.id);
+  if (!profile || !rows.length) return [];
+  const facts = getIndiaFacts(firm.id);
+  const programs = getProgramsByFirmId(firm.id);
+  const refundable = programs.filter((p) => p.refundableFee === true);
+  const refund = refundable.length
+    ? `The fee comes back ${refundable[0].refundTiming ?? 'with the first payout'}${refundable.length < programs.length ? `, on these programs: ${refundable.map((p) => p.program).join(', ')}` : ''}.`
+    : programs.every((p) => p.refundableFee === false)
+      ? 'The fee is not returned after you pass.'
+      : 'The site does not confirm whether the fee is returned after you pass.';
+  const comparedSize = [lakh(1), lakh(5), lakh(10)].find((s) => cheapestAt(s, firm.id));
+  const ownRow = comparedSize ? cheapestAt(comparedSize, firm.id) : undefined;
+  const others = comparedSize
+    ? indianFirms
+        // A second brand of the same company is not an alternative.
+        .filter((f) => f.firm.id !== firm.id && !isOwnFirm(f.firm) && !(profile.legalName && f.profile.legalName === profile.legalName))
+        .flatMap((f) => cheapestAt(comparedSize, f.firm.id) ?? [])
+        .sort(byFee)
+        .slice(0, 3)
+    : [];
+
+  return [
+    {
+      id: 'verdict',
+      heading: isOwnFirm(firm) ? `${firm.name} in short` : `Our verdict on ${firm.name}`,
+      paragraphs: [
+        `${firm.name} suits ${profile.suits} Think twice if ${profile.thinkTwice}`,
+        `The lowest fee is ${describeRow(rows[0])}. ${refund}`,
+        isOwnFirm(firm)
+          ? 'FundedWealth is our own firm, so this is a summary of its published terms, not an independent review.'
+          : 'This view is based on the firm\'s published fees, rules and terms. We have not bought an account or tested a payout.',
+      ],
+    },
+    { id: 'watch', heading: 'What to check before you buy', items: profile.watch },
+    {
+      id: 'markets',
+      heading: `What you can trade with ${firm.name}`,
+      items: [
+        `Index options: ${profile.indexOptions}.`,
+        `Option selling: ${profile.optionSelling}.`,
+        `Futures: ${profile.futures}.`,
+        `Stocks: ${profile.stocks}.`,
+        `Overnight positions: ${profile.overnight}.`,
+      ],
+    },
+    {
+      id: 'payouts',
+      heading: `${firm.name} payouts and refunds`,
+      paragraphs: [
+        `${facts ? `You pay with: ${facts.payWith}. You are paid by: ${facts.paidBy}. ` : ''}${refund}`,
+        `Refund before you start: ${profile.refundBeforeTrading}`,
+      ],
+      items: profile.payoutConditions,
+    },
+    {
+      id: 'company',
+      heading: `Who runs ${firm.name}`,
+      paragraphs: [profile.company, `We read these details on the firm's website on ${checked}. We have not checked them against government records.`],
+      sources: profile.sources,
+    },
+    ...(others.length && ownRow
+      ? [{
+          id: 'alternatives',
+          heading: `Alternatives to ${firm.name}`,
+          paragraphs: [
+            `For a ${formatAccountSize(comparedSize!, 'INR')} account, ${firm.name} charges from ${formatMoney(ownRow.size.price, 'INR')}. These are the lowest fees at other firms for the same size. The rules differ, so compare them too.`,
+          ],
+          table: {
+            columns: ['Firm', 'Program', 'Fee', 'Max loss', 'Split'],
+            rows: others.map((r) => [
+              firmCell(rowFirm(r)!),
+              cell(r.program.program),
+              cell(formatMoney(r.size.price, 'INR')),
+              cell(maxLossText(r)),
+              cell(formatSplit(r.program)),
+            ]),
+          },
+          sources: [...getComparisonLinks(firm.id), { label: 'All Indian stock market prop firms', href: STOCK_MARKET_PATH }],
+        }]
+      : []),
+  ];
+}
+
+/** Every guide page, in sitemap order. */
+export const guidePages: GuidePage[] = [buildStockMarketPage(), buildInstantPage(), buildUpiPage(), ...COMPARISONS.map(buildComparisonPage)];
+
+export function getGuidePage(path: string): GuidePage | undefined {
+  return guidePages.find((p) => p.path === path);
+}

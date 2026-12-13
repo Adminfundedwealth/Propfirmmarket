@@ -12,6 +12,7 @@ import { blogsTable } from "@workspace/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { firms, type Firm } from "../../../propfirmmarket/src/data/firms";
 import { findFirmBySlug, getFirmPath } from "../../../propfirmmarket/src/lib/firmService";
+import { getIndianFirmProfile } from "../../../propfirmmarket/src/data/indianFirmProfiles";
 import { getFirmSeo } from "../../../propfirmmarket/src/lib/firmSeo";
 import { challengeService, type PublicChallenge } from "../../../propfirmmarket/src/lib/challengeService";
 import {
@@ -49,6 +50,14 @@ import {
   INDIA_TITLE,
   buildIndiaPage,
 } from "../../../propfirmmarket/src/lib/indiaPage";
+import {
+  STOCK_MARKET_PATH,
+  buildFirmReview,
+  getGuidePage,
+  type GuideCell,
+  type GuidePage,
+  type GuideSection,
+} from "../../../propfirmmarket/src/lib/guidePages";
 import { RBI_ALERT_LIST_URL, getRbiWarning } from "../../../propfirmmarket/src/lib/rbiAlert";
 import { BLOG_INTRO, BLOG_START_LINKS, BLOG_TITLE, FIRM_CHECKLIST, OWN_FIRM_DISCLOSURE, TRUST_CHECKS, getFeatureLabels, getFirmAboutParagraphs, isOwnFirm } from "../../../propfirmmarket/src/lib/firmContent";
 import {
@@ -135,6 +144,7 @@ function nav(): string {
     link("/firms", "Prop firms"),
     link("/challenges", "Challenges"),
     link(INDIA_PATH, "Best in India"),
+    link(STOCK_MARKET_PATH, "Indian stock market"),
     link(CHEAPEST_PATH, "Cheapest"),
     link("/blog", "Guides"),
     link("/reviews", "Reviews policy"),
@@ -386,6 +396,7 @@ async function firmPage(slug: string): Promise<PageData | null> {
   const faq = buildFirmFaq(firm.name, programs);
   const rbiWarning = getRbiWarning(firm);
   const seo = getFirmSeo(firm);
+  const review = buildFirmReview(firm);
   return {
     status: 200,
     path,
@@ -399,8 +410,12 @@ async function firmPage(slug: string): Promise<PageData | null> {
 <p>${escapeHtml(seo.description)}</p>
 ${rbiWarning ? `<p>${escapeHtml(rbiWarning)} ${link(RBI_ALERT_LIST_URL, "See the RBI Alert List")} · ${link(INDIA_PATH, "Prop firms and Indian law")}</p>` : ""}
 ${isOwnFirm(firm) ? `<p>${escapeHtml(OWN_FIRM_DISCLOSURE)}</p>` : ""}
-<h2>About ${escapeHtml(firm.name)}</h2>
-${getFirmAboutParagraphs(firm).map((text) => `<p>${escapeHtml(text)}</p>`).join("\n")}
+${
+  review.length
+    ? review.map(guideSection).join("\n")
+    : `<h2>About ${escapeHtml(firm.name)}</h2>
+${paragraphs(getFirmAboutParagraphs(firm))}`
+}
 <h2>Overview</h2>
 ${facts([
   ["Market", MARKET_LABELS[firm.market]],
@@ -410,7 +425,7 @@ ${facts([
   ["Maximum account", firm.maxAccount],
   ["Maximum allocation", firm.maxAllocation],
   ["Payout interval", firm.payoutDays ? `${firm.payoutDays} days` : null],
-  ["Founded", firm.founded || null],
+  ["Founded", getIndianFirmProfile(firm.id)?.registered ?? (firm.founded || null)],
   ["Platforms", firm.platforms.join(", ")],
   ["Payment methods", firm.payment.map((p) => p.toUpperCase()).join(", ")],
   ["Free demo", firm.freeDemo ? "Yes" : "No"],
@@ -465,6 +480,45 @@ function feeSection(section: CheapestSection): string {
     .join("");
   return `<section id="${section.id}"><h2>${escapeHtml(section.heading)}</h2><p>${escapeHtml(section.intro)}</p>
 <table><thead><tr><th scope="col">Firm / program</th>${head}<th scope="col">Checked</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+}
+
+function guideCell(cell: GuideCell): string {
+  const text = cell.href ? guideLink(cell.href, cell.text) : escapeHtml(cell.text);
+  return `${text}${cell.small ? ` (${escapeHtml(cell.small)})` : ""}`;
+}
+
+/** Links to firms' own sites are sources, not endorsements, so they carry nofollow. */
+function guideLink(href: string, text: string): string {
+  return href.startsWith("/") ? link(href, text) : `<a href="${escapeHtml(href)}" rel="nofollow noopener">${escapeHtml(text)}</a>`;
+}
+
+function guideSection(s: GuideSection): string {
+  const table = s.table
+    ? `<table><thead><tr>${s.table.columns.map((c) => (c ? `<th scope="col">${escapeHtml(c)}</th>` : "<td></td>")).join("")}</tr></thead><tbody>${s.table.rows
+        .map((row) => `<tr>${row.map((c, i) => (i === 0 ? `<th scope="row">${guideCell(c)}</th>` : `<td>${guideCell(c)}</td>`)).join("")}</tr>`)
+        .join("")}</tbody></table>${s.table.note ? `<p>${escapeHtml(s.table.note)}</p>` : ""}`
+    : "";
+  return `<section id="${escapeHtml(s.id)}"><h2>${escapeHtml(s.heading)}</h2>
+${paragraphs(s.paragraphs ?? [])}${table}${s.items ? bullets(s.items) : ""}${
+    s.sources ? `<p>${s.sources.map((l) => guideLink(l.href, l.label)).join(" · ")}</p>` : ""
+  }</section>`;
+}
+
+function guidePage(page: GuidePage): PageData {
+  return {
+    status: 200,
+    path: page.path,
+    title: page.title,
+    description: page.description,
+    jsonLd: [breadcrumb([["Home", "/"], ["Firms", "/firms"], [page.label, page.path]]), faqJsonLd(page.faq)],
+    body: `<h1>${escapeHtml(page.h1)}</h1>
+${paragraphs(page.intro)}
+${page.disclosure ? `<p>${escapeHtml(page.disclosure)}</p>` : ""}
+${page.sections.map(guideSection).join("\n")}
+<h2>${escapeHtml(page.faqHeading)}</h2>
+${faqList(page.faq)}
+<p>${page.links.map((l) => link(l.href, l.label)).join(" · ")}</p>`,
+  };
 }
 
 function indiaPage(): PageData {
@@ -735,6 +789,8 @@ async function resolvePage(pathname: string): Promise<PageData> {
   if (decoded === "/reviews") return reviewsPage();
   if (decoded === "/compare") return comparePage();
   if (decoded === "/compare/challenges") return { ...comparePage(), path: "/compare/challenges", title: "Compare Prop Firm Challenges Side by Side | PropFirmMarket" };
+  const guide = getGuidePage(decoded);
+  if (guide) return guidePage(guide);
   const info = INFO_PAGE_BY_PATH.get(decoded);
   if (info) return infoPage(info);
 

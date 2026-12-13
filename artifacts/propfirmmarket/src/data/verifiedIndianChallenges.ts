@@ -38,7 +38,7 @@ const base = {
 // ---------------------------------------------------------------------------
 const CYCLE_PAYOUT = 'Every 14 days at 80%, or every 30 days at 90%';
 const INSTANT_CONSISTENCY =
-  'Best day no more than 25% of profit (14-day cycle) or 15% (30-day cycle); 7 days of at least 0.25% profit; largest losing day not above the largest winning day';
+  'Best day no more than 25% of profit (14-day cycle) or 15% (30-day cycle); at least 4 days (14-day cycle) or 7 days (30-day cycle) with 0.25% profit or more; largest losing day not above the largest winning day';
 const NOTE_INACTIVE = 'At least one trade every 30 days is needed to keep the account open.';
 const NOTE_REFUND = 'The fee can also be refunded in full within 7 days if no trade has been placed.';
 const NOTE_OVERNIGHT = 'Options can be held overnight as NRML positions. The rules page does not mention weekends.';

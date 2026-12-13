@@ -13,6 +13,9 @@ import { analytics } from '@/lib/analytics';
 import { challengeService, type PublicChallenge } from '@/lib/challengeService';
 import { firmService, getFirmPath, hasListedPromoCode } from '@/lib/firmService';
 import { getFirmSeo } from '@/lib/firmSeo';
+import { GuideSections } from '@/components/GuideSections';
+import { buildFirmReview } from '@/lib/guidePages';
+import { getIndianFirmProfile } from '@/data/indianFirmProfiles';
 import { FIRM_CHECKLIST, OWN_FIRM_DISCLOSURE, getFeatureLabels, getFirmAboutParagraphs, isOwnFirm } from '@/lib/firmContent';
 import { PROMOTION_PAUSED_NOTE, RBI_ALERT_LIST_URL, getRbiWarning, isPromotionPaused } from '@/lib/rbiAlert';
 import { PlatformChip } from '../components/PlatformIcon';
@@ -73,6 +76,7 @@ export function FirmDetailPage() {
 
   const firm = state.status === 'ready' ? state.firm : undefined;
   const listedCode = firm && hasListedPromoCode(firm);
+  const review = firm ? buildFirmReview(firm) : [];
 
   useEffect(() => {
     if (state.status !== 'ready' || !firm) return;
@@ -189,10 +193,14 @@ export function FirmDetailPage() {
                 )}
                 {isOwnFirm(firm) && <p className="pf-caution-note" role="note">{OWN_FIRM_DISCLOSURE}</p>}
 
-                <section className="pf-detail-panel" aria-labelledby="pf-about-title">
-                  <h2 id="pf-about-title">About {firm.name}</h2>
-                  {getFirmAboutParagraphs(firm).map((text) => <p className="pf-detail-copy" key={text}>{text}</p>)}
-                </section>
+                {review.length > 0 ? (
+                  <GuideSections sections={review} className="pf-detail-panel" textClassName="pf-detail-copy" />
+                ) : (
+                  <section className="pf-detail-panel" aria-labelledby="pf-about-title">
+                    <h2 id="pf-about-title">About {firm.name}</h2>
+                    {getFirmAboutParagraphs(firm).map((text) => <p className="pf-detail-copy" key={text}>{text}</p>)}
+                  </section>
+                )}
 
                 <section className="pf-detail-panel" aria-labelledby="pf-overview-title">
                   <h2 id="pf-overview-title">Overview</h2>
@@ -205,7 +213,7 @@ export function FirmDetailPage() {
                     <Fact label="Maximum account">{firm.maxAccount}</Fact>
                     <Fact label="Maximum allocation">{firm.maxAllocation}</Fact>
                     <Fact label="Payout interval in listing">{firm.payoutDays} day{firm.payoutDays === 1 ? '' : 's'}</Fact>
-                    <Fact label="Founded (listed)">{firm.founded}</Fact>
+                    <Fact label="Founded (listed)">{getIndianFirmProfile(firm.id)?.registered ?? (firm.founded || 'Not stated')}</Fact>
                     <Fact label="Free demo listed">{firm.freeDemo ? 'Yes' : 'No'}</Fact>
                   </dl>
                 </section>

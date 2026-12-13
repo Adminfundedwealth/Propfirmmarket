@@ -127,7 +127,7 @@ export const BLOG_TITLE = 'Prop Trading Guides & News';
 
 export const BLOG_INTRO: string[] = [
   'Plain-language guides for traders choosing a prop firm, with a focus on traders in India. We explain how challenges work, what the rules really mean, and how to compare firms on price, drawdown and payouts before you spend money.',
-  'New guides are added about once a week. Firm rules change often, so always check the firm\'s own website for current terms before you buy a challenge.',
+  'Firm rules change often, so always check the firm\'s own website for current terms before you buy a challenge.',
 ];
 
 export const BLOG_START_LINKS: { href: string; label: string; text: string }[] = [
@@ -135,5 +135,8 @@ export const BLOG_START_LINKS: { href: string; label: string; text: string }[] =
   { href: '/challenges', label: 'Challenge rules', text: 'Profit targets, daily loss and maximum loss limits for each listed challenge.' },
   { href: '/cheapest-prop-firms', label: 'Cheapest prop firms', text: 'The lowest challenge fees in ₹ and $, overall and by account size.' },
   { href: '/best-prop-firms-india', label: 'Best prop firms in India', text: 'Fees in ₹, payment methods and RBI Alert List status for each checked firm.' },
+  { href: '/indian-stock-market-prop-firms', label: 'Indian stock market prop firms', text: 'Who allows option selling, futures, stocks and overnight trades, and the company behind each firm.' },
+  { href: '/instant-funding-prop-firms-india', label: 'Instant funding in India', text: 'Instant accounts in ₹, with the loss limits and payout rules side by side.' },
+  { href: '/prop-firms-accept-upi', label: 'Prop firms that accept UPI', text: 'Who takes UPI for the fee, who pays out by UPI, and how to pay safely.' },
   { href: '/reviews', label: 'How we check firms', text: 'Our review policy and five checks to make before you trust any prop firm.' },
 ];

@@ -35,6 +35,8 @@ import { ComparePage } from './pages/ComparePage';
 import { ChallengeSizeComparePage } from './pages/ChallengeSizeComparePage';
 import { CheapestPropFirmsPage } from './pages/CheapestPropFirmsPage';
 import { IndiaPropFirmsPage } from './pages/IndiaPropFirmsPage';
+import { GuidePage } from './pages/GuidePage';
+import { guidePages } from './lib/guidePages';
 import { FirmDirectoryPage } from './pages/FirmDirectoryPage';
 import { FirmDetailPage } from './pages/FirmDetailPage';
 import NotFound from './pages/not-found';
@@ -184,6 +186,7 @@ function App() {
         <Route path={PUBLIC_SITE_PATHS.challengeDetail} component={ChallengeDetailPage} />
         <Route path={PUBLIC_SITE_PATHS.challenges} component={ChallengeDirectoryPage} />
         <Route path={PUBLIC_SITE_PATHS.compareChallenges} component={ChallengeSizeComparePage} />
+        {guidePages.map((page) => <Route key={page.path} path={page.path}><GuidePage page={page} /></Route>)}
         <Route path={PUBLIC_SITE_PATHS.compare} component={ComparePage} />
         <Route path={PUBLIC_SITE_PATHS.cheapestFirms} component={CheapestPropFirmsPage} />
         <Route path={PUBLIC_SITE_PATHS.indiaFirms} component={IndiaPropFirmsPage} />

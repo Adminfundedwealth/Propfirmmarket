@@ -3,6 +3,7 @@ import { db, isDbConfigured } from "@workspace/db";
 import { blogsTable } from "@workspace/db/schema";
 import { firms } from "../../../propfirmmarket/src/data/firms";
 import { getFirmSlug } from "../../../propfirmmarket/src/lib/firmService";
+import { guidePages } from "../../../propfirmmarket/src/lib/guidePages";
 import { challengeService } from "../../../propfirmmarket/src/lib/challengeService";
 import { getFallbackBlogSummaries } from "../lib/blog-content.js";
 import { logger } from "../lib/logger.js";
@@ -24,6 +25,7 @@ const STATIC_PAGES = [
   { loc: "/challenges", priority: "0.9", changefreq: "daily" },
   { loc: "/cheapest-prop-firms", priority: "0.9", changefreq: "weekly" },
   { loc: "/best-prop-firms-india", priority: "0.9", changefreq: "weekly" },
+  ...guidePages.map((p) => ({ loc: p.path, priority: p.path.startsWith("/compare/") ? "0.7" : "0.9", changefreq: "weekly" })),
   { loc: "/blog", priority: "0.8", changefreq: "daily" },
   { loc: "/reviews", priority: "0.5", changefreq: "monthly" },
   { loc: "/about", priority: "0.5", changefreq: "monthly" },

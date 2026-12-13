@@ -29,6 +29,9 @@ export function Footer({ onNavTo, onOpenAI }: Props) {
             <li><a onClick={() => onNavTo('futures')}>Futures</a></li>
             <li><a onClick={() => onNavTo('instant')}>Instant</a></li>
             <li><a href="/best-prop-firms-india">Best in India</a></li>
+            <li><a href="/indian-stock-market-prop-firms">Indian Stock Market</a></li>
+            <li><a href="/instant-funding-prop-firms-india">Instant in India</a></li>
+            <li><a href="/prop-firms-accept-upi">UPI Firms</a></li>
             <li><a href="/cheapest-prop-firms">Cheapest</a></li>
             <li><a href="/blog">Guides</a></li>
           </ul>

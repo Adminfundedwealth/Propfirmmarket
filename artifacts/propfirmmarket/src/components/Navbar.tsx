@@ -13,12 +13,14 @@ interface NavItem {
   label: string;
   section: string;
   extraClass?: string;
-  children?: { label: string; section: string }[];
+  /** href: a real page. section: a part of the homepage. */
+  children?: { label: string; section?: string; href?: string }[];
 }
 
 export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
   const [mobOpen, setMobOpen]         = useState(false);
   const [dropOpen, setDropOpen]       = useState<string | null>(null);
+  const [dropLeft, setDropLeft]       = useState(0);
   const [searchOpen, setSearchOpen]   = useState(false);
   const [query, setQuery]             = useState('');
   const searchRef = useRef<HTMLDivElement>(null);
@@ -39,9 +41,21 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
+  // The link row scrolls sideways, which would cut off a menu placed inside it. The menu is placed
+  // against the navbar instead, under the item that opened it.
+  const openDrop = (item: NavItem, el: HTMLElement) => {
+    if (!item.children) { setDropOpen(null); return; }
+    const navLeft = el.closest('.navbar')?.getBoundingClientRect().left ?? 0;
+    setDropLeft(el.getBoundingClientRect().left - navLeft);
+    setDropOpen(item.label);
+  };
+
   const navGroups: NavItem[] = [
     { label: '🏠 Home', section: 'top' },
     { label: '💱 Markets', section: '', children: [
+      { label: '🇮🇳 Indian Stock Market', href: '/indian-stock-market-prop-firms' },
+      { label: '⚡ Instant Funding India', href: '/instant-funding-prop-firms-india' },
+      { label: '📲 Firms That Accept UPI', href: '/prop-firms-accept-upi' },
       { label: '💱 Forex Firms', section: 'forex' },
       { label: '📈 Futures Firms', section: 'futures' },
       { label: '₿ Crypto Firms', section: 'all' },
@@ -81,19 +95,21 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
           <li className="nav-item"><Link href="/best-prop-firms-india">🇮🇳 India</Link></li>
           {navGroups.filter(item => item.section !== 'top').map(item => (
             <li key={item.label} className="nav-item"
-              onMouseEnter={() => item.children ? setDropOpen(item.label) : setDropOpen(null)}
+              onMouseEnter={(e) => openDrop(item, e.currentTarget)}
             >
               <a
                 className={item.extraClass || ''}
-                onClick={() => { if (!item.children) { onNavTo(item.section); setDropOpen(null); } }}
+                onClick={(e) => { if (item.children) { openDrop(item, e.currentTarget); } else { onNavTo(item.section); setDropOpen(null); } }}
                 style={{ cursor: 'pointer' }}
               >
                 {item.label}{item.children ? ' ▾' : ''}
               </a>
               {item.children && dropOpen === item.label && (
-                <div className="nav-drop">
-                  {item.children.map(c => (
-                    <a key={c.section} onClick={() => { onNavTo(c.section); setDropOpen(null); }} style={{ cursor: 'pointer' }}>
+                <div className="nav-dropdown" style={{ left: dropLeft }}>
+                  {item.children.map(c => c.href ? (
+                    <Link key={c.label} className="nav-dd-item" href={c.href}>{c.label}</Link>
+                  ) : (
+                    <a key={c.label} className="nav-dd-item" onClick={() => { onNavTo(c.section!); setDropOpen(null); }}>
                       {c.label}
                     </a>
                   ))}
@@ -173,8 +189,10 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
           item.children ? (
             <div key={item.label}>
               <div className="mob-nav-group">{item.label}</div>
-              {item.children.map(c => (
-                <a key={c.section} className="mob-nav-child" onClick={() => { onNavTo(c.section); setMobOpen(false); }}>{c.label}</a>
+              {item.children.map(c => c.href ? (
+                <Link key={c.label} className="mob-nav-child" href={c.href} onClick={() => setMobOpen(false)}>{c.label}</Link>
+              ) : (
+                <a key={c.label} className="mob-nav-child" onClick={() => { onNavTo(c.section!); setMobOpen(false); }}>{c.label}</a>
               ))}
             </div>
           ) : (

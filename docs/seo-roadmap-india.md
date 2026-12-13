@@ -62,15 +62,15 @@ FundedNext coupon searches (720) are skipped: we don't promote firms on the RBI 
 - [ ] Compress the 4 large images and check mobile speed
 
 ### Phase 2: Win India (weeks 2-3)
-- [ ] New page: prop firms for the Indian stock market (NIFTY, BANK NIFTY, SENSEX, stocks)
-- [ ] Rework the 9 Indian firm pages: a short verdict from facts, who it suits, fees, rules, payout conditions, company details, complaints to watch for, alternatives
-- [ ] New page: instant funding prop firms in India
-- [ ] New page: prop firms that accept UPI. Few people search for it, but AI assistants get asked this kind of question
-- [ ] Side-by-side pages only for pairs people really compare, starting with the Indian firms
+- [x] New page: prop firms for the Indian stock market (NIFTY, BANK NIFTY, SENSEX, stocks): `/indian-stock-market-prop-firms`
+- [x] Rework the 9 Indian firm pages: a short verdict from facts, who it suits, fees, rules, payout conditions, company details, points to check, alternatives. No public complaints are quoted: Trustpilot blocks automated reading, so every point comes from the firms' own documents
+- [x] New page: instant funding prop firms in India: `/instant-funding-prop-firms-india`
+- [x] New page: prop firms that accept UPI: `/prop-firms-accept-upi`. Few people search for it, but AI assistants get asked this kind of question
+- [x] Side-by-side pages only for pairs people really compare, starting with the Indian firms (6 pairs under `/compare/`)
 
 ### Phase 3: Blog that deserves to rank (weeks 2-6)
 - [ ] Replace the 3 thin posts
-- [ ] Stop automatic AI publishing. New posts are saved as drafts until checked
+- [x] Stop automatic AI publishing. It is off unless `BLOG_CRON` is set on the server
 - [ ] Publish 2 strong guides a week, each with sources, an author and a last-checked date:
   1. Is prop firm trading legal in India? RBI, SEBI and FEMA
   2. What is a prop firm?

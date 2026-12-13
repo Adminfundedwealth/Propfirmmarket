@@ -121,6 +121,18 @@ const INDIA_FACTS: IndiaFacts[] = [
   },
 ];
 
+/** Payment facts for a firm, or undefined when we have not checked them. */
+export function getIndiaFacts(firmId: number): IndiaFacts | undefined {
+  return INDIA_FACTS.find((f) => f.firmId === firmId);
+}
+
+export const SEBI_SUMMARY =
+  'In November 2024 SEBI warned the public about apps that offer virtual trading, paper trading or fantasy games based on the prices of listed companies. It said such activities break securities law, and that users cannot turn to SEBI or exchange complaint systems if there is a dispute. Judge firms that sell simulated NSE or BSE accounts, including our own FundedWealth, with that warning in mind.';
+export const SEBI_SOURCE = {
+  label: 'SEBI advisory, 4 November 2024',
+  href: 'https://www.sebi.gov.in/sebi_data/attachdocs/nov-2024/1730717924773.pdf',
+};
+
 const LOW_BUDGET_INR = 5000;
 
 export interface IndiaFirmRow {
@@ -235,13 +247,13 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
       paragraphs: [
         'We found no Indian licence made for prop firm challenges. What regulators have said depends on what you trade.',
         `Forex: the RBI says residents may trade forex only with authorised persons, for permitted purposes, and on authorised platforms or recognised exchanges. Breaking these rules can lead to penalties under FEMA. The RBI also says you cannot send money abroad under the Liberalised Remittance Scheme as margin for online forex trading. FTMO and FundedNext are on its Alert List, updated ${alertDate}, and the RBI says the list is not exhaustive.`,
-        'Indian stocks and indices: in November 2024 SEBI warned the public about apps that offer virtual trading, paper trading or fantasy games based on the prices of listed companies. It said such activities break securities law, and that users cannot turn to SEBI or exchange complaint systems if there is a dispute. Judge firms that sell simulated NSE or BSE accounts, including our own FundedWealth, with that warning in mind.',
+        `Indian stocks and indices: ${SEBI_SUMMARY.replace('In November', 'in November')}`,
         'Prop firms usually say their accounts are simulated, so they are not brokers. We have not found an RBI or SEBI statement that accepts this argument. This is general information, not legal advice. Ask a qualified lawyer or chartered accountant about your own case.',
       ],
       sources: [
         { label: 'RBI Alert List', href: RBI_ALERT_LIST_URL },
         { label: 'RBI FAQ on forex transactions', href: 'https://www.rbi.org.in/scripts/FAQView.aspx?Id=146' },
-        { label: 'SEBI advisory, 4 November 2024', href: 'https://www.sebi.gov.in/sebi_data/attachdocs/nov-2024/1730717924773.pdf' },
+        SEBI_SOURCE,
       ],
     },
     indian: unchecked.length === 0 ? null : {
@@ -289,6 +301,9 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
 }
 
 export const INDIA_MORE_LINKS = [
+  { href: '/indian-stock-market-prop-firms', label: 'Prop firms for the Indian stock market' },
+  { href: '/instant-funding-prop-firms-india', label: 'Instant funding prop firms in India' },
+  { href: '/prop-firms-accept-upi', label: 'Prop firms that accept UPI' },
   { href: CHEAPEST_PATH, label: 'Cheapest prop firms by account size' },
   { href: '/challenges#sizes', label: 'Filter every challenge we have checked' },
 ];
