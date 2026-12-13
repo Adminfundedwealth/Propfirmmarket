@@ -11,7 +11,8 @@ import { AdSlot } from '@/components/AdSlot';
 import { firmDomains } from '@/components/FirmLogo';
 import { analytics } from '@/lib/analytics';
 import { challengeService, type PublicChallenge } from '@/lib/challengeService';
-import { firmService, getFirmPath, getFirmSummary, hasListedPromoCode } from '@/lib/firmService';
+import { firmService, getFirmPath, hasListedPromoCode } from '@/lib/firmService';
+import { getFirmSeo } from '@/lib/firmSeo';
 import { FIRM_CHECKLIST, OWN_FIRM_DISCLOSURE, getFeatureLabels, getFirmAboutParagraphs, isOwnFirm } from '@/lib/firmContent';
 import { PROMOTION_PAUSED_NOTE, RBI_ALERT_LIST_URL, getRbiWarning, isPromotionPaused } from '@/lib/rbiAlert';
 import { PlatformChip } from '../components/PlatformIcon';
@@ -136,8 +137,8 @@ export function FirmDetailPage() {
     <div className="pf-public-page">
       {firm && (
         <PageMetadata
-          title={`${firm.name} details | PropFirmMarket`}
-          description={getFirmSummary(firm)}
+          title={getFirmSeo(firm).title}
+          description={getFirmSeo(firm).description}
           url={`https://propfirmmarket.in${getFirmPath(firm)}`}
         />
       )}
@@ -172,8 +173,8 @@ export function FirmDetailPage() {
               <FirmLogo className="pf-detail-logo" domain={firmDomains[firm.id]} firmId={firm.id} name={firm.name} abbr={firm.logo} color={firm.color} size={64} radius={16} />
               <div>
                 <p className="pf-eyebrow">FIRM PROFILE</p>
-                <h1>{firm.name}</h1>
-                <p>{getFirmSummary(firm)}</p>
+                <h1>{getFirmSeo(firm).heading}</h1>
+                <p>{getFirmSeo(firm).description}</p>
               </div>
             </section>
 
@@ -304,6 +305,8 @@ export function FirmDetailPage() {
                 {visitHref && <p className="pf-affiliate-note">{AFFILIATE_DISCLOSURE} <Link href="/disclaimer">Disclaimer</Link></p>}
                 <Link className="btn btn-o pf-full-button" href="/challenges">Browse challenge profiles</Link>
                 <a className="btn btn-o pf-full-button" href="/#compareSec">Compare firms</a>
+                <Link className="pf-back-link" href="/best-prop-firms-india">Best prop firms in India →</Link>
+                <Link className="pf-back-link" href="/cheapest-prop-firms">Cheapest prop firms →</Link>
                 <Link className="pf-back-link" href="/firms">← Back to firm directory</Link>
                 <AdSlot slot="sidebar" className="pf-ad-slot-aside" />
               </aside>

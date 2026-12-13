@@ -74,7 +74,12 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
           <Logo size={44} />
         </div>
         <ul className="nav-links">
-          {navGroups.map(item => (
+          {/* Real pages first: the list scrolls on laptop widths and the last items get cut off. */}
+          <li className="nav-item"><a onClick={() => onNavTo('top')} style={{ cursor: 'pointer' }}>🏠 Home</a></li>
+          <li className="nav-item"><Link href="/firms">📚 All Firms</Link></li>
+          <li className="nav-item"><Link href="/challenges">🎯 Challenges</Link></li>
+          <li className="nav-item"><Link href="/best-prop-firms-india">🇮🇳 India</Link></li>
+          {navGroups.filter(item => item.section !== 'top').map(item => (
             <li key={item.label} className="nav-item"
               onMouseEnter={() => item.children ? setDropOpen(item.label) : setDropOpen(null)}
             >
@@ -96,8 +101,6 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
               )}
             </li>
           ))}
-          <li className="nav-item"><Link href="/firms">📚 All Firms</Link></li>
-          <li className="nav-item"><Link href="/challenges">🎯 Challenges</Link></li>
         </ul>
 
         <div className="nav-right">
@@ -180,6 +183,8 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
         )}
         <Link href="/firms" onClick={() => setMobOpen(false)}>📚 All Firms</Link>
         <Link href="/challenges" onClick={() => setMobOpen(false)}>🎯 Challenges</Link>
+        <Link href="/best-prop-firms-india" onClick={() => setMobOpen(false)}>🇮🇳 Best in India</Link>
+        <Link href="/cheapest-prop-firms" onClick={() => setMobOpen(false)}>💰 Cheapest</Link>
         <div style={{ marginTop: 'auto', padding: '16px 0', display: 'flex', gap: '8px' }}>
           <button className="btn btn-g" style={{ flex: 1, justifyContent: 'center' }} onClick={() => { onOpenSmartFinder(); setMobOpen(false); }}>
             🎯 AI Match

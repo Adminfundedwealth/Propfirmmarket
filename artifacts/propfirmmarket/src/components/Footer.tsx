@@ -28,6 +28,9 @@ export function Footer({ onNavTo, onOpenAI }: Props) {
             <li><a onClick={() => onNavTo('forex')}>Forex</a></li>
             <li><a onClick={() => onNavTo('futures')}>Futures</a></li>
             <li><a onClick={() => onNavTo('instant')}>Instant</a></li>
+            <li><a href="/best-prop-firms-india">Best in India</a></li>
+            <li><a href="/cheapest-prop-firms">Cheapest</a></li>
+            <li><a href="/blog">Guides</a></li>
           </ul>
         </div>
         <div className="ft-col">

@@ -76,22 +76,22 @@ export const firms: Firm[] = [
   },
   {
     id: 3, name: 'The 5%ers', logo: '5%', color: '#2d1a3d',
-      market: 'forex', ctype: 'instant',
-    price: 0, inrPrice: 0, split: 100,  maxAccount: '$100K', maxAllocation: '$4M',
+      market: 'forex', ctype: '2step',
+    price: 19, inrPrice: 1760, split: 100,  maxAccount: '$100K', maxAllocation: '$4M',
     
     code: 'MARKET5', aff: '#', 
-    tags: ['Instant Funded', '100% Split', 'No Challenge'],
+    tags: ['Refundable Fee', 'Up to 100% Split', 'Static Drawdown'],
     features: ['highsplit'],
     payment: ['card', 'crypto', 'bank'],
-    indiaBanned: false, payoutDays: 5, founded: 2016,
+    indiaBanned: false, payoutDays: 14, founded: 2016,
     
       
     
     
     
-     profileTags: ['highsplit', 'instant', 'aggressive'], riskProfile: 'aggressive',
+     profileTags: ['highsplit', 'aggressive'], riskProfile: 'aggressive',
     strategies: ['scalping', 'day', 'swing'], experienceLevel: 'expert', 
-    platforms: ['mt4', 'mt5'], freeDemo: false,
+    platforms: ['mt5'], freeDemo: false,
     scalingPlan: 'Performance-based: double your account every milestone. Path to $4M allocation.',
     countries: ['india', 'uk', 'us', 'eu', 'au', 'sg', 'ae'],
   },
@@ -328,23 +328,23 @@ export const firms: Firm[] = [
   },
   {
     id: 16, name: 'Lark Funding', logo: 'LF', color: '#1a2d0a',
-      market: 'forex', ctype: 'instant',
-    price: 0, inrPrice: 0, split: 75,  maxAccount: '$50K', maxAllocation: '$200K',
+      market: 'forex', ctype: '1step',
+    price: 99, inrPrice: 9150, split: 80,  maxAccount: '$200K', maxAllocation: '$200K',
     
     code: 'LARK20', aff: '#', 
-    tags: ['Instant', 'No Challenge', 'Quick Start'],
+    tags: ['1-Step', 'Static Drawdown', 'No Minimum Days'],
     features: [],
     payment: ['card', 'crypto'],
-    indiaBanned: false, payoutDays: 5, founded: 2022,
+    indiaBanned: false, payoutDays: 14, founded: 2022,
     
       
     
     
     
-     profileTags: ['instant', 'aggressive', 'experienced'], riskProfile: 'aggressive',
+     profileTags: ['aggressive', 'experienced'], riskProfile: 'aggressive',
     strategies: ['scalping', 'day'], experienceLevel: 'expert', 
     platforms: ['mt4', 'mt5'], freeDemo: false,
-    scalingPlan: 'Performance-based scaling from $50K → $200K. Monthly milestone reviews.',
+    scalingPlan: 'Accounts from $10K to $200K. The 100K Road starts with a $10K account for $99 and unlocks a discount on the next account after each pass.',
     countries: ['india', 'uk', 'us', 'eu'],
   },
   {
@@ -434,10 +434,10 @@ export const firms: Firm[] = [
   {
     id: 23, name: 'Audacity Capital', logo: 'AU', color: '#1a1a1a',
       market: 'forex', ctype: '2step',
-    price: 0, inrPrice: 0, split: 50,  maxAccount: '$20K', maxAllocation: '$1M',
+    price: 49, inrPrice: 4530, split: 75,  maxAccount: '$200K', maxAllocation: '$2M',
     
     code: 'AUD25', aff: '#', 
-    tags: ['No Fee', 'Revenue Share', 'Instant'],
+    tags: ['Refundable Fee', 'Up to 90% Split', 'No Time Limit'],
     features: [],
     payment: ['bank'],
     indiaBanned: false, payoutDays: 14, founded: 2012,
@@ -446,10 +446,10 @@ export const firms: Firm[] = [
     
     
     
-     profileTags: ['zero-fee', 'experienced', 'conservative'], riskProfile: 'conservative',
+     profileTags: ['experienced', 'conservative'], riskProfile: 'conservative',
     strategies: ['swing', 'day'], experienceLevel: 'expert', 
     platforms: ['mt4'], freeDemo: false,
-    scalingPlan: 'Internal review every 6 months. Scale from $20K to $1M based on consistency.',
+    scalingPlan: 'Accounts from $5K to $200K, with scaling to over $2M. The profit share starts at 75% and rises to 90%.',
     countries: ['uk', 'us', 'eu', 'au', 'ca'],
   },
   {

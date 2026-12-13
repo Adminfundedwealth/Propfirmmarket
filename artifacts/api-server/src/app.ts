@@ -111,7 +111,7 @@ app.get("/sitemap.xml", async (_req, res) => {
 app.use(express.static(publicDirectory, { index: false }));
 app.use((req, res, next) => {
   if (
-    req.method !== "GET" ||
+    (req.method !== "GET" && req.method !== "HEAD") ||
     req.path.startsWith("/api") ||
     !req.accepts("html")
   ) {

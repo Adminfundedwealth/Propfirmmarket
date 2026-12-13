@@ -11,7 +11,8 @@ import { db, isDbConfigured } from "@workspace/db";
 import { blogsTable } from "@workspace/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { firms, type Firm } from "../../../propfirmmarket/src/data/firms";
-import { findFirmBySlug, getFirmPath, getFirmSummary } from "../../../propfirmmarket/src/lib/firmService";
+import { findFirmBySlug, getFirmPath } from "../../../propfirmmarket/src/lib/firmService";
+import { getFirmSeo } from "../../../propfirmmarket/src/lib/firmSeo";
 import { challengeService, type PublicChallenge } from "../../../propfirmmarket/src/lib/challengeService";
 import {
   FX_DATE,
@@ -133,6 +134,8 @@ function nav(): string {
     link("/", "Home"),
     link("/firms", "Prop firms"),
     link("/challenges", "Challenges"),
+    link(INDIA_PATH, "Best in India"),
+    link(CHEAPEST_PATH, "Cheapest"),
     link("/blog", "Guides"),
     link("/reviews", "Reviews policy"),
   ].join(" · ")}</nav>`;
@@ -291,9 +294,13 @@ function firmListItems(list: Firm[]): string {
       (f) =>
         `<li>${link(getFirmPath(f), f.name)} – ${escapeHtml(MARKET_LABELS[f.market])}, ${escapeHtml(
           TYPE_LABELS[f.ctype],
-        )} challenge from $${escapeHtml(f.price)} (₹${escapeHtml(f.inrPrice)}), ${escapeHtml(f.split)}% profit split</li>`,
+        )} challenge ${priceText(f)}, ${escapeHtml(f.split)}% profit split</li>`,
     )
     .join("")}</ul>`;
+}
+
+function priceText(f: Firm): string {
+  return f.price === 0 ? "with no challenge fee" : escapeHtml(`from $${f.price} (₹${f.inrPrice})`);
 }
 
 function blogListItems(blogs: BlogSummary[]): string {
@@ -378,17 +385,18 @@ async function firmPage(slug: string): Promise<PageData | null> {
   const programs = getProgramsByFirmId(firm.id);
   const faq = buildFirmFaq(firm.name, programs);
   const rbiWarning = getRbiWarning(firm);
+  const seo = getFirmSeo(firm);
   return {
     status: 200,
     path,
-    title: `${firm.name} details | PropFirmMarket`,
-    description: getFirmSummary(firm),
+    title: seo.title,
+    description: seo.description,
     jsonLd: [
       breadcrumb([["Home", "/"], ["Prop firms", "/firms"], [firm.name, path]]),
       ...(faq.length ? [faqJsonLd(faq)] : []),
     ],
-    body: `<h1>${escapeHtml(firm.name)}</h1>
-<p>${escapeHtml(getFirmSummary(firm))}</p>
+    body: `<h1>${escapeHtml(seo.heading)}</h1>
+<p>${escapeHtml(seo.description)}</p>
 ${rbiWarning ? `<p>${escapeHtml(rbiWarning)} ${link(RBI_ALERT_LIST_URL, "See the RBI Alert List")} · ${link(INDIA_PATH, "Prop firms and Indian law")}</p>` : ""}
 ${isOwnFirm(firm) ? `<p>${escapeHtml(OWN_FIRM_DISCLOSURE)}</p>` : ""}
 <h2>About ${escapeHtml(firm.name)}</h2>
@@ -397,7 +405,7 @@ ${getFirmAboutParagraphs(firm).map((text) => `<p>${escapeHtml(text)}</p>`).join(
 ${facts([
   ["Market", MARKET_LABELS[firm.market]],
   ["Challenge type", TYPE_LABELS[firm.ctype]],
-  ["Listed price", `$${firm.price} (₹${firm.inrPrice})`],
+  ["Listed price", firm.price === 0 ? "No challenge fee" : `$${firm.price} (₹${firm.inrPrice})`],
   ["Profit split", `${firm.split}%`],
   ["Maximum account", firm.maxAccount],
   ["Maximum allocation", firm.maxAllocation],
@@ -417,7 +425,7 @@ ${bullets(FIRM_CHECKLIST)}
 <h2>Reviews &amp; trust status</h2>
 <p>No verified user reviews are currently available in the public repository for this firm. ${link("/reviews", "Read the review policy")}.</p>
 ${challenges.length ? `<h2>${escapeHtml(firm.name)} challenge rules</h2>${challengeListItems(challenges)}` : ""}
-<p>${link("/firms", "Back to all prop firms")}</p>`,
+<p>${link(INDIA_PATH, "Best prop firms in India")} · ${link(CHEAPEST_PATH, "Cheapest prop firms")} · ${link("/firms", "Back to all prop firms")}</p>`,
   };
 }
 

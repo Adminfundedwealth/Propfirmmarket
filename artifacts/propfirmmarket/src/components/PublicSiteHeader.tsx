@@ -8,9 +8,10 @@ export function PublicSiteHeader() {
         <Logo size={40} />
       </Link>
       <nav aria-label="Public site">
-        <Link href="/">Home</Link>
         <Link href="/firms">Firms</Link>
         <Link href="/challenges">Challenges</Link>
+        <Link href="/best-prop-firms-india">India</Link>
+        <Link href="/cheapest-prop-firms">Cheapest</Link>
         <Link href="/compare">Compare</Link>
       </nav>
     </header>

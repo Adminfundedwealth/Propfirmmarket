@@ -1,0 +1,144 @@
+# Roadmap: make PropFirmMarket the top prop firm comparison site in India
+
+Written 13 December 2026. Covers Google, AI answers, the blog, tools, analytics and links. Social media is left out on purpose.
+
+**Goal:** be the first independent comparison site Indians find when they search for a prop firm, on Google and in AI answers.
+
+**What nobody can promise:** a #1 position or a date for it. The targets below are goals to measure against, not forecasts.
+
+## 1. Where we stand today
+
+| Check | Result |
+|---|---|
+| Google, last 31 days | 4 clicks. Homepage shown 183 times, average position 16.9 |
+| Best page after the homepage | PropaTrade: shown 58 times, position 6.7, 0 clicks |
+| India page, Cheapest page, Challenges page | **Google does not know they exist yet** |
+| Blog | Found by Google, not indexed |
+| "Best prop firm in india", "prop firm india" and "prop firm for indian stock market" | Not in the top 10 |
+| AI Overview (Google's AI answer) | Shown on all 9 searches checked today |
+| Google Analytics | **Not working.** The live site has no Measurement ID |
+| Firm page titles | "PropaTrade details", which is not what people search for |
+| Blog posts | 3 short, general posts that share the same paragraphs |
+| AI crawlers | Not blocked. The pages also load without JavaScript |
+
+## 2. Who ranks in India now
+
+| Site | Seen in our searches | How we beat it |
+|---|---|---|
+| propfirmmatch.com | #1 for "best prop firm in india", #2 for "prop firm india" | Its India page is a general firm list. We have rupee fees, UPI details, NSE/BSE firms and RBI status |
+| propfunded.in, indiefunded.in, bharathfundedtrader.com | Top 3 for "nifty prop firm" | They sell their own product. We compare all of them side by side |
+| fundedfast.com | Best firms and legal pages | The closest rival: independent, with India pages. We need more depth and fresher checks |
+| apacinsider.digital, alphacapitalgroup.uk, aifo.com | "Top 5" style articles | We have 290 checked account sizes with sources |
+| fundingpips.com, apextraderfunding.com | Top 2 for "is prop firm legal in india" | They sell challenges, so they are not neutral. We can cite the RBI and SEBI directly |
+
+## 3. What to target
+
+Searches a month are estimates for India. Difficulty runs from 0 (easy) to 100 (hard).
+
+| Topic | Main searches | Page | Priority |
+|---|---|---|---|
+| India comparison | funded account in india 1,300 (0) · best prop firm in india 1,000 (0) · indian prop firm 590 (0) · prop firm india 320 (0) | `/best-prop-firms-india` (live) | 1 |
+| Indian firm names | propatrade 1,900 (0), plus the other 8 Indian firms | 9 firm pages (live, need rework) | 1 |
+| NIFTY and stock market | prop firm for indian stock market 390 (0) · nifty prop firm 110 | New `/indian-stock-market-prop-firms` | 1 |
+| Cheapest | cheapest prop firm 880 (11) | `/cheapest-prop-firms` (live) | 1 |
+| Firm reviews | funding pips review 1,300 (7) · goat funded trader review 1,000 (5) · fundednext review 590 (11) · ftmo review 320 (0) | Firm pages | 2 |
+| Beginner guides | what is prop firm 720 (19) · prop trading meaning 390 (9) · funded account meaning 320 (0) · is prop firm legal in india 110 | Blog guides | 2 |
+| Tools | position size calculator 9,900 (25) · lot size calculator 6,600 (14) | New calculators | 2 |
+| Rules | prop firm without consistency rule 320 | New page from our data | 2 |
+| Coupon codes | fundingpips 720 (8) | Only codes confirmed with the firm | 3 |
+| Global | best prop firm 5,400 (16) · futures prop firm 4,400 (20) · instant funding prop firm 3,600 (52) · crypto prop firm 590 (7) | New list pages | 3 |
+
+FundedNext coupon searches (720) are skipped: we don't promote firms on the RBI Alert List.
+
+## 4. The plan
+
+### Phase 1: Get found and measured (week 1)
+- [ ] Request indexing for the India, Cheapest, Challenges and Blog pages
+- [ ] Send all pages to Bing through IndexNow, which other search engines also use
+- [ ] Turn on Google Analytics and record clicks to firms, comparisons and tool use
+- [ ] Rewrite firm page titles, e.g. "PropaTrade Review 2026: Fees, Rules and Payouts"
+- [ ] Link the India and Cheapest pages from the main menu and every Indian firm page
+- [ ] Make `http://` links redirect permanently (today it is a temporary redirect)
+- [ ] Compress the 4 large images and check mobile speed
+
+### Phase 2: Win India (weeks 2-3)
+- [ ] New page: prop firms for the Indian stock market (NIFTY, BANK NIFTY, SENSEX, stocks)
+- [ ] Rework the 9 Indian firm pages: a short verdict from facts, who it suits, fees, rules, payout conditions, company details, complaints to watch for, alternatives
+- [ ] New page: instant funding prop firms in India
+- [ ] New page: prop firms that accept UPI. Few people search for it, but AI assistants get asked this kind of question
+- [ ] Side-by-side pages only for pairs people really compare, starting with the Indian firms
+
+### Phase 3: Blog that deserves to rank (weeks 2-6)
+- [ ] Replace the 3 thin posts
+- [ ] Stop automatic AI publishing. New posts are saved as drafts until checked
+- [ ] Publish 2 strong guides a week, each with sources, an author and a last-checked date:
+  1. Is prop firm trading legal in India? RBI, SEBI and FEMA
+  2. What is a prop firm?
+  3. Funded account meaning, with a rupee example
+  4. Prop firm tax in India (needs review by a chartered accountant)
+  5. Trailing and static drawdown with NIFTY examples
+  6. Consistency rules, firm by firm
+  7. Instant funding or evaluation: real cost compared
+  8. How payouts work and why they get rejected
+- [ ] Hindi versions of the top 5 pages, once the English ones are indexed
+
+### Phase 4: Tools people return to (weeks 4-6)
+- [ ] Lot size and position size calculator for NIFTY, BANK NIFTY and forex
+- [ ] Drawdown calculator with each firm's real rules built in
+- [ ] "Which prop firm suits me" finder using the 290 account sizes
+
+### Phase 5: AI answers (GEO and AEO, starts in week 1)
+Covers Google AI Overviews, ChatGPT, Gemini, Perplexity, Copilot and Claude.
+- [ ] Start every key page with a 2-3 sentence direct answer that includes the number and the date checked
+- [ ] Keep facts in tables and plain text, with a link to the official source
+- [ ] Publish how we check data, who runs the site and that FundedWealth is our own firm
+- [ ] Verify the site in Bing Webmaster Tools
+- [ ] Add `/llms.txt`. It is quick to do, but Google does not use it, so expect little from it
+- [ ] Every month, ask 20 fixed questions in each assistant and record whether we are named
+
+### Phase 6: Trust and links (week 3 onwards)
+For a new site this is likely to be the slowest part.
+- [ ] Monthly "Prop firm fees in India" report from our own data, for journalists and bloggers to cite
+- [ ] Rule and price change log for each firm
+- [ ] Ask the Indian firms we list to link to their profile
+- [ ] Pitch the data to Indian finance sites
+- [ ] Real user reviews with proof of purchase, after the database is connected
+- [ ] No bought links, fake reviews or paid articles passed off as news
+
+### Phase 7: Grow beyond India (month 3 onwards)
+- [ ] Reviews and size-by-size data for the next 20 international firms
+- [ ] Futures, crypto, instant funding and one-step list pages
+- [ ] Confirmed coupon codes, managed from the backend
+
+### Every week
+- [ ] Re-check prices and rules for the top firms
+- [ ] Fix pages shown often but rarely clicked, and those at positions 5 to 20
+- [ ] Check that new pages are indexed
+
+## 5. Targets
+
+| | Today | 30 days | 90 days | 6 months |
+|---|---|---|---|---|
+| Key pages indexed | 2 of 6 | 6 of 6 | All | All |
+| Clicks from Google a month | 4 | 100 | 1,000 | 5,000 |
+| "best prop firm in india" | Not in top 10 | Top 20 | Top 10 | Top 3 |
+| "prop firm for indian stock market" | Not in top 10 | Top 20 | Top 5 | Top 3 |
+| Named in AI answers (20 questions) | Not measured | First measurement | 5 | 10 |
+
+If the 90-day targets are missed, look at links and trust first, not at publishing more pages.
+
+## 6. Who does what
+
+| You | Claude |
+|---|---|
+| Create the Google Analytics property and share the Measurement ID (starts with `G-`) | Connect it and set up the events |
+| Click "Request indexing" in Search Console for 4 pages | Give you the exact links and check the result |
+| Sign in to Bing Webmaster Tools | Everything after sign-in |
+| Choose a real person to be named as author or reviewer | Write and source the guides |
+| Approve emails to firms and journalists before they go out | Draft them and build the data report |
+
+## 7. Sources
+
+- Google Search Console, 13 November to 13 December 2026
+- Live Google results for India and search volumes through OpenSEO, 13 December 2026
+- Live checks of propfirmmarket.in, 13 December 2026
