@@ -81,3 +81,38 @@ describe('drawdown guide', () => {
     expect(section(slug, 'firms').table!.rows.length).toBe(ids.size);
   });
 });
+
+describe('consistency guide', () => {
+  const slug = 'prop-firm-consistency-rules';
+
+  it('works out the profit needed', () => {
+    const rows = section(slug, 'example').table!.rows.map((r) => r.map((c) => c.text));
+    expect(rows[0]).toEqual(['50%', '₹40,000', 'Nothing, you qualify']);
+    expect(rows[2]).toEqual(['30%', '₹66,667', '₹26,667']);
+  });
+
+  it('never says "None found" for a firm with a rule in the records', () => {
+    const ruled = new Set(toRows().filter((r) => r.program.consistencyRule).map((r) => firms.find((f) => f.id === r.program.firmId)!.name));
+    for (const row of section(slug, 'firms').table!.rows.filter((r) => r[2].text === 'None found')) expect(ruled.has(row[0].text), row[0].text).toBe(false);
+  });
+});
+
+describe('instant or evaluation guide', () => {
+  it('compares like for like and leaves out our 24-hour account', () => {
+    const g = guide('instant-funding-vs-evaluation');
+    const rows = g.sections.find((s) => s.id === 'fees')!.table!.rows;
+    expect(rows.length).toBeGreaterThanOrEqual(5);
+    expect(rows.find((r) => r[0].text === 'FundedWealth')?.[2].text).toBe('₹17,999');
+    expect(rows.find((r) => r[0].text === 'NiftyProp')?.map((c) => c.text).slice(1)).toEqual(['₹9,999', '₹20,999', '₹13,999']);
+    expect(rows.find((r) => r[0].text === 'NiftyProp')?.[2].small).toBe('2.1×');
+  });
+});
+
+describe('payout guide', () => {
+  it('lists every checked firm and gives the later fee refund dates', () => {
+    const rows = section('how-prop-firm-payouts-work', 'firms').table!.rows;
+    expect(rows.length).toBe(new Set(toRows().map((r) => r.program.firmId)).size);
+    expect(rows.find((r) => r[0].text === 'IndieFunded')![4].text).toBe('Yes, with the third payout');
+    expect(rows.find((r) => r[0].text === 'FundingPips')![4].text).not.toContain('first');
+  });
+});

@@ -3,13 +3,13 @@ import { Link } from 'wouter';
 import { blogGuides } from '@/lib/blogGuides';
 import { formatVerified } from '@/lib/challengeData';
 
-const CATEGORY_COLORS: Record<string, string> = { Guide: 'var(--g1)', Strategy: 'var(--cyan)', Beginner: 'var(--gold)' };
+const CATEGORY_COLORS: Record<string, string> = { Guide: 'var(--g1)', Strategy: 'var(--cyan)', Beginner: 'var(--gold)', Payouts: 'var(--pink)', Comparison: 'var(--purple)' };
 
 const cats = ['All', ...new Set(blogGuides.map((g) => g.category))];
 
 export function BlogSection() {
   const [activeCategory, setActiveCategory] = useState('All');
-  const visiblePosts = activeCategory === 'All' ? blogGuides : blogGuides.filter((g) => g.category === activeCategory);
+  const visiblePosts = activeCategory === 'All' ? blogGuides.slice(0, 6) : blogGuides.filter((g) => g.category === activeCategory);
 
   return (
     <>

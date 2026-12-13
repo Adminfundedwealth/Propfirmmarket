@@ -78,9 +78,9 @@ FundedNext coupon searches (720) are skipped: we don't promote firms on the RBI 
   3. (live) Funded account meaning, with a rupee example
   4. Prop firm tax in India (needs review by a chartered accountant)
   5. (live) Trailing and static drawdown with NIFTY examples
-  6. Consistency rules, firm by firm
-  7. Instant funding or evaluation: real cost compared
-  8. How payouts work and why they get rejected
+  6. (live) Consistency rules, firm by firm
+  7. (live) Instant funding or evaluation: real cost compared
+  8. (live) How payouts work and why they get rejected
 - [ ] Hindi versions of the top 5 pages, once the English ones are indexed
 
 ### Phase 4: Tools people return to (weeks 4-6)

@@ -1,0 +1,66 @@
+/** Types and helpers shared by the blog guides. Pure module. */
+import type { Firm } from '../data/firms';
+import type { SourceLink } from '../data/indianFirmProfiles';
+import { formatMoney, toRows, type ChallengeRow, type FaqItem } from './challengeData';
+import { describeRow, rowFirm } from './cheapestPage';
+import { isOwnFirm } from './firmContent';
+import { getFirmPath } from './firmService';
+import type { GuideCell, GuideSection } from './guidePages';
+
+export interface BlogGuide {
+  slug: string;
+  path: string;
+  /** Headline and h1. */
+  title: string;
+  /** Title tag, without the site name. */
+  seoTitle: string;
+  description: string;
+  category: 'Guide' | 'Beginner' | 'Strategy' | 'Comparison' | 'Payouts';
+  emoji: string;
+  tags: string[];
+  /** ISO dates. */
+  published: string;
+  checked: string;
+  readTime: number;
+  intro: string[];
+  disclosure: string;
+  sections: GuideSection[];
+  faq: FaqItem[];
+  links: SourceLink[];
+}
+
+export type GuideDraft = Omit<BlogGuide, 'readTime' | 'path'>;
+
+export const GUIDE_SLUGS = {
+  legal: 'is-prop-firm-trading-legal-in-india',
+  what: 'what-is-a-prop-firm',
+  funded: 'funded-account-meaning',
+  drawdown: 'trailing-vs-static-drawdown',
+  consistency: 'prop-firm-consistency-rules',
+  instant: 'instant-funding-vs-evaluation',
+  payouts: 'how-prop-firm-payouts-work',
+} as const;
+
+export const blogPath = (slug: string) => `/blog/${slug}`;
+
+export const SAME_FACTS_DISCLOSURE =
+  'FundedWealth is run by the same team as PropFirmMarket. It is listed on the same facts as every other firm here.';
+
+export const cell = (text: string): GuideCell => ({ text });
+export const inr = (n: number) => formatMoney(n, 'INR');
+
+/** Every checked account size, lowest fee first. */
+export const feeRows: ChallengeRow[] = toRows().sort((a, b) => a.priceInr - b.priceInr || b.accountSizeUsd - a.accountSizeUsd);
+
+export function firmCell(firm: Firm): GuideCell {
+  return { text: firm.name, href: getFirmPath(firm), ...(isOwnFirm(firm) ? { small: 'Our firm' } : {}) };
+}
+
+/** A fee in words, marked when the firm is ours. */
+export function named(row: ChallengeRow): string {
+  const firm = rowFirm(row);
+  return `${describeRow(row)}${firm && isOwnFirm(firm) ? ' (our own firm)' : ''}`;
+}
+
+/** Program name without an account size range such as "($2.5K–$25K)". */
+export const programName = (row: ChallengeRow) => row.program.program.replace(/ \([$₹][^)]*\)/, '');

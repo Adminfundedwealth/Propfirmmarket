@@ -8,61 +8,28 @@
  *
  * Pure module: imported by the React app and by the api-server (prerender and sitemap).
  */
-import { firms, type Firm } from '../data/firms';
+import { firms } from '../data/firms';
 import type { SourceLink } from '../data/indianFirmProfiles';
-import {
-  formatAccountSize,
-  formatMoney,
-  formatTargets,
-  formatVerified,
-  toRows,
-  type ChallengeRow,
-  type FaqItem,
-  type MaxLossType,
-} from './challengeData';
-import { CHEAPEST_PATH, describeRow, feeText, rowFirm } from './cheapestPage';
-import { isOwnFirm } from './firmContent';
-import { getFirmPath } from './firmService';
-import { INSTANT_PATH, STOCK_MARKET_PATH, type GuideCell, type GuideSection } from './guidePages';
+import { GUIDE_SLUGS, SAME_FACTS_DISCLOSURE, blogPath, cell, feeRows, firmCell, inr, named, programName, type BlogGuide, type GuideDraft } from './blogGuideKit';
+import { buildConsistencyGuide, buildInstantVsEvaluationGuide, buildPayoutGuide } from './blogGuidesRules';
+import { formatAccountSize, formatTargets, formatVerified, type MaxLossType } from './challengeData';
+import { CHEAPEST_PATH, feeText } from './cheapestPage';
+import { INSTANT_PATH, STOCK_MARKET_PATH } from './guidePages';
 import { INDIA_PATH, SEBI_SOURCE } from './indiaPage';
 import { RBI_ALERT_LIST_DATE, RBI_ALERT_LIST_URL } from './rbiAlert';
 
-export interface BlogGuide {
-  slug: string;
-  path: string;
-  /** Headline and h1. */
-  title: string;
-  /** Title tag, without the site name. */
-  seoTitle: string;
-  description: string;
-  category: 'Guide' | 'Beginner' | 'Strategy';
-  emoji: string;
-  tags: string[];
-  /** ISO dates. */
-  published: string;
-  checked: string;
-  readTime: number;
-  intro: string[];
-  disclosure: string;
-  sections: GuideSection[];
-  faq: FaqItem[];
-  links: SourceLink[];
-}
+export type { BlogGuide } from './blogGuideKit';
 
-type Draft = Omit<BlogGuide, 'readTime' | 'path'>;
+type Draft = GuideDraft;
 
 export const GUIDE_AUTHOR = 'PropFirmMarket team';
 
-const LEGAL_SLUG = 'is-prop-firm-trading-legal-in-india';
-const WHAT_SLUG = 'what-is-a-prop-firm';
-const FUNDED_SLUG = 'funded-account-meaning';
-const DRAWDOWN_SLUG = 'trailing-vs-static-drawdown';
-const blogPath = (slug: string) => `/blog/${slug}`;
+const { legal: LEGAL_SLUG, what: WHAT_SLUG, funded: FUNDED_SLUG, drawdown: DRAWDOWN_SLUG } = GUIDE_SLUGS;
 
 /** Old template posts and the guide that now covers each topic. The server answers them with a 301. */
 export const REPLACED_POSTS: Record<string, string> = {
   'best-prop-firm-challenge-rules-for-indian-traders-2026': DRAWDOWN_SLUG,
-  'how-to-choose-a-prop-firm-with-best-payout-structure': FUNDED_SLUG,
+  'how-to-choose-a-prop-firm-with-best-payout-structure': GUIDE_SLUGS.payouts,
   'prop-firm-comparison-what-actually-matters-before-you-pay': WHAT_SLUG,
 };
 
@@ -81,26 +48,13 @@ const GAMING_CASE: SourceLink = {
   href: 'https://www.scobserver.in/cases/challenge-to-the-promotion-and-regulation-of-online-gaming-act-2025/',
 };
 
-const cell = (text: string): GuideCell => ({ text });
-const inr = (n: number) => formatMoney(n, 'INR');
-
-const rows = toRows().sort((a, b) => a.priceInr - b.priceInr || b.accountSizeUsd - a.accountSizeUsd);
-const checkedFirmCount = new Set(rows.map((r) => r.program.firmId)).size;
+const checkedFirmCount = new Set(feeRows.map((r) => r.program.firmId)).size;
 
 const EXAMPLE_SIZE = 1000000;
 /** The lowest two-step fee for a ₹10 lakh account, used as the worked example. */
-const example = rows.find(
+const example = feeRows.find(
   (r) => r.program.stepType === '2step' && r.program.accountCurrency === 'INR' && r.size.accountSize === EXAMPLE_SIZE && r.program.maxLossPct && r.program.dailyLossPct && r.program.profitSplitPct,
 )!;
-
-function firmCell(firm: Firm): GuideCell {
-  return { text: firm.name, href: getFirmPath(firm), ...(isOwnFirm(firm) ? { small: 'Our firm' } : {}) };
-}
-
-function named(row: ChallengeRow): string {
-  const firm = rowFirm(row);
-  return `${describeRow(row)}${firm && isOwnFirm(firm) ? ' (our own firm)' : ''}`;
-}
 
 function buildLegalGuide(): Draft {
   return {
@@ -291,7 +245,7 @@ function buildWhatGuide(): Draft {
       { q: 'What is the full form of prop firm?', a: 'Proprietary trading firm. Proprietary means the firm trades its own money, not money that belongs to clients.' },
       { q: 'Is the money in a funded account real?', a: 'Often not. Many firms say funded accounts are simulated and that payouts come from the company. Ask the firm in writing, and read its terms.' },
       { q: 'Do I have to repay losses?', a: 'With online challenges, you normally lose the account and the fee, not more. Check the firm\'s terms, because the contract decides, not the advert.' },
-      { q: 'How much does a prop firm challenge cost in India?', a: `The lowest fee we have checked is ${named(rows[0])}. We compare fees from ${checkedFirmCount} firms, including some that charge in dollars or euros.` },
+      { q: 'How much does a prop firm challenge cost in India?', a: `The lowest fee we have checked is ${named(feeRows[0])}. We compare fees from ${checkedFirmCount} firms, including some that charge in dollars or euros.` },
       { q: 'Is a prop firm good for a beginner?', a: 'Usually not as a first step. A challenge tests skills you already have, under strict loss limits. Practise first, and keep a record that shows you can stay inside those limits for months.' },
     ],
     links: [
@@ -394,6 +348,7 @@ function buildFundedGuide(): Draft {
       { q: 'Can I get a funded account for free?', a: 'Firms sometimes run free contests or trials, but the usual route is a paid challenge. Be careful with anyone who offers a free funded account and then asks for a deposit, a password or an OTP.' },
     ],
     links: [
+      { href: blogPath(GUIDE_SLUGS.payouts), label: 'How prop firm payouts work' },
       { href: blogPath(DRAWDOWN_SLUG), label: 'Trailing and static drawdown explained' },
       { href: INSTANT_PATH, label: 'Instant funding accounts compared' },
       { href: INDIA_PATH, label: 'Prop firms compared for Indian traders' },
@@ -403,9 +358,9 @@ function buildFundedGuide(): Draft {
 
 /** A firm's programs with one kind of maximum loss. Account size ranges are dropped from the names. */
 function programsByType(firmId: number, type: MaxLossType | null): string {
-  const names = rows
+  const names = feeRows
     .filter((r) => r.program.firmId === firmId && r.program.maxLossType === type && r.program.maxLossPct !== null)
-    .map((r) => r.program.program.replace(/ \([$₹][^)]*\)/, ''));
+    .map(programName);
   return [...new Set(names)].join(', ') || '–';
 }
 
@@ -431,7 +386,7 @@ function buildDrawdownGuide(): Draft {
       'Drawdown is how far your account may fall before the firm closes it. With a static limit, the floor never moves. With a trailing limit, the floor rises when your account makes a new high, and it does not come back down.',
       'So two accounts that both say "6% maximum loss" can be very different. On the trailing one, you can break the rule with a small loss, or even while you are in profit.',
     ],
-    disclosure: 'FundedWealth is run by the same team as PropFirmMarket. It is listed on the same facts as every other firm here.',
+    disclosure: SAME_FACTS_DISCLOSURE,
     sections: [
       {
         id: 'types',
@@ -475,7 +430,7 @@ function buildDrawdownGuide(): Draft {
         table: {
           columns: ['Firm', 'Static', 'Trailing at end of day', 'Trailing intraday', 'Type not stated'],
           rows: firms
-            .filter((f) => rows.some((r) => r.program.firmId === f.id))
+            .filter((f) => feeRows.some((r) => r.program.firmId === f.id))
             .sort((a, b) => a.name.localeCompare(b.name))
             .map((f) => [
               firmCell(f),
@@ -514,6 +469,7 @@ function buildDrawdownGuide(): Draft {
       { q: 'What is the difference between drawdown and daily loss?', a: 'Maximum drawdown limits your total fall over the life of the account. Daily loss limits your fall in a single day. You must stay inside both.' },
     ],
     links: [
+      { href: blogPath(GUIDE_SLUGS.consistency), label: 'Consistency rules, firm by firm' },
       { href: INSTANT_PATH, label: 'Instant accounts and their loss limits' },
       { href: blogPath(FUNDED_SLUG), label: 'What a funded account means in rupees' },
       { href: '/challenges#sizes', label: 'Filter every challenge we have checked' },
@@ -532,7 +488,7 @@ function readTime(guide: Draft): number {
 }
 
 /** In display order. */
-export const blogGuides: BlogGuide[] = [buildLegalGuide(), buildWhatGuide(), buildFundedGuide(), buildDrawdownGuide()].map((g) => ({
+export const blogGuides: BlogGuide[] = [buildLegalGuide(), buildWhatGuide(), buildFundedGuide(), buildDrawdownGuide(), buildPayoutGuide(), buildConsistencyGuide(), buildInstantVsEvaluationGuide()].map((g) => ({
   ...g,
   path: blogPath(g.slug),
   readTime: readTime(g),
