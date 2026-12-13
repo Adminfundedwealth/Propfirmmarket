@@ -537,27 +537,6 @@ export const firms: Firm[] = [
     countries: ['us', 'eu', 'uk', 'ca', 'au'],
   },
   {
-    id: 30, name: 'My Flash Funding', logo: 'FF', color: '#3d0d1a',
-      market: 'forex', ctype: 'instant',
-    price: 0, inrPrice: 0, split: 70,  maxAccount: '$10K', maxAllocation: '$100K',
-    
-    code: 'FLASH25', aff: '#', 
-    tags: ['Instant', 'No Challenge', 'Minutes'],
-    features: [],
-    payment: ['card', 'crypto'],
-    indiaBanned: false, payoutDays: 5, founded: 2023,
-    
-      
-    
-    
-    
-     profileTags: ['instant', 'speed', 'experienced'], riskProfile: 'aggressive',
-    strategies: ['scalping', 'day'], experienceLevel: 'expert', 
-    platforms: ['mt5'], freeDemo: false,
-    scalingPlan: 'Build to $100K through consistent performance. New milestones every 30 days.',
-    countries: ['us', 'eu', 'uk', 'ca'],
-  },
-  {
     id: 31, name: 'AquaFunded', logo: 'AQ', color: '#0d2a3a',
       market: 'forex', ctype: '1step',
     price: 69, inrPrice: 5700, split: 80,  maxAccount: '$200K', maxAllocation: '$200K',
@@ -873,28 +852,7 @@ export const firms: Firm[] = [
     countries: ['india', 'us', 'eu', 'uk'],
   },
   {
-    id: 51, name: 'ATFunded', logo: 'AT', color: '#2d0d1a',
-      market: 'forex', ctype: '1step',
-    price: 89, inrPrice: 7400, split: 80,  maxAccount: '$400K', maxAllocation: '$400K',
-    
-    code: 'MARKET', aff: '#', 
-    tags: ['1-Step', 'MT5', 'Multi-Asset'],
-    features: [],
-    payment: ['card', 'crypto'],
-    indiaBanned: false, payoutDays: 6, founded: 2025,
-    
-      
-    
-    
-    
-     profileTags: ['beginners', 'multi-asset'], riskProfile: 'moderate',
-    strategies: ['day', 'swing'], experienceLevel: 'beginner', 
-    platforms: ['mt5'], freeDemo: false,
-    scalingPlan: 'Standard scaling to $400K based on performance milestones.',
-    countries: ['us', 'eu', 'uk', 'india'],
-  },
-  {
-    id: 52, name: 'Hantec Trader', logo: 'HT', color: '#1a0d1a',
+    id: 52, name: 'RZR Funded', logo: 'RZ', color: '#1a0d1a',
       market: 'forex', ctype: '2step',
     price: 99, inrPrice: 8200, split: 80,  maxAccount: '$300K', maxAllocation: '$300K',
     
@@ -1545,8 +1503,7 @@ export const forexFirms: RichFirm[] = [
   { name: 'FundedElite', logo: 'FE', color: '#2d1a0d', rating: 4.3, reviews: 106, discount: '35% OFF', discountPct: 35, split: '80%', type: 'forex', followers: 2733, country: 'IT', countryFlag: '🇮🇹', years: 2, assets: ['Crypto', 'Energy', 'FX', 'Indices', 'Metals'], platforms: ['MT5', 'TradeLocker', 'Match Trader'], maxAlloc: '$400K', code: 'MARKET', aff: '#' },
   { name: 'Finotive Funding', logo: 'FF', color: '#1a2d1a', rating: 4.2, reviews: 121, discount: '25% OFF', discountPct: 25, split: '80%', type: 'forex', followers: 3627, country: 'AE', countryFlag: '🇦🇪', years: 5, assets: ['Crypto', 'Energy', 'FX', 'Indices', 'Metals', 'Stocks'], platforms: ['MT5', 'Match Trader'], maxAlloc: '$1.6M', code: 'MARKET', aff: '#' },
   { name: 'Moneta Funded', logo: 'MF', color: '#0d1a2d', rating: 4.0, reviews: 20, discount: '50% OFF', discountPct: 50, split: '80%', type: 'forex', followers: 205, country: 'LC', countryFlag: '🇱🇨', years: 0, assets: ['Crypto', 'Energy', 'FX', 'Indices', 'Metals'], platforms: ['MT5', 'Match Trader'], maxAlloc: '$2.3M', code: 'MARKET', aff: '#' },
-  { name: 'ATFunded', logo: 'AT', color: '#2d0d1a', rating: 4.0, reviews: 20, discount: '15% OFF', discountPct: 15, split: '80%', type: 'forex', followers: 1223, country: 'VC', countryFlag: '🇻🇨', years: 1, assets: ['Crypto', 'Energy', 'FX', 'Indices', 'Metals', 'Other Commodities'], platforms: ['MT5'], maxAlloc: '$400K', code: 'MARKET', aff: '#' },
-  { name: 'Hantec Trader', logo: 'HT', color: '#1a0d1a', rating: 4.4, reviews: 27, discount: '20% OFF', discountPct: 20, split: '80%', type: 'forex', followers: 1856, country: 'MU', countryFlag: '🇲🇺', years: 2, assets: ['Crypto', 'Energy', 'FX', 'Indices', 'Metals', 'Other Commodities'], platforms: ['MT4', 'MT5'], maxAlloc: '$300K', code: 'MARKET', aff: '#' },
+  { name: 'RZR Funded', logo: 'RZ', color: '#1a0d1a', rating: 4.4, reviews: 27, discount: '20% OFF', discountPct: 20, split: '80%', type: 'forex', followers: 1856, country: 'MU', countryFlag: '🇲🇺', years: 2, assets: ['Crypto', 'Energy', 'FX', 'Indices', 'Metals', 'Other Commodities'], platforms: ['MT4', 'MT5'], maxAlloc: '$300K', code: 'MARKET', aff: '#' },
   { name: 'Axi Select', logo: 'AX', color: '#0d2d3d', rating: 4.0, reviews: 20, discount: '', discountPct: 0, split: '70%', type: 'forex', followers: 484, country: 'AU', countryFlag: '🇦🇺', years: 10, assets: ['Energy', 'FX', 'Indices', 'Metals', 'Other Commodities', 'Stocks'], platforms: ['MT4', 'MT5'], maxAlloc: '$1M', code: '', aff: '#' },
   { name: 'Nordic Funder', logo: 'NF', color: '#1a2d0d', rating: 4.0, reviews: 20, discount: '10% OFF', discountPct: 10, split: '80%', type: 'forex', followers: 1901, country: 'SE', countryFlag: '🇸🇪', years: 4, assets: ['Crypto', 'Energy', 'FX', 'Indices', 'Metals', 'Other Commodities'], platforms: ['cTrader', 'DXTrade', 'Match Trader'], maxAlloc: '$1M', code: 'MARKET', aff: '#' },
   { name: 'Funded Trading Plus', logo: 'FT+', color: '#0d1a1a', rating: 4.2, reviews: 66, discount: '20% OFF', discountPct: 20, split: '80%', type: 'forex', followers: 2816, country: 'GB', countryFlag: '🇬🇧', years: 4, assets: ['Crypto', 'Energy', 'FX', 'Indices', 'Metals', 'Other Commodities'], platforms: ['cTrader', 'DXTrade', 'Match Trader', 'MT5'], maxAlloc: '$2.5M', code: 'MARKET', aff: '#' },

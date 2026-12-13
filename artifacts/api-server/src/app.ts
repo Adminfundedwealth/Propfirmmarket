@@ -54,6 +54,9 @@ app.use(
 
 app.set("trust proxy", 1);
 
+// Hantec Trader became RZR Funded in October 2026; keep its old profile link working.
+app.get("/firm/hantec-trader-52", (_req, res) => res.redirect(301, "/firm/rzr-funded-52"));
+
 // One canonical host for Google: send www.propfirmmarket.in to the apex with a 301.
 app.use((req, res, next) => {
   const host = req.hostname;

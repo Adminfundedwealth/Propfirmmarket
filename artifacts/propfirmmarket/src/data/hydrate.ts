@@ -9,8 +9,12 @@ interface CatalogPayload {
   profiles?: ChallengeRuleProfileSource[];
 }
 
-/** Firms that have shut down, kept off the site even if the live catalog still has them. 8: True Forex Funds (closed May 2024). */
-const CLOSED_FIRM_IDS = new Set([8]);
+/**
+ * Firms that have shut down, kept off the site even if the live catalog still has them.
+ * 8: True Forex Funds (closed May 2024). 30: My Flash Funding (taken over by Sway Funded, July 2024).
+ * 51: ATFunded (paused and refunding since June 2026).
+ */
+const CLOSED_FIRM_IDS = new Set([8, 30, 51]);
 
 /**
  * Frozen snapshot of the bundled firms, taken at module load (before hydrateCatalog splices

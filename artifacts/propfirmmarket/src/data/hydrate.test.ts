@@ -28,6 +28,15 @@ const profile = (firmId: number): ChallengeRuleProfileSource => ({
   weekendHold: false, resetFee: null, refundable: true, activationFee: 0,
 });
 
+describe('bundled data', () => {
+  it('has a website for every firm outside the Indian market', async () => {
+    const { firms } = await load();
+    const { firmDomains } = await import('./firmDomains');
+    const missing = firms.filter((f) => f.market !== 'india' && !firmDomains[f.id]).map((f) => f.name);
+    expect(missing).toEqual([]);
+  });
+});
+
 describe('hydrateCatalog', () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -67,7 +76,7 @@ describe('hydrateCatalog', () => {
     await vi.advanceTimersByTimeAsync(3000);
 
     await expect(pending).resolves.toBe('fallback');
-    expect(firms).toHaveLength(73);
+    expect(firms).toHaveLength(71);
   });
 
   it('falls back on 503', async () => {
@@ -75,7 +84,7 @@ describe('hydrateCatalog', () => {
     const fetchImpl = vi.fn(async () => jsonResponse({ error: 'catalog_unavailable' }, 503));
 
     await expect(hydrateCatalog(fetchImpl as unknown as typeof fetch)).resolves.toBe('fallback');
-    expect(firms).toHaveLength(73);
+    expect(firms).toHaveLength(71);
     expect(getRemoteProfiles()).toBeNull();
   });
 
@@ -84,7 +93,7 @@ describe('hydrateCatalog', () => {
     const fetchImpl = vi.fn(async () => { throw new TypeError('network'); });
 
     await expect(hydrateCatalog(fetchImpl as unknown as typeof fetch)).resolves.toBe('fallback');
-    expect(firms).toHaveLength(73);
+    expect(firms).toHaveLength(71);
   });
 
   it('falls back on empty firms list', async () => {
@@ -92,7 +101,7 @@ describe('hydrateCatalog', () => {
     const fetchImpl = vi.fn(async () => jsonResponse({ firms: [], profiles: [profile(100)], generatedAt: 'x' }));
 
     await expect(hydrateCatalog(fetchImpl as unknown as typeof fetch)).resolves.toBe('fallback');
-    expect(firms).toHaveLength(73);
+    expect(firms).toHaveLength(71);
     expect(getRemoteProfiles()).toBeNull();
   });
 
@@ -289,7 +298,7 @@ describe('featured firm lookups survive a catalog without them', () => {
     await hydrateCatalog(fetchImpl as unknown as typeof fetch);
 
     expect(firms).toHaveLength(1);
-    expect(bundledFirms).toHaveLength(73);
+    expect(bundledFirms).toHaveLength(71);
     expect(Object.isFrozen(bundledFirms)).toBe(true);
   });
 
