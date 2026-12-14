@@ -1,0 +1,35 @@
+# Opens the live sites every 15 minutes. When one stays down for about 2 minutes the run fails,
+# and GitHub emails the person who last changed this schedule.
+name: Site check
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Open the sites
+        run: |
+          failed=0
+          check() { # name, address, text the answer must contain
+            for try in 1 2 3 4 5; do
+              if curl -fsS -m 20 "$2" | grep -q -- "$3"; then
+                echo "OK    $1"
+                return
+              fi
+              sleep 25
+            done
+            echo "::error title=$1 is not working::$2 did not answer correctly 5 times in a row"
+            failed=1
+          }
+          check "Public site" "https://propfirmmarket.in/" "PropFirmMarket"
+          check "Public site data" "https://propfirmmarket.in/api/catalog" '"firms"'
+          check "Back office" "https://os.propfirmmarket.in/login" "PropFirmMarket"
+          check "Database" "https://os.propfirmmarket.in/api/health/database" '"ok":true'
+          exit $failed
