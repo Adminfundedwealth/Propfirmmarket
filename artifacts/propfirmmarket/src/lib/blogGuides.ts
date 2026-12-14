@@ -468,6 +468,7 @@ function buildDrawdownGuide(): Draft {
       { q: 'What is the difference between drawdown and daily loss?', a: 'Maximum drawdown limits your total fall over the life of the account. Daily loss limits your fall in a single day. You must stay inside both.' },
     ],
     links: [
+      { href: '/drawdown-calculator', label: 'Drawdown calculator with real firm rules' },
       { href: blogPath(GUIDE_SLUGS.consistency), label: 'Consistency rules, firm by firm' },
       { href: INSTANT_PATH, label: 'Instant accounts and their loss limits' },
       { href: blogPath(FUNDED_SLUG), label: 'What a funded account means in rupees' },

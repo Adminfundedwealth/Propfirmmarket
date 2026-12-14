@@ -13,6 +13,7 @@ export function PublicSiteHeader() {
         <Link href="/best-prop-firms-india">India</Link>
         <Link href="/cheapest-prop-firms">Cheapest</Link>
         <Link href="/compare">Compare</Link>
+        <Link href="/prop-firm-finder">Finder</Link>
       </nav>
     </header>
   );

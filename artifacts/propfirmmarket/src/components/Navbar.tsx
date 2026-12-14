@@ -63,6 +63,9 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
     ]},
     { label: '🎮 Games', section: 'games' },
     { label: '🔧 Tools', section: '', children: [
+      { label: '🔎 Prop Firm Finder', href: '/prop-firm-finder' },
+      { label: '📐 Position Size Calculator', href: '/position-size-calculator' },
+      { label: '📉 Drawdown Calculator', href: '/drawdown-calculator' },
       { label: '⚖️ Compare Firms', section: 'compare' },
       { label: '🎯 Pass Calculator', section: 'pass' },
       { label: '🛡️ Scam Detector', section: 'scam' },

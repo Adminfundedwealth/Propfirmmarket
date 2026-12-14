@@ -59,6 +59,7 @@ import {
   type GuidePage,
   type GuideSection,
 } from "../../../propfirmmarket/src/lib/guidePages";
+import { FINDER_PATH, POSITION_PATH, getToolPage, type ToolPage } from "../../../propfirmmarket/src/lib/toolPages";
 import { RBI_ALERT_LIST_URL, getRbiWarning } from "../../../propfirmmarket/src/lib/rbiAlert";
 import { BLOG_INTRO, BLOG_START_LINKS, BLOG_TITLE, FIRM_CHECKLIST, TRUST_CHECKS, getFeatureLabels, getFirmAboutParagraphs } from "../../../propfirmmarket/src/lib/firmContent";
 import {
@@ -146,6 +147,8 @@ function nav(): string {
     link(INDIA_PATH, "Best in India"),
     link(STOCK_MARKET_PATH, "Indian stock market"),
     link(CHEAPEST_PATH, "Cheapest"),
+    link(FINDER_PATH, "Firm finder"),
+    link(POSITION_PATH, "Position size calculator"),
     link("/blog", "Guides"),
     link("/reviews", "Reviews policy"),
   ].join(" · ")}</nav>`;
@@ -505,6 +508,27 @@ ${paragraphs(s.paragraphs ?? [])}${table}${s.items ? bullets(s.items) : ""}${
   }</section>`;
 }
 
+function toolPage(page: ToolPage): PageData {
+  const base = guidePage(page);
+  return {
+    ...base,
+    jsonLd: [
+      breadcrumb([["Home", "/"], [page.label, page.path]]),
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        name: page.h1,
+        url: SITE + page.path,
+        description: page.description,
+        applicationCategory: "FinanceApplication",
+        operatingSystem: "Any",
+        offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+      },
+      faqJsonLd(page.faq),
+    ],
+  };
+}
+
 function guidePage(page: GuidePage): PageData {
   return {
     status: 200,
@@ -810,6 +834,8 @@ async function resolvePage(pathname: string): Promise<PageData> {
   if (decoded === "/compare/challenges") return { ...comparePage(), path: "/compare/challenges", title: "Compare Prop Firm Challenges Side by Side | PropFirmMarket" };
   const guide = getGuidePage(decoded);
   if (guide) return guidePage(guide);
+  const tool = getToolPage(decoded);
+  if (tool) return toolPage(tool);
   const info = INFO_PAGE_BY_PATH.get(decoded);
   if (info) return infoPage(info);
 

@@ -169,6 +169,7 @@ const BASE_LINKS: SourceLink[] = [
   { label: 'Instant funding prop firms in India', href: INSTANT_PATH },
   { label: 'Prop firms that accept UPI', href: UPI_PATH },
   { label: 'Cheapest prop firms', href: CHEAPEST_PATH },
+  { label: 'Find a prop firm that suits you', href: '/prop-firm-finder' },
 ];
 const linksExcept = (path: string) => BASE_LINKS.filter((l) => l.href !== path);
 

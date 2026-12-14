@@ -6,6 +6,7 @@ import { prerender } from "./prerender";
 import { getSitemapEntries } from "../routes/sitemap";
 import { blogGuides } from "../../../propfirmmarket/src/lib/blogGuides";
 import { guidePages } from "../../../propfirmmarket/src/lib/guidePages";
+import { toolPages } from "../../../propfirmmarket/src/lib/toolPages";
 
 const TEMPLATE = `<!doctype html><html><head>
 <title>PropFirmMarket</title>
@@ -145,13 +146,13 @@ describe("best prop firms in India page", () => {
 });
 
 describe("guide pages", () => {
-  it.each(guidePages.map((p) => [p.path, p] as const))("%s renders its own metadata, FAQ data and tables, and is in the sitemap", async (route, guide) => {
+  it.each([...guidePages, ...toolPages].map((p) => [p.path, p] as const))("%s renders its own metadata, FAQ data and tables, and is in the sitemap", async (route, guide) => {
     const page = await prerender("localhost", route, indexPath);
     expect(page?.status).toBe(200);
     expect(page!.html).toContain(`<link rel="canonical" href="https://propfirmmarket.in${route}" />`);
     expect(page!.html).toContain('<meta name="robots" content="index, follow" />');
     expect(page!.html).toContain("<table>");
-    expect(jsonLd(page!.html).map((o) => o["@type"])).toEqual(["BreadcrumbList", "FAQPage"]);
+    expect(jsonLd(page!.html).map((o) => o["@type"])).toEqual("tool" in guide ? ["BreadcrumbList", "WebApplication", "FAQPage"] : ["BreadcrumbList", "FAQPage"]);
     const locs = (await getSitemapEntries()).map((e) => e.loc);
     expect(locs.filter((loc) => loc.endsWith(guide.path))).toHaveLength(1);
   });

@@ -37,6 +37,8 @@ import { CheapestPropFirmsPage } from './pages/CheapestPropFirmsPage';
 import { IndiaPropFirmsPage } from './pages/IndiaPropFirmsPage';
 import { GuidePage } from './pages/GuidePage';
 import { guidePages } from './lib/guidePages';
+import { toolPages } from './lib/toolPages';
+import { DrawdownTool, FinderTool, PositionSizeTool } from './components/TradeTools';
 import { FirmDirectoryPage } from './pages/FirmDirectoryPage';
 import { FirmDetailPage } from './pages/FirmDetailPage';
 import NotFound from './pages/not-found';
@@ -138,6 +140,8 @@ function HomePage() {
   );
 }
 
+const TOOLS = { position: PositionSizeTool, drawdown: DrawdownTool, finder: FinderTool };
+
 function PublicRouteAnalytics() {
   const [location] = useLocation();
   const previousPathRef = useRef<string | null>(null);
@@ -187,6 +191,10 @@ function App() {
         <Route path={PUBLIC_SITE_PATHS.challenges} component={ChallengeDirectoryPage} />
         <Route path={PUBLIC_SITE_PATHS.compareChallenges} component={ChallengeSizeComparePage} />
         {guidePages.map((page) => <Route key={page.path} path={page.path}><GuidePage page={page} /></Route>)}
+        {toolPages.map((page) => {
+          const Tool = TOOLS[page.tool];
+          return <Route key={page.path} path={page.path}><GuidePage page={page}><Tool /></GuidePage></Route>;
+        })}
         <Route path={PUBLIC_SITE_PATHS.compare} component={ComparePage} />
         <Route path={PUBLIC_SITE_PATHS.cheapestFirms} component={CheapestPropFirmsPage} />
         <Route path={PUBLIC_SITE_PATHS.indiaFirms} component={IndiaPropFirmsPage} />

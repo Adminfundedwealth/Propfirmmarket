@@ -5,7 +5,8 @@ import { PublicSiteHeader } from '@/components/PublicSiteHeader';
 import { useFaqJsonLd } from '@/components/useFaqJsonLd';
 import type { GuidePage as GuidePageContent } from '@/lib/guidePages';
 
-export function GuidePage({ page }: { page: GuidePageContent }) {
+/** `children` is a tool shown between the introduction and the sections. */
+export function GuidePage({ page, children }: { page: GuidePageContent; children?: React.ReactNode }) {
   useFaqJsonLd(page.faq);
 
   return (
@@ -14,13 +15,15 @@ export function GuidePage({ page }: { page: GuidePageContent }) {
       <PublicSiteHeader />
       <main className="pf-directory-main">
         <nav className="pf-breadcrumbs" aria-label="Breadcrumb">
-          <Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/firms">Firms</Link><span aria-hidden="true">/</span><span aria-current="page">{page.label}</span>
+          <Link href="/">Home</Link><span aria-hidden="true">/</span>{!children && <><Link href="/firms">Firms</Link><span aria-hidden="true">/</span></>}<span aria-current="page">{page.label}</span>
         </nav>
         <section className="pf-directory-intro">
           <p className="pf-eyebrow">{page.eyebrow}</p>
           <h1>{page.h1}</h1>
           {page.intro.map((text) => <p key={text}>{text}</p>)}
         </section>
+
+        {children}
 
         <GuideSections sections={page.sections} />
 

@@ -84,9 +84,9 @@ FundedNext coupon searches (720) are skipped: we don't promote firms on the RBI 
 - [ ] Hindi versions of the top 5 pages, once the English ones are indexed
 
 ### Phase 4: Tools people return to (weeks 4-6)
-- [ ] Lot size and position size calculator for NIFTY, BANK NIFTY and forex
-- [ ] Drawdown calculator with each firm's real rules built in
-- [ ] "Which prop firm suits me" finder using the 290 account sizes
+- [x] Lot size and position size calculator for NIFTY, BANK NIFTY and forex
+- [x] Drawdown calculator with each firm's real rules built in
+- [x] "Which prop firm suits me" finder using the 290 account sizes
 
 ### Phase 5: AI answers (GEO and AEO, starts in week 1)
 Covers Google AI Overviews, ChatGPT, Gemini, Perplexity, Copilot and Claude.

@@ -3067,6 +3067,14 @@ footer { background: var(--bg2); border-top: 1px solid var(--bdr); padding: 40px
 .pf-guide-table td, .pf-guide-table td:last-child { white-space: normal; min-width: 110px; vertical-align: top; }
 .pf-guide-table-narrow { min-width: 0; }
 .pf-guide-table-narrow th, .pf-guide-table-narrow td { white-space: normal; min-width: 84px; overflow-wrap: break-word; }
+.pf-tool-grid { margin-top: 0; }
+.pf-tool-result { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--bdr); }
+.pf-tool-headline { margin-bottom: 14px; color: var(--g1); font-size: 26px; font-weight: 800; line-height: 1.25; }
+.pf-tool-headline-warn { color: var(--gold); }
+.pf-tool-facts { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.pf-tool-card-facts { margin-top: 12px; }
+.pf-tool-check { margin-top: 10px; color: var(--gold); font-size: 13px; line-height: 1.5; }
+.pf-tool-more { margin-top: 18px; text-align: center; }
 .pf-guide-links { margin-top: 10px; color: var(--t3); font-size: 13px; }
 .pf-guide-links a, .pf-guide-table a { color: var(--g1); }
 .pf-detail-panel .pf-plain-list { margin-top: 10px; font-size: 13px; }

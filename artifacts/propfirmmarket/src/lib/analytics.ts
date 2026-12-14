@@ -22,6 +22,7 @@ export const ANALYTICS_EVENT_TAXONOMY = [
   'blog_view',
   'compare_used',
   'ad_click',
+  'tool_used',
   'contact_form_submit',
   'advertise_form_submit',
 ] as const;

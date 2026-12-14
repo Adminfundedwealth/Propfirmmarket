@@ -30,7 +30,7 @@ describe('blog guides', () => {
   });
 
   it('link only to pages that exist', () => {
-    const known = new Set([
+    const known = new Set(['/drawdown-calculator', 
       ...blogGuides.map((g) => g.path),
       ...guidePages.map((p) => p.path),
       ...firms.map(getFirmPath),
