@@ -1,7 +1,7 @@
 # Outreach drafts (Phase 6)
 
-Nothing here has been sent. The owner approves each email before it goes out, and chooses the
-sending address (support@propfirmmarket.in or partner@propfirmmarket.in).
+Nothing here has been sent. The owner approves each email before it goes out. Send from
+partner@propfirmmarket.in (chosen by the owner on 2026-12-15).
 
 Rules for all outreach (roadmap, Phase 6):
 - Never pay for a link, and never offer a better position, score or review in return for one.
@@ -16,16 +16,20 @@ Rules for all outreach (roadmap, Phase 6):
 Why: firms often link to independent pages that list them, and correcting our data helps us too.
 Send one email per firm, to the contact address on the firm's own website.
 
-| Firm | Profile | Accounts checked | Lowest fee | Checked |
-|------|---------|------------------|------------|---------|
-| Bharath Funded Trader | https://propfirmmarket.in/firm/bharath-funded-trader-106 | 19 | ₹3,000 | 13 Dec 2026 |
-| DhanFunded | https://propfirmmarket.in/firm/dhanfunded-105 | 16 | ₹3,000 | 13 Dec 2026 |
-| IndieFunded | https://propfirmmarket.in/firm/indiefunded-101 | 23 | ₹999 | 13 Dec 2026 |
-| IndiFunded | https://propfirmmarket.in/firm/indifunded-103 | 22 | ₹2,499 | 13 Dec 2026 |
-| NiftyProp | https://propfirmmarket.in/firm/niftyprop-102 | 40 | ₹999 | 13 Dec 2026 |
-| PropaTrade | https://propfirmmarket.in/firm/propatrade-108 | 13 | ₹1,699 | 13 Dec 2026 |
-| PropFundDesk | https://propfirmmarket.in/firm/propfunddesk-107 | 23 | ₹1,350 | 13 Dec 2026 |
-| PropFunded | https://propfirmmarket.in/firm/propfunded-104 | 17 | ₹2,900 | 13 Dec 2026 |
+| Firm | Send to | Profile | Accounts checked | Lowest fee | Checked |
+|------|---------|---------|------------------|------------|---------|
+| Bharath Funded Trader | bharathfundedtradersupport@gmail.com | https://propfirmmarket.in/firm/bharath-funded-trader-106 | 19 | ₹3,000 | 13 Dec 2026 |
+| DhanFunded | support@dhanfunded.com | https://propfirmmarket.in/firm/dhanfunded-105 | 16 | ₹3,000 | 13 Dec 2026 |
+| IndieFunded | partners@indiefunded.in | https://propfirmmarket.in/firm/indiefunded-101 | 23 | ₹999 | 13 Dec 2026 |
+| IndiFunded | support@indifunded.com | https://propfirmmarket.in/firm/indifunded-103 | 22 | ₹2,499 | 13 Dec 2026 |
+| NiftyProp | partners@niftyprop.com | https://propfirmmarket.in/firm/niftyprop-102 | 40 | ₹999 | 13 Dec 2026 |
+| PropaTrade | Contact form at https://propatrade.com/contact (no general email shown) | https://propfirmmarket.in/firm/propatrade-108 | 13 | ₹1,699 | 13 Dec 2026 |
+| PropFundDesk | support@propfunddesk.com (topic "Partnerships and referrals" on its form) | https://propfirmmarket.in/firm/propfunddesk-107 | 23 | ₹1,350 | 13 Dec 2026 |
+| PropFunded | support@propfunded.in | https://propfirmmarket.in/firm/propfunded-104 | 17 | ₹2,900 | 13 Dec 2026 |
+
+Addresses were read on each firm's own contact page on 15 Dec 2026. Only IndieFunded and NiftyProp
+publish a partnerships address; the others list support only. PropaTrade's only readable address is
+for grievances, which is the wrong channel for this, so use its contact form.
 
 FundedWealth is left out of this list on purpose: the owner can decide separately.
 
