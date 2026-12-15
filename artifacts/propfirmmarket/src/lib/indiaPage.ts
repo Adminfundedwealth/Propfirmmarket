@@ -28,6 +28,13 @@ interface IndiaFacts {
 
 const INDIA_FACTS: IndiaFacts[] = [
   {
+    firmId: 41,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://maventrading.com/faqs',
+  },
+  {
     firmId: 100,
     markets: 'NSE, BSE and MCX (simulated)',
     payWith: 'UPI, cards, net banking, wallets, crypto',

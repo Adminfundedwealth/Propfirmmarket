@@ -887,4 +887,126 @@ const fundingPips: ChallengeProgram[] = [
   }),
 ];
 
-export const verifiedPrograms: ChallengeProgram[] = [...fundedWealth, ...ftmo, ...fundedNext, ...the5ers, ...fundingPips, ...verifiedIndianPrograms];
+// ---------------------------------------------------------------------------
+// Maven Trading (id 41). Source: maventrading.com/pricing and /faqs, read 2026-12-15.
+// Prices are the list price shown above the "price with coupon".
+// ---------------------------------------------------------------------------
+const MAVEN_CHECKED = '2026-12-15';
+const MAVEN_SIZES = [2000, 5000, 10000, 20000, 50000, 100000];
+const mavenSizes = (prices: number[]) => MAVEN_SIZES.map((accountSize, i) => ({ accountSize, price: prices[i] }));
+const MAVEN_COMMON = {
+  firmId: 41,
+  accountCurrency: 'USD' as const,
+  priceCurrency: 'USD' as const,
+  dailyLossBasis: 'of the higher of balance or equity at 00:00 UTC',
+  maxTradingDays: null,
+  profitSplitPct: 80,
+  profitSplitMaxPct: 90,
+  payoutFrequency: 'Every 10 business days; first payout 10 business days after the first funded trade',
+  firstPayoutDays: 14,
+  leverage: '1:75 forex, 1:20 indices, metals and commodities',
+  weekendHolding: 'yes' as const,
+  eaAllowed: 'no' as const,
+  copyTrading: 'restricted' as const,
+  platforms: ['MT5', 'Match-Trader'],
+  availableInIndia: true,
+  sourceUrl: 'https://maventrading.com/pricing',
+  verifiedAt: MAVEN_CHECKED,
+};
+const MAVEN_NOTES = [
+  'The 90% split is a paid add-on at checkout.',
+  'EAs and automated trading are not allowed; copy trading only between your own accounts. Hedging, grid and HFT are banned.',
+  'India is not on its restricted country list.',
+];
+const MAVEN_NEWS = 'No opening or closing trades on affected instruments from 2 minutes before to 2 minutes after red-folder news.';
+
+const maven: ChallengeProgram[] = [
+  {
+    ...MAVEN_COMMON,
+    id: 'maven-1step',
+    program: '1-Step',
+    stepType: '1step',
+    sizes: mavenSizes([15, 19, 37, 68, 170, 380]),
+    profitTargets: [8],
+    dailyLossPct: 3,
+    maxLossPct: 5,
+    maxLossType: 'trailing',
+    minTradingDays: null,
+    newsTrading: 'restricted',
+    consistencyRule: null,
+    refundableFee: true,
+    refundTiming: 'after the third payout',
+    notes: ['The loss limit trails the highest equity, open profit included.', MAVEN_NEWS, 'At most $10,000 can be withdrawn (before the split) in any 30 days.', ...MAVEN_NOTES],
+  },
+  {
+    ...MAVEN_COMMON,
+    id: 'maven-1step-static',
+    program: 'Static 1-Step',
+    stepType: '1step',
+    sizes: mavenSizes([24, 29, 58, 109, 259, 540]),
+    profitTargets: [10],
+    dailyLossPct: 3,
+    maxLossPct: 5,
+    maxLossType: 'static',
+    minTradingDays: 4,
+    newsTrading: 'restricted',
+    consistencyRule: null,
+    refundableFee: true,
+    refundTiming: 'on the third payout',
+    notes: ['Needs 4 profitable days of at least 0.5% each, in the challenge and in every payout cycle.', 'A floating loss of 2% closes all trades and cuts the split to 50%; a second time ends the account.', 'Payouts are capped at 6% of the account on the first and 8% on the second.', MAVEN_NEWS, ...MAVEN_NOTES],
+  },
+  {
+    ...MAVEN_COMMON,
+    id: 'maven-2step',
+    program: '2-Step',
+    stepType: '2step',
+    sizes: mavenSizes([19, 22, 44, 88, 220, 440]),
+    profitTargets: [8, 5],
+    dailyLossPct: 4,
+    maxLossPct: 8,
+    maxLossType: 'static',
+    minTradingDays: 3,
+    newsTrading: 'restricted',
+    consistencyRule: null,
+    refundableFee: true,
+    refundTiming: 'after the third payout',
+    notes: ['Needs 3 profitable days of at least 0.5% each in every phase and payout cycle.', MAVEN_NEWS, 'At most $10,000 can be withdrawn (before the split) in any 30 days.', ...MAVEN_NOTES],
+  },
+  {
+    ...MAVEN_COMMON,
+    id: 'maven-3step',
+    program: '3-Step',
+    stepType: '3step',
+    sizes: mavenSizes([13, 17, 38, 76, 190, 299]),
+    profitTargets: [3, 3, 3],
+    dailyLossPct: 2,
+    maxLossPct: 3,
+    maxLossType: 'static',
+    minTradingDays: null,
+    newsTrading: 'restricted',
+    consistencyRule: null,
+    refundableFee: true,
+    refundTiming: 'after the third payout',
+    notes: [MAVEN_NEWS, 'At most $10,000 can be withdrawn (before the split) in any 30 days.', ...MAVEN_NOTES],
+  },
+  {
+    ...MAVEN_COMMON,
+    id: 'maven-instant',
+    program: 'Instant Funding',
+    stepType: 'instant',
+    sizes: mavenSizes([15, 19, 37, 68, 170, 380]),
+    profitTargets: [],
+    dailyLossPct: 2,
+    maxLossPct: 3,
+    maxLossType: 'trailing',
+    minTradingDays: null,
+    payoutFrequency: 'Every 10 business days, once profit reaches 3% of the account',
+    newsTrading: 'yes',
+    consistencyRule: 'Largest winning day no more than 20% of total profit in the payout cycle',
+    refundableFee: true,
+    refundTiming: 'after the third payout',
+    notes: ['An open loss above 1% of the balance breaks the rules.', 'The loss limit trails the highest equity.', ...MAVEN_NOTES],
+  },
+];
+
+export const verifiedPrograms: ChallengeProgram[] = [...fundedWealth, ...ftmo, ...fundedNext, ...the5ers, ...fundingPips, ...maven, ...verifiedIndianPrograms];
