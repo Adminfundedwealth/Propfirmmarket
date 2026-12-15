@@ -150,6 +150,29 @@ export function buildCheapestPage(source: ChallengeRow[] = toRows()): CheapestPa
       a: `Some do, usually with a payout after you pass. The cheapest one we have checked with a refundable fee is ${describeRow(refundable)}. If you fail, the fee is not returned.`,
     });
   }
+  const rangeFor = (size: number) => {
+    const rows = usd.filter((r) => r.size.accountSize === size);
+    return rows.length > 1 ? { low: rows[0], high: rows[rows.length - 1] } : null;
+  };
+  const tenK = rangeFor(10000);
+  const hundredKRange = rangeFor(100000);
+  if (tenK || hundredKRange) {
+    const part = (label: string, r: { low: ChallengeRow; high: ChallengeRow }) =>
+      `a ${label} account costs from ${feeText(r.low)} at ${firmName(r.low)} up to ${feeText(r.high)} at ${firmName(r.high)}`;
+    faq.push({
+      q: 'How much does a prop firm challenge cost?',
+      a: `At the firms we have checked, ${[tenK && part('$10,000', tenK), hundredKRange && part('$100,000', hundredKRange)]
+        .filter(Boolean)
+        .join(', and ')}. The fee is paid once per attempt and is lost if you fail.`,
+    });
+  }
+  const free = all.filter((r) => r.size.price === 0);
+  faq.push({
+    q: 'Is there a free prop firm?',
+    a: free.length
+      ? `Yes, ${free.map(describeRow).join('; ')} has no fee to start. Check what you pay later, such as a monthly or activation fee.`
+      : `Not among the ${firmCount} firms we have checked: every challenge we list charges a fee. The lowest is ${describeRow(cheapest)}. Be careful with offers of free funded accounts, which often hide another charge.`,
+  });
   faq.push({
     q: 'Do these fees include discount codes?',
     a: 'No. They are list prices. Firms run sales often, so the price at checkout may be lower. Your bank or card may also add currency conversion charges on fees in dollars or euros.',
@@ -157,7 +180,9 @@ export function buildCheapestPage(source: ChallengeRow[] = toRows()): CheapestPa
 
   return {
     intro: [
-      `The cheapest challenge we have checked is ${describeRow(cheapest)}.${tieText(cheapest, all)}`,
+      `The cheapest prop firm challenge we have checked is ${describeRow(cheapest)}, as of ${checked}.${tieText(cheapest, all)}${
+        hundredK ? ` For a $100,000 account, the cheapest is ${describeRow(hundredK)}.` : ''
+      }`,
       `This page ranks ${all.length} account sizes from ${firmCount} firms: ${perFirm.map(firmName).sort((a, b) => a.localeCompare(b)).join(', ')}. Each fee was read from the firm's own website, last checked ${checked}. Other firms may be cheaper; we add them here once their fees are checked.`,
     ],
     sections: [

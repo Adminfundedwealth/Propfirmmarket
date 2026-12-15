@@ -3,7 +3,7 @@ import { firms } from '../data/firms';
 import { indianFirmProfiles } from '../data/indianFirmProfiles';
 import { blogGuides } from './blogGuides';
 import { toRows } from './challengeData';
-import { COMPARISONS, INSTANT_PATH, STOCK_MARKET_PATH, UPI_PATH, buildFirmReview, getGuidePage, guidePages, type GuidePage } from './guidePages';
+import { COMPARISONS, INTL_COMPARISONS, INSTANT_PATH, STOCK_MARKET_PATH, UPI_PATH, buildFirmReview, getGuidePage, guidePages, type GuidePage } from './guidePages';
 
 const text = (page: GuidePage) => JSON.stringify(page);
 const sectionOf = (page: GuidePage, id: string) => page.sections.find((s) => s.id === id)!;
@@ -82,6 +82,26 @@ describe('side-by-side pages', () => {
   it('says when two brands are one company', () => {
     const faq = getGuidePage('/compare/indiefunded-vs-niftyprop')!.faq;
     expect(faq[1].a).toBe('Yes. Both are brands of IndieFunded Private Limited.');
+  });
+});
+
+describe('international side-by-side pages', () => {
+  it('compare two checked firms with no missing values', () => {
+    const slugs = new Set<string>();
+    for (const c of INTL_COMPARISONS) {
+      expect(c.a).not.toBe(c.b);
+      expect(slugs.has(c.slug)).toBe(false);
+      slugs.add(c.slug);
+      const page = getGuidePage(`/compare/${c.slug}`)!;
+      expect(page, c.slug).toBeDefined();
+      expect(JSON.stringify(page)).not.toMatch(/undefined|NaN|null/);
+      expect(page.sections.find((s) => s.id === 'fees')?.table?.rows.length, c.slug).toBeGreaterThan(0);
+    }
+  });
+
+  it('warns about firms on the RBI Alert List', () => {
+    expect(getGuidePage('/compare/ftmo-vs-the5ers')!.intro[1]).toContain('FTMO is named on the RBI Alert List');
+    expect(getGuidePage('/compare/fundingpips-vs-the5ers')!.intro[1]).toMatch(/^Neither firm/);
   });
 });
 

@@ -57,6 +57,9 @@ export function ChallengeSizeTable({ programs, compact = false }: { programs?: C
   const [bucket, setBucket] = useState<SizeBucket>('');
   const [lossType, setLossType] = useState('');
   const [maxInr, setMaxInr] = useState('');
+  const [minDaily, setMinDaily] = useState('');
+  const [minSplit, setMinSplit] = useState('');
+  const [refundable, setRefundable] = useState(false);
   const [inIndia, setInIndia] = useState(false);
   const [upi, setUpi] = useState(false);
   const [inrPriced, setInrPriced] = useState(false);
@@ -82,6 +85,11 @@ export function ChallengeSizeTable({ programs, compact = false }: { programs?: C
       if (bucket && sizeBucket(r.accountSizeUsd) !== bucket) return false;
       if (lossType && p.maxLossType !== lossType) return false;
       if (maxInr && r.priceInr > Number(maxInr)) return false;
+      // No daily limit counts as the most room.
+      if (minDaily === 'none' && p.dailyLossPct !== null) return false;
+      if (minDaily && minDaily !== 'none' && p.dailyLossPct !== null && p.dailyLossPct < Number(minDaily)) return false;
+      if (minSplit && (p.profitSplitMaxPct ?? p.profitSplitPct ?? 0) < Number(minSplit)) return false;
+      if (refundable && p.refundableFee !== true) return false;
       if (inIndia && p.availableInIndia !== true) return false;
       if (upi && !firm?.payment.includes('upi')) return false;
       if (inrPriced && p.priceCurrency !== 'INR') return false;
@@ -94,7 +102,7 @@ export function ChallengeSizeTable({ programs, compact = false }: { programs?: C
       const cmp = typeof va === 'string' ? va.localeCompare(vb as string) : va - (vb as number);
       return cmp * sort.dir || a.priceInr - b.priceInr;
     });
-  }, [rows, query, firmId, steps, bucket, lossType, maxInr, inIndia, upi, inrPriced, indianMarkets, sort]);
+  }, [rows, query, firmId, steps, bucket, lossType, maxInr, minDaily, minSplit, refundable, inIndia, upi, inrPriced, indianMarkets, sort]);
 
   function toggleSort(key: SortKey) {
     setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: key === 'split' || key === 'max' ? -1 : 1 }));
@@ -106,6 +114,7 @@ export function ChallengeSizeTable({ programs, compact = false }: { programs?: C
 
   function clear() {
     setQuery(''); setFirmId(''); setSteps(''); setBucket(''); setLossType(''); setMaxInr('');
+    setMinDaily(''); setMinSplit(''); setRefundable(false);
     setInIndia(false); setUpi(false); setInrPriced(false); setIndianMarkets(false);
   }
 
@@ -169,6 +178,26 @@ export function ChallengeSizeTable({ programs, compact = false }: { programs?: C
                 <option value="50000">Up to ₹50,000</option>
               </select>
             </label>
+            <label className="pf-field" htmlFor="size-daily">
+              <span>Daily loss limit</span>
+              <select id="size-daily" value={minDaily} onChange={(e) => setMinDaily(e.target.value)}>
+                <option value="">Any</option>
+                <option value="3">3% or more</option>
+                <option value="4">4% or more</option>
+                <option value="5">5% or more</option>
+                <option value="none">No daily limit</option>
+              </select>
+            </label>
+            <label className="pf-field" htmlFor="size-split">
+              <span>Profit split</span>
+              <select id="size-split" value={minSplit} onChange={(e) => setMinSplit(e.target.value)}>
+                <option value="">Any</option>
+                <option value="80">80% or more</option>
+                <option value="90">90% or more</option>
+                <option value="100">Up to 100%</option>
+              </select>
+            </label>
+            <label className="pf-checkbox-field"><input type="checkbox" checked={refundable} onChange={(e) => setRefundable(e.target.checked)} /> Fee refunded after passing</label>
             <label className="pf-checkbox-field"><input type="checkbox" checked={inIndia} onChange={(e) => setInIndia(e.target.checked)} /> Available in India</label>
             <label className="pf-checkbox-field"><input type="checkbox" checked={upi} onChange={(e) => setUpi(e.target.checked)} /> Pay with UPI</label>
             <label className="pf-checkbox-field"><input type="checkbox" checked={inrPriced} onChange={(e) => setInrPriced(e.target.checked)} /> Priced in INR</label>

@@ -10,6 +10,7 @@
  * numbers.
  */
 import { verifiedPrograms } from '../data/verifiedChallenges';
+import { RBI_ALERT_LIST_FIRM_IDS } from './rbiAlert';
 
 export type ProgramStepType = '1step' | '2step' | '3step' | 'instant';
 export type MaxLossType = 'static' | 'trailing' | 'eod_trailing';
@@ -240,6 +241,8 @@ export function buildFirmFaq(firmName: string, programs: ChallengeProgram[]): Fa
     q: `What is the cheapest ${firmName} challenge?`,
     a: `The lowest listed fee is ${formatMoney(cheapest.size.price, cheapest.program.priceCurrency)} (about ${formatMoney(cheapest.priceInr, 'INR')}) for the ${formatAccountSize(cheapest.size.accountSize, cheapest.program.accountCurrency)} ${cheapest.program.program} account, before any discount code.`,
   });
+  const checkedOn = formatVerified(programs.map((p) => p.verifiedAt).sort().at(-1)!);
+  const onAlertList = RBI_ALERT_LIST_FIRM_IDS.includes(programs[0].firmId);
   for (const p of programs) {
     const parts = [
       p.profitTargets.length || p.targetText ? `a profit target of ${formatTargets(p)}` : 'no profit target',
@@ -256,13 +259,30 @@ export function buildFirmFaq(firmName: string, programs: ChallengeProgram[]): Fa
     faq.push({
       q: `Can Indian traders use ${firmName}?`,
       a: india.some((v) => v === true)
-        ? `Yes. ${firmName}'s official site does not list India as a restricted country for these programs. Check the firm's current terms before you buy.`
+        ? `${firmName}'s official site does not list India as a restricted country for these programs.${
+            onAlertList ? ` But ${firmName} is named on the RBI Alert List, so Indian residents face legal risk.` : ''
+          } Check the firm's current terms before you buy.`
         : `${firmName}'s official site lists India as restricted for these programs.`,
     });
   }
   faq.push({
+    q: `Is ${firmName} legit?`,
+    a: `We cannot vouch for any firm. What we can say: ${firmName} publishes its fees and rules on its own website, and we read them there on ${checkedOn}. ${
+      onAlertList
+        ? `${firmName} is named on the RBI Alert List of unauthorised forex platforms, which matters if you live in India.`
+        : `${firmName} is not on the RBI's list of unauthorised forex platforms, which does not mean the RBI has approved it.`
+    } Prop firm accounts are usually simulated, and the fee is lost if you fail. Read recent payout reports from other traders before you buy.`,
+  });
+  const payouts = [...new Set(programs.map((p) => p.payoutFrequency).filter((v): v is string => Boolean(v)))];
+  faq.push({
+    q: `Does ${firmName} pay out?`,
+    a: `${firmName} says funded traders can request payouts${
+      payouts.length ? `: ${payouts.slice(0, 3).map((v) => v.charAt(0).toLowerCase() + v.slice(1)).join('; ')}` : ', but its pages do not say how often'
+    }. We do not track whether payouts are paid on time, so check recent reports from other traders.`,
+  });
+  faq.push({
     q: `When was this ${firmName} data last checked?`,
-    a: `We last checked these numbers against ${firmName}'s official website on ${formatVerified(programs.map((p) => p.verifiedAt).sort().at(-1)!)}. Firms change prices and rules often, so confirm on the firm's site before buying.`,
+    a: `We last checked these numbers against ${firmName}'s official website on ${checkedOn}. Firms change prices and rules often, so confirm on the firm's site before buying.`,
   });
   return faq;
 }

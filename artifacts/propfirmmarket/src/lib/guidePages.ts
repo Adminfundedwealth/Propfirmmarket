@@ -549,7 +549,18 @@ function comparisonLabel(c: Comparison): string {
 
 /** Links to every side-by-side page that includes the firm. */
 export function getComparisonLinks(firmId: number): SourceLink[] {
-  return COMPARISONS.filter((c) => c.a === firmId || c.b === firmId).map((c) => ({ label: comparisonLabel(c), href: comparisonPath(c) }));
+  return [
+    ...COMPARISONS.filter((c) => c.a === firmId || c.b === firmId).map((c) => ({ label: comparisonLabel(c), href: comparisonPath(c) })),
+    ...getIntlComparisonLinks(firmId),
+  ];
+}
+
+/** Links to the international side-by-side pages that include the firm. */
+export function getIntlComparisonLinks(firmId: number): SourceLink[] {
+  return INTL_COMPARISONS.filter((c) => c.a === firmId || c.b === firmId).map((c) => ({
+    label: `${firmById.get(c.a)!.name} vs ${firmById.get(c.b)!.name}`,
+    href: `/compare/${c.slug}`,
+  }));
 }
 
 const COMPARED_STEPS: Array<[ProgramStepType, string]> = [
@@ -722,6 +733,198 @@ function buildComparisonPage(c: Comparison): GuidePage {
 }
 
 // ---------------------------------------------------------------------------
+// Side-by-side pages for international firms, built only from the checked records
+// ---------------------------------------------------------------------------
+interface IntlComparison {
+  a: number;
+  b: number;
+  slug: string;
+}
+
+/** Pairs people search for most. Both firms must have checked programs. */
+export const INTL_COMPARISONS: IntlComparison[] = [
+  { a: 1, b: 3, slug: 'ftmo-vs-the5ers' },
+  { a: 1, b: 4, slug: 'ftmo-vs-fundednext' },
+  { a: 1, b: 11, slug: 'ftmo-vs-fundingpips' },
+  { a: 4, b: 11, slug: 'fundednext-vs-fundingpips' },
+  { a: 1, b: 14, slug: 'ftmo-vs-e8-markets' },
+  { a: 11, b: 3, slug: 'fundingpips-vs-the5ers' },
+  { a: 41, b: 11, slug: 'maven-trading-vs-fundingpips' },
+];
+
+const INTL_SIZES = [5000, 10000, 25000, 50000, 100000, 200000];
+const allRows: ChallengeRow[] = toRows().sort(byFee);
+const yesNo: Record<string, string> = { yes: 'Yes', no: 'No', restricted: 'With limits', unknown: 'Not confirmed' };
+
+function intlCheapestAt(firmId: number, step: ProgramStepType, size: number): ChallengeRow | undefined {
+  return allRows.find((r) => r.program.firmId === firmId && r.program.stepType === step && r.program.accountCurrency === 'USD' && r.size.accountSize === size);
+}
+
+function intlPriceVerdict(a: Firm, b: Firm): { text: string; rows: GuideCell[][]; compared: number } {
+  const rows: GuideCell[][] = [];
+  let winA = 0;
+  let winB = 0;
+  for (const [step, label] of COMPARED_STEPS) {
+    for (const size of INTL_SIZES) {
+      const [rowA, rowB] = [intlCheapestAt(a.id, step, size), intlCheapestAt(b.id, step, size)];
+      if (!rowA || !rowB) continue;
+      const tie = rowA.priceInr === rowB.priceInr;
+      if (!tie) rowA.priceInr < rowB.priceInr ? (winA += 1) : (winB += 1);
+      const low = Math.min(rowA.priceInr, rowB.priceInr);
+      const price = (r: ChallengeRow): GuideCell => ({ text: feeText(r), ...(!tie && r.priceInr === low ? { small: 'Lower' } : {}) });
+      rows.push([cell(`${label}, ${formatAccountSize(size, 'USD')}`), price(rowA), price(rowB)]);
+    }
+  }
+  const compared = rows.length;
+  if (!compared) return { text: `${a.name} and ${b.name} do not sell the same account type and size, so their fees cannot be compared directly.`, rows, compared };
+  const same = compared - winA - winB;
+  if (winA === compared || winB === compared) {
+    return { text: `${winA ? a.name : b.name} is cheaper for all ${compared} account types and sizes that both firms sell, at list prices.`, rows, compared };
+  }
+  const parts = [
+    winA ? `${a.name} is cheaper for ${winA}` : '',
+    winB ? `${b.name} is cheaper for ${winB}` : '',
+    same ? `the price is the same for ${same}` : '',
+  ].filter(Boolean);
+  return { text: `Of the ${compared} account types and sizes both firms sell, ${parts.join(', ').replace(/, ([^,]*)$/, ' and $1')}, at list prices.`, rows, compared };
+}
+
+function intlRulesRows(a: Firm, b: Firm): GuideCell[][] {
+  const rows: GuideCell[][] = [];
+  for (const [step, label] of COMPARED_STEPS) {
+    const pick = (firm: Firm) => intlCheapestAt(firm.id, step, 100000) ?? allRows.find((r) => r.program.firmId === firm.id && r.program.stepType === step);
+    const [rowA, rowB] = [pick(a), pick(b)];
+    if (!rowA && !rowB) continue;
+    const add = (name: string, get: (r: ChallengeRow) => string) =>
+      rows.push([cell(`${label}: ${name}`), cell(rowA ? get(rowA) : 'Not sold'), cell(rowB ? get(rowB) : 'Not sold')]);
+    add('program', (r) => r.program.program);
+    add('profit target', (r) => formatTargets(r.program));
+    if (rowA && rowB) {
+      add('daily / maximum loss', (r) => `${dailyLossText(r)} / ${maxLossText(r)}`);
+      add('profit split', (r) => formatSplit(r.program));
+      add('payouts', (r) => r.program.payoutFrequency ?? 'Not confirmed');
+      add('fee refunded after passing', refundText);
+    }
+  }
+  return rows;
+}
+
+/** Up to two distinct payout rules, joined into one clause. */
+function payoutText(progs: ReturnType<typeof getProgramsByFirmId>): string {
+  const list = [...new Set(progs.map((p) => p.payoutFrequency).filter((v): v is string => Boolean(v)))].slice(0, 2);
+  return list.length ? list.map((v, i) => (i ? v.charAt(0).toLowerCase() + v.slice(1) : v)).join('; or ') : 'Not confirmed';
+}
+
+function rbiStatus(firm: Firm): string {
+  return RBI_ALERT_LIST_FIRM_IDS.includes(firm.id) ? 'Named on the RBI Alert List' : 'Not named on the RBI Alert List';
+}
+
+function buildIntlComparisonPage(c: IntlComparison): GuidePage {
+  const [a, b] = [firmById.get(c.a)!, firmById.get(c.b)!];
+  const label = `${a.name} vs ${b.name}`;
+  const path = `/compare/${c.slug}`;
+  const columns = ['', a.name, b.name];
+  const progsA = getProgramsByFirmId(a.id);
+  const progsB = getProgramsByFirmId(b.id);
+  const lowest = (id: number) => allRows.find((r) => r.program.firmId === id)!;
+  const date = formatVerified([...progsA, ...progsB].map((p) => p.verifiedAt).sort().at(-1)!);
+  const price = intlPriceVerdict(a, b);
+  const [fa, fb] = [getIndiaFacts(a.id), getIndiaFacts(b.id)];
+  const listed = [a, b].filter((f) => RBI_ALERT_LIST_FIRM_IDS.includes(f.id));
+  const india = (progs: typeof progsA) => (progs.some((p) => p.availableInIndia === true) ? 'Yes, by its own terms' : progs.some((p) => p.availableInIndia === false) ? 'No' : 'Not confirmed');
+  const policy = (name: string, get: (p: (typeof progsA)[number]) => string) => {
+    const one = (progs: typeof progsA) => [...new Set(progs.map(get))].join(' / ');
+    return [cell(name), cell(one(progsA)), cell(one(progsB))];
+  };
+  const steps = (progs: typeof progsA) => [...new Set(progs.map((p) => p.stepType))].map((s) => COMPARED_STEPS.find(([k]) => k === s)?.[1] ?? '3-step').join(', ');
+
+  return {
+    path,
+    label,
+    eyebrow: 'SIDE BY SIDE',
+    title: `${label} 2026: ₹ Fees, Rules & Payouts`,
+    description: `${label} compared: fees for the same account in ₹ and $, loss limits, profit split, payouts and RBI status. Checked ${date}.`,
+    h1: `${label}: fees and rules compared`,
+    intro: [
+      `${price.text} The lowest fees are ${describeRow(lowest(a.id))} and ${describeRow(lowest(b.id))}.`,
+      listed.length
+        ? `For traders in India: ${joinNames(listed)} ${listed.length === 1 ? 'is' : 'are'} named on the RBI Alert List of unauthorised forex platforms. Read our India guide before you pay.`
+        : `Neither firm is named on the RBI Alert List, which does not mean the RBI has approved either of them.`,
+      `Every number here was read on each firm's own website, last checked ${date}. We do not rate firms or track payouts.`,
+    ],
+    sections: [
+      ...(price.rows.length
+        ? [{
+            id: 'fees',
+            heading: 'Fees for the same account',
+            table: { columns, rows: price.rows, note: 'The cheapest program each firm sells at that type and size. List prices before sales and codes; ₹ amounts are converted and your bank may add charges.' },
+          }]
+        : []),
+      {
+        id: 'rules',
+        heading: 'Rules and payouts',
+        paragraphs: ['Rules for the cheapest $100K account of each type where the firm sells one. Other programs at the same firm can have different rules.'],
+        table: { columns, rows: intlRulesRows(a, b) },
+      },
+      {
+        id: 'trading',
+        heading: 'Programs and trading rules',
+        table: {
+          columns,
+          rows: [
+            [cell('Programs checked'), cell(String(progsA.length)), cell(String(progsB.length))],
+            [cell('Types'), cell(steps(progsA)), cell(steps(progsB))],
+            policy('News trading', (p) => yesNo[p.newsTrading]),
+            policy('Holding over the weekend', (p) => yesNo[p.weekendHolding]),
+            policy('Expert advisors (EAs)', (p) => yesNo[p.eaAllowed]),
+            policy('Platforms', (p) => p.platforms.join(', ') || 'Not confirmed'),
+          ],
+        },
+      },
+      {
+        id: 'india',
+        heading: 'For traders in India',
+        table: {
+          columns,
+          rows: [
+            [cell('Allows Indian traders'), cell(india(progsA)), cell(india(progsB))],
+            [cell('RBI Alert List'), cell(rbiStatus(a)), cell(rbiStatus(b))],
+            [cell('Pay the fee with'), cell(fa?.payWith ?? 'Not confirmed'), cell(fb?.payWith ?? 'Not confirmed')],
+            [cell('Get paid by'), cell(fa?.paidBy ?? 'Not confirmed'), cell(fb?.paidBy ?? 'Not confirmed')],
+          ],
+        },
+        sources: [
+          ...[...new Set([...progsA, ...progsB].map((p) => p.sourceUrl))].map((href) => ({ label: `Official page: ${new URL(href).hostname.replace(/^www\./, '')}${new URL(href).pathname.replace(/\/$/, '')}`, href })),
+          ...[fa, fb].flatMap((f, i) => (f ? [{ label: `${[a, b][i].name} payment methods`, href: f.sourceUrl }] : [])),
+        ].filter((l, i, list) => list.findIndex((x) => x.href === l.href) === i),
+      },
+    ],
+    faqHeading: `${label} FAQ`,
+    faq: [
+      { q: `Is ${a.name} cheaper than ${b.name}?`, a: `${price.text} The lowest fees are ${describeRow(lowest(a.id))} and ${describeRow(lowest(b.id))}.` },
+      {
+        q: `Can Indian traders use ${a.name} or ${b.name}?`,
+        a: `${a.name}: ${india(progsA)}. ${rbiStatus(a)}. ${b.name}: ${india(progsB)}. ${rbiStatus(b)}. A firm's own terms are not approval from an Indian regulator.`,
+      },
+      {
+        q: `How do ${a.name} and ${b.name} pay out?`,
+        a: `${a.name}: ${payoutText(progsA)}. ${b.name}: ${payoutText(progsB)}. We do not track whether payouts arrive on time.`,
+      },
+    ],
+    links: [
+      { label: `${a.name} fees and rules`, href: getFirmPath(a) },
+      { label: `${b.name} fees and rules`, href: getFirmPath(b) },
+      ...INTL_COMPARISONS.filter((o) => o.slug !== c.slug && [o.a, o.b].some((id) => id === c.a || id === c.b)).map((o) => ({
+        label: `${firmById.get(o.a)!.name} vs ${firmById.get(o.b)!.name}`,
+        href: `/compare/${o.slug}`,
+      })),
+      { label: 'Cheapest prop firms by account size', href: CHEAPEST_PATH },
+      { label: 'Best prop firms in India', href: INDIA_PATH },
+    ],
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Firm pages
 // ---------------------------------------------------------------------------
 /** Verdict, payout, company and alternatives sections for an Indian-market firm page. */
@@ -811,7 +1014,13 @@ export function buildFirmReview(firm: Firm): GuideSection[] {
 }
 
 /** Every guide page, in sitemap order. */
-export const guidePages: GuidePage[] = [buildStockMarketPage(), buildInstantPage(), buildUpiPage(), ...COMPARISONS.map(buildComparisonPage)];
+export const guidePages: GuidePage[] = [
+  buildStockMarketPage(),
+  buildInstantPage(),
+  buildUpiPage(),
+  ...COMPARISONS.map(buildComparisonPage),
+  ...INTL_COMPARISONS.map(buildIntlComparisonPage),
+];
 
 export function getGuidePage(path: string): GuidePage | undefined {
   return guidePages.find((p) => p.path === path);

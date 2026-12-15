@@ -235,6 +235,12 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
   const hundredK = all.find((r) => r.program.accountCurrency === 'USD' && r.size.accountSize === 100000);
   const refundable = all.find((r) => r.program.refundableFee === true);
 
+  const topThree = firmRows.filter((r) => !r.onAlertList).slice(0, 3);
+  const topThreeParts = topThree.map((r) => `${r.firm.name} from ${feeText(r.cheapest)}`);
+  const topThreeText =
+    topThreeParts.length > 1 ? `${topThreeParts.slice(0, -1).join(', ')} and ${topThreeParts.at(-1)}` : (topThreeParts[0] ?? '');
+  const upiInternational = upiFirms.filter((r) => r.firm.market !== 'india');
+
   const picks = [pick('Lowest fee', cheapest, all)];
   for (const [need, row] of [
     ['Lowest fee for a ₹1 lakh Indian-market account', indianRows.find((r) => r.size.accountSize === 100000)],
@@ -258,6 +264,7 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
 
   return {
     intro: [
+      `Quick answer: of the firms we have checked that allow Indian traders and are not on the RBI Alert List, the lowest starting fees are at ${topThreeText}. That ranks fees, not quality.`,
       `There is no single best prop firm for every Indian trader. It depends on what you trade, how you want to be paid, and how much legal risk you accept. This page compares ${firmRows.length} firms whose fees and rules we read on their own websites, last checked ${checked}.`,
       `Read this first: FTMO and FundedNext are named on the Reserve Bank of India's Alert List of unauthorised forex platforms. A firm that is not named is not approved by the RBI either.`,
     ],
@@ -318,6 +325,10 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
         }`,
       },
       {
+        q: 'What are the top 3 prop firms in India?',
+        a: `We do not rate firms. Ranked by the lowest starting fee among checked firms that allow Indian traders and are not on the RBI Alert List, the top three are ${topThreeText}. Compare their loss limits and payout rules before you choose.`,
+      },
+      {
         q: 'Is prop firm trading allowed in India?',
         a: 'We found no Indian licence made for prop firm challenges. The RBI allows residents to trade forex only with authorised persons and on authorised platforms or recognised exchanges. SEBI has warned against virtual trading apps that use the prices of listed companies. Get legal advice before you pay.',
       },
@@ -327,7 +338,11 @@ export function buildIndiaPage(source: ChallengeRow[] = toRows()): IndiaPageCont
       },
       {
         q: 'Which prop firms accept UPI?',
-        a: `These firms name UPI for paying the fee: ${firmNames(upiFirms)}. None of the international firms we have checked does. FundedNext offers local payment methods in some countries, but India is not on its published list.`,
+        a: `These firms name UPI for paying the fee: ${firmNames(upiFirms)}. ${
+          upiInternational.length
+            ? `Of these, ${firmNames(upiInternational)} ${upiInternational.length === 1 ? 'is an international firm' : 'are international firms'}.`
+            : 'None of the international firms we have checked does.'
+        } FundedNext offers local payment methods in some countries, but India is not on its published list.`,
       },
       {
         q: 'Can I trade NIFTY and BANKNIFTY with a prop firm?',

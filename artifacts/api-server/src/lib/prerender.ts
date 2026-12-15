@@ -55,6 +55,7 @@ import {
   STOCK_MARKET_PATH,
   buildFirmReview,
   getGuidePage,
+  getIntlComparisonLinks,
   type GuideCell,
   type GuidePage,
   type GuideSection,
@@ -336,6 +337,27 @@ async function homePage(): Promise<PageData> {
     title: "PropFirmMarket: Prop Firm Directory & Challenge Rules",
     description:
       "Browse listed prop firm profiles, challenge rule profiles, and practical trading guides on PropFirmMarket.",
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "@id": `${SITE}/#organization`,
+        name: "PropFirmMarket",
+        url: `${SITE}/`,
+        logo: `${SITE}/logo.png`,
+        email: "support@propfirmmarket.in",
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": `${SITE}/#website`,
+        name: "PropFirmMarket",
+        url: `${SITE}/`,
+        inLanguage: "en-IN",
+        description: "Prop firm directory with challenge fees in rupees and rules checked on each firm's own website.",
+        publisher: { "@id": `${SITE}/#organization` },
+      },
+    ],
     body: `<h1>PropFirmMarket – Prop Firm Directory, Challenges &amp; Trading Guides</h1>
 <p>Compare ${firms.length} listed prop trading firms and ${challenges.length} challenge rule profiles: prices in USD and INR, profit targets, drawdown limits, profit splits, payout timing and platforms. Confirm current terms with each firm before you buy.</p>
 <p>${escapeHtml(siteSummary())}</p>
@@ -388,8 +410,10 @@ ${(p.notes ?? []).map((n) => `<p>${escapeHtml(n)}</p>`).join("\n")}`,
     )
     .join("\n");
   const faq = buildFirmFaq(firmName, programs);
+  const compare = getIntlComparisonLinks(programs[0].firmId);
   return `<h2>${escapeHtml(firmName)} challenges and account sizes</h2>
 ${sizeTable(programs)}
+${compare.length ? `<p>${compare.map((l) => link(l.href, `${l.label}: fees and rules side by side`)).join(" · ")}</p>` : ""}
 <h2>${escapeHtml(firmName)} rules by program</h2>
 ${rules}
 <h2>${escapeHtml(firmName)} FAQ</h2>

@@ -9,6 +9,7 @@ import {
   getProgramsByFirmId,
   programRuleFacts,
 } from '@/lib/challengeData';
+import { getIntlComparisonLinks } from '@/lib/guidePages';
 
 /** Account sizes, per-program rules and an FAQ for firms with verified challenge data. */
 export function FirmVerifiedChallenges({ firmId, firmName }: { firmId: number; firmName: string }) {
@@ -28,6 +29,9 @@ export function FirmVerifiedChallenges({ firmId, firmName }: { firmId: number; f
         </p>
         <ChallengeSizeTable programs={programs} compact />
         <Link className="pf-back-link" href="/challenges#sizes">Compare with other firms' account sizes →</Link>
+        {getIntlComparisonLinks(firmId).map((l) => (
+          <p key={l.href}><Link className="pf-back-link" href={l.href}>{l.label}: fees and rules side by side →</Link></p>
+        ))}
       </section>
 
       <section className="pf-detail-panel" aria-labelledby="pf-program-rules-title">
