@@ -5,6 +5,7 @@ import { firms } from "../../../propfirmmarket/src/data/firms";
 import { getFirmSlug } from "../../../propfirmmarket/src/lib/firmService";
 import { guidePages } from "../../../propfirmmarket/src/lib/guidePages";
 import { toolPages } from "../../../propfirmmarket/src/lib/toolPages";
+import { REPORT_PATH } from "../../../propfirmmarket/src/lib/feesReport";
 import { blogGuides } from "../../../propfirmmarket/src/lib/blogGuides";
 import { challengeService } from "../../../propfirmmarket/src/lib/challengeService";
 import { logger } from "../lib/logger.js";
@@ -28,6 +29,7 @@ const STATIC_PAGES = [
   { loc: "/best-prop-firms-india", priority: "0.9", changefreq: "weekly" },
   ...guidePages.map((p) => ({ loc: p.path, priority: p.path.startsWith("/compare/") ? "0.7" : "0.9", changefreq: "weekly" })),
   ...toolPages.map((p) => ({ loc: p.path, priority: "0.9", changefreq: "weekly" })),
+  { loc: REPORT_PATH, priority: "0.8", changefreq: "monthly" },
   { loc: "/blog", priority: "0.8", changefreq: "daily" },
   { loc: "/reviews", priority: "0.5", changefreq: "monthly" },
   { loc: "/about", priority: "0.5", changefreq: "monthly" },

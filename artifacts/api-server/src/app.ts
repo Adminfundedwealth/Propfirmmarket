@@ -8,6 +8,7 @@ import rateLimit from "express-rate-limit";
 import router from "./routes";
 import { renderSitemapXml } from "./routes/sitemap.js";
 import { renderLlmsTxt } from "./lib/llmsTxt.js";
+import { REPORT_CSV_PATH, feesCsv } from "../../propfirmmarket/src/lib/feesReport";
 import { prerender } from "./lib/prerender.js";
 import { logger } from "./lib/logger";
 import { startCronJobs } from "./lib/cron.js";
@@ -116,6 +117,12 @@ app.get("/sitemap.xml", async (_req, res) => {
   res.set("Content-Type", "application/xml");
   res.set("Cache-Control", "public, max-age=3600, s-maxage=3600");
   res.send(await renderSitemapXml());
+});
+app.get(REPORT_CSV_PATH, (_req, res) => {
+  res.set("Content-Type", "text/csv; charset=utf-8");
+  res.set("Content-Disposition", 'inline; filename="prop-firm-fees-india.csv"');
+  res.set("Cache-Control", "public, max-age=3600, s-maxage=3600");
+  res.send(feesCsv());
 });
 app.get("/llms.txt", (_req, res) => {
   res.set("Content-Type", "text/plain; charset=utf-8");

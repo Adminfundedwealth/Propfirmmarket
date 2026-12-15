@@ -60,6 +60,7 @@ import {
   type GuideSection,
 } from "../../../propfirmmarket/src/lib/guidePages";
 import { FINDER_PATH, POSITION_PATH, getToolPage, type ToolPage } from "../../../propfirmmarket/src/lib/toolPages";
+import { REPORT_CSV_PATH, REPORT_PATH, buildFeesReport } from "../../../propfirmmarket/src/lib/feesReport";
 import { directorySummary, getAboutPage, siteSummary } from "../../../propfirmmarket/src/lib/siteFacts";
 import { RBI_ALERT_LIST_URL, getRbiWarning } from "../../../propfirmmarket/src/lib/rbiAlert";
 import { BLOG_INTRO, BLOG_START_LINKS, BLOG_TITLE, FIRM_CHECKLIST, TRUST_CHECKS, getFeatureLabels, getFirmAboutParagraphs } from "../../../propfirmmarket/src/lib/firmContent";
@@ -510,6 +511,30 @@ ${paragraphs(s.paragraphs ?? [])}${table}${s.items ? bullets(s.items) : ""}${
   }</section>`;
 }
 
+function reportPage(): PageData {
+  const page = buildFeesReport();
+  const base = guidePage(page);
+  return {
+    ...base,
+    jsonLd: [
+      breadcrumb([["Home", "/"], [page.label, page.path]]),
+      {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        name: page.h1,
+        description: page.description,
+        url: SITE + page.path,
+        isAccessibleForFree: true,
+        creator: { "@type": "Organization", name: "PropFirmMarket", url: SITE },
+        spatialCoverage: "India",
+        variableMeasured: ["Challenge fee", "Account size", "Profit target", "Daily loss limit", "Maximum loss limit", "Profit split"],
+        distribution: [{ "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: SITE + REPORT_CSV_PATH }],
+      },
+      faqJsonLd(page.faq),
+    ],
+  };
+}
+
 function toolPage(page: ToolPage): PageData {
   const base = guidePage(page);
   return {
@@ -836,6 +861,7 @@ async function resolvePage(pathname: string): Promise<PageData> {
   if (decoded === "/compare/challenges") return { ...comparePage(), path: "/compare/challenges", title: "Compare Prop Firm Challenges Side by Side | PropFirmMarket" };
   const guide = getGuidePage(decoded);
   if (guide) return guidePage(guide);
+  if (decoded === REPORT_PATH) return reportPage();
   const tool = getToolPage(decoded);
   if (tool) return toolPage(tool);
   const info = INFO_PAGE_BY_PATH.get(decoded);

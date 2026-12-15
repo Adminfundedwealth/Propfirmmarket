@@ -50,6 +50,7 @@ export function Footer({ onNavTo, onOpenAI }: Props) {
             <li><a href="/prop-firm-finder">Firm Finder</a></li>
             <li><a href="/position-size-calculator">Position Size Calculator</a></li>
             <li><a href="/drawdown-calculator">Drawdown Calculator</a></li>
+            <li><a href="/prop-firm-fees-india-report">Fees Report</a></li>
             <li><a onClick={() => onNavTo('news')}>News</a></li>
             <li><a onClick={() => onNavTo('giveaway')}>Giveaways</a></li>
             <li><a href="/contact">Contact</a></li>

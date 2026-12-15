@@ -38,6 +38,7 @@ import { IndiaPropFirmsPage } from './pages/IndiaPropFirmsPage';
 import { GuidePage } from './pages/GuidePage';
 import { guidePages } from './lib/guidePages';
 import { toolPages } from './lib/toolPages';
+import { REPORT_PATH, buildFeesReport } from './lib/feesReport';
 import { DrawdownTool, FinderTool, PositionSizeTool } from './components/TradeTools';
 import { FirmDirectoryPage } from './pages/FirmDirectoryPage';
 import { FirmDetailPage } from './pages/FirmDetailPage';
@@ -192,6 +193,7 @@ function App() {
         <Route path={PUBLIC_SITE_PATHS.challenges} component={ChallengeDirectoryPage} />
         <Route path={PUBLIC_SITE_PATHS.compareChallenges} component={ChallengeSizeComparePage} />
         {guidePages.map((page) => <Route key={page.path} path={page.path}><GuidePage page={page} /></Route>)}
+        <Route path={REPORT_PATH}><GuidePage page={buildFeesReport()} /></Route>
         {toolPages.map((page) => {
           const Tool = TOOLS[page.tool];
           return <Route key={page.path} path={page.path}><GuidePage page={page}><Tool /></GuidePage></Route>;

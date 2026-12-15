@@ -10,6 +10,7 @@ import { INDIA_DESCRIPTION, INDIA_PATH, INDIA_TITLE } from "../../../propfirmmar
 import { guidePages } from "../../../propfirmmarket/src/lib/guidePages";
 import { toolPages } from "../../../propfirmmarket/src/lib/toolPages";
 import { blogGuides } from "../../../propfirmmarket/src/lib/blogGuides";
+import { buildFeesReport, REPORT_CSV_PATH } from "../../../propfirmmarket/src/lib/feesReport";
 import { getSiteFacts, siteSummary } from "../../../propfirmmarket/src/lib/siteFacts";
 
 const SITE = "https://propfirmmarket.in";
@@ -43,6 +44,10 @@ export function renderLlmsTxt(): string {
     item(CHEAPEST_PATH, CHEAPEST_TITLE, CHEAPEST_DESCRIPTION),
     item("/challenges", "Prop firm challenges compared", `${facts.sizeCount} account sizes from ${facts.firmCount} firms, with profit targets, loss limits and fees.`),
     ...guidePages.filter((p) => !p.path.startsWith("/compare/")).map((p) => item(p.path, p.title, p.description)),
+    "",
+    "## Data",
+    (() => { const r = buildFeesReport(); return item(r.path, r.title, r.description); })(),
+    item(REPORT_CSV_PATH, "Prop firm fees in India (CSV)", "Every checked account: firm, fee, account size, loss limits, split, source URL and date checked."),
     "",
     "## Free tools",
     ...toolPages.map((p) => item(p.path, p.title, p.description)),
