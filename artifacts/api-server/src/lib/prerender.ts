@@ -60,6 +60,7 @@ import {
   type GuideSection,
 } from "../../../propfirmmarket/src/lib/guidePages";
 import { FINDER_PATH, POSITION_PATH, getToolPage, type ToolPage } from "../../../propfirmmarket/src/lib/toolPages";
+import { directorySummary, getAboutPage, siteSummary } from "../../../propfirmmarket/src/lib/siteFacts";
 import { RBI_ALERT_LIST_URL, getRbiWarning } from "../../../propfirmmarket/src/lib/rbiAlert";
 import { BLOG_INTRO, BLOG_START_LINKS, BLOG_TITLE, FIRM_CHECKLIST, TRUST_CHECKS, getFeatureLabels, getFirmAboutParagraphs } from "../../../propfirmmarket/src/lib/firmContent";
 import {
@@ -336,6 +337,7 @@ async function homePage(): Promise<PageData> {
       "Browse listed prop firm profiles, challenge rule profiles, and practical trading guides on PropFirmMarket.",
     body: `<h1>PropFirmMarket – Prop Firm Directory, Challenges &amp; Trading Guides</h1>
 <p>Compare ${firms.length} listed prop trading firms and ${challenges.length} challenge rule profiles: prices in USD and INR, profit targets, drawdown limits, profit splits, payout timing and platforms. Confirm current terms with each firm before you buy.</p>
+<p>${escapeHtml(siteSummary())}</p>
 <section><h2>Listed prop firms</h2>${firmListItems(firms.slice(0, 30))}<p>${link("/firms", `See all ${firms.length} prop firms`)}</p></section>
 <section><h2>Challenge rule profiles</h2>${challengeListItems(challenges.slice(0, 12))}<p>${link("/challenges", "Browse all challenge rules")} · ${link(CHEAPEST_PATH, "Cheapest prop firms")} · ${link(INDIA_PATH, "Best prop firms in India")}</p></section>
 ${blogs.length ? `<section><h2>Latest trading guides</h2>${blogListItems(blogs)}<p>${link("/blog", "Read all guides")}</p></section>` : ""}`,
@@ -351,7 +353,7 @@ function firmsPage(): PageData {
       "Browse the PropFirmMarket firm directory. Search and filter listed firms by market, challenge type, platform and price.",
     jsonLd: [breadcrumb([["Home", "/"], ["Prop firms", "/firms"]])],
     body: `<h1>Prop Trading Firm Directory</h1>
-<p>${firms.length} listed prop firms with market, challenge type, listed price and profit split.</p>
+<p>${firms.length} listed prop firms with market, challenge type, listed price and profit split. ${escapeHtml(directorySummary())}</p>
 ${firmListItems(firms)}`,
   };
 }
@@ -801,7 +803,7 @@ ${sections.join("\n")}`,
   };
 }
 
-const INFO_PAGE_BY_PATH = new Map(INFO_PAGE_LINKS.map((key) => [INFO_PAGES[key].path, INFO_PAGES[key]]));
+const INFO_PAGE_BY_PATH = new Map(INFO_PAGE_LINKS.map((key) => [INFO_PAGES[key].path, key === "about" ? getAboutPage() : INFO_PAGES[key]]));
 
 function notFoundPage(path: string): PageData {
   return {

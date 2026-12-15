@@ -8,6 +8,7 @@ import { PublicSiteHeader } from '@/components/PublicSiteHeader';
 import { analytics } from '@/lib/analytics';
 import { firmService, hasListedPromoCode } from '@/lib/firmService';
 import { AFFILIATE_DISCLOSURE } from '@/lib/sitePages';
+import { directorySummary } from '@/lib/siteFacts';
 
 type LoadState = 'loading' | 'ready' | 'error';
 type PriceRange = '' | 'under5k' | '5k-15k' | 'over15k';
@@ -139,7 +140,7 @@ export function FirmDirectoryPage() {
         <section className="pf-directory-intro" aria-labelledby="pf-directory-title">
           <p className="pf-eyebrow">PUBLIC FIRM DIRECTORY</p>
           <h1 id="pf-directory-title">Prop firm directory</h1>
-          <p>Explore the firms currently listed on PropFirmMarket. Narrow the list by the details available in each record.</p>
+          <p>{directorySummary()}</p>
           <div className="pf-directory-count" aria-live="polite">
             {loadState === 'ready' ? `${firms.length} firms listed` : loadState === 'loading' ? 'Loading firms…' : 'Firm list unavailable'}
           </div>

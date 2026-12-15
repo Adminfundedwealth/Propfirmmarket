@@ -48,6 +48,7 @@ import { ContactPage } from './pages/ContactPage';
 import { AdvertisePage } from './pages/AdvertisePage';
 import { InfoContentPage } from './components/InfoPageLayout';
 import { INFO_PAGES } from './lib/sitePages';
+import { getAboutPage } from './lib/siteFacts';
 import { CookieConsent, CookieSettingsLink } from './components/CookieConsent';
 import { PUBLIC_SITE_PATHS } from './lib/publicSite';
 import { getUser, createGuestUser, hasSeenWelcome, markWelcomeSeen, CURRENT_PLATFORM, SUBDOMAIN_SECTIONS } from './utils/ecosystem';
@@ -199,7 +200,7 @@ function App() {
         <Route path={PUBLIC_SITE_PATHS.cheapestFirms} component={CheapestPropFirmsPage} />
         <Route path={PUBLIC_SITE_PATHS.indiaFirms} component={IndiaPropFirmsPage} />
         <Route path={PUBLIC_SITE_PATHS.reviews} component={ReviewsPolicyPage} />
-        <Route path={PUBLIC_SITE_PATHS.about}><InfoContentPage page={INFO_PAGES.about} /></Route>
+        <Route path={PUBLIC_SITE_PATHS.about}><InfoContentPage page={getAboutPage()} /></Route>
         <Route path={PUBLIC_SITE_PATHS.contact} component={ContactPage} />
         <Route path={PUBLIC_SITE_PATHS.advertise} component={AdvertisePage} />
         <Route path={PUBLIC_SITE_PATHS.privacy}>

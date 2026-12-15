@@ -7,6 +7,7 @@ import pinoHttp from "pino-http";
 import rateLimit from "express-rate-limit";
 import router from "./routes";
 import { renderSitemapXml } from "./routes/sitemap.js";
+import { renderLlmsTxt } from "./lib/llmsTxt.js";
 import { prerender } from "./lib/prerender.js";
 import { logger } from "./lib/logger";
 import { startCronJobs } from "./lib/cron.js";
@@ -115,6 +116,11 @@ app.get("/sitemap.xml", async (_req, res) => {
   res.set("Content-Type", "application/xml");
   res.set("Cache-Control", "public, max-age=3600, s-maxage=3600");
   res.send(await renderSitemapXml());
+});
+app.get("/llms.txt", (_req, res) => {
+  res.set("Content-Type", "text/plain; charset=utf-8");
+  res.set("Cache-Control", "public, max-age=3600, s-maxage=3600");
+  res.send(renderLlmsTxt());
 });
 app.use(express.static(publicDirectory, { index: false }));
 app.use((req, res, next) => {

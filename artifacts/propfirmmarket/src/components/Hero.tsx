@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { firms } from '../data/firms';
+import { siteSummary } from '../lib/siteFacts';
 import { GlobeBackground } from './GlobeBackground';
 
 interface Props {
@@ -214,7 +215,7 @@ export function Hero({ onNavTo, onOpenAI, onSearch }: Props) {
         <span className="hero-year">2026</span>
       </h1>
       <p className="hero-sub">
-        Compare firm pricing, payout terms, and challenge structures in one place.
+        {siteSummary()}
       </p>
       <HeroSearch onSearch={onSearch} />
       <div className="hero-badges">
