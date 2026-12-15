@@ -1215,4 +1215,56 @@ const blueGuardian: ChallengeProgram[] = [
     consistencyRule: '20%', notes: ['The loss limit follows the highest balance.', ...BG_NOTES] },
 ];
 
-export const verifiedPrograms: ChallengeProgram[] = [...fundedWealth, ...ftmo, ...fundedNext, ...the5ers, ...fundingPips, ...maven, ...fundedSquad, ...sharkFunded, ...funderPro, ...blueGuardian, ...verifiedIndianPrograms];
+// ---------------------------------------------------------------------------
+// E8 Markets (14). Read 2026-12-15 from e8markets.com/compare-simfi-funded-accounts (prices and
+// limits of the default setup for each size) and help.e8markets.com (other rules).
+// Buyers can change the drawdown and payout options at checkout, which changes the price.
+// ---------------------------------------------------------------------------
+const E8_BASE: Base = {
+  firmId: 14,
+  accountCurrency: 'USD',
+  priceCurrency: 'USD',
+  dailyLossBasis: 'of initial balance, from the balance at the start of the day',
+  maxTradingDays: null,
+  profitSplitPct: 80,
+  profitSplitMaxPct: 100,
+  payoutFrequency: null,
+  firstPayoutDays: null,
+  leverage: null,
+  newsTrading: 'restricted',
+  weekendHolding: 'yes',
+  eaAllowed: 'yes',
+  copyTrading: 'restricted',
+  consistencyRule: null,
+  refundableFee: false,
+  platforms: ['MT5', 'TradeLocker', 'cTrader', 'Match-Trader'],
+  availableInIndia: true,
+  sourceUrl: 'https://e8markets.com/compare-simfi-funded-accounts',
+  verifiedAt: BATCH_CHECKED,
+};
+const E8_NOTES = [
+  'Fees and limits are for the default setup of each size. Drawdown and payout options can be changed at checkout, which changes the price.',
+  'One phase only. At least one trade must be closed every 60 days.',
+  'Copy trading only between your own accounts; your own EAs are allowed.',
+  'Fees are refunded only if the account is unused. India is not on its restricted list.',
+];
+const e8Markets: ChallengeProgram[] = [
+  { ...E8_BASE, id: 'e8-one', program: 'E8 One', stepType: '1step',
+    sizes: usd([[5, 48], [10, 88], [25, 188], [50, 288], [100, 488], [200, 798], [400, 1598], [500, 1998]]),
+    profitTargets: [9], dailyLossPct: 4, maxLossPct: 6, maxLossType: 'eod_trailing', minTradingDays: null,
+    consistencyRule: 'Once funded, no single day can be more than 40% of total profit',
+    notes: ['The loss limit rises with the highest closed balance and locks at the starting balance.', 'News: no trading 5 minutes either side of high-impact news once funded.', ...E8_NOTES] },
+  { ...E8_BASE, id: 'e8-pro', program: 'E8 Pro', stepType: '1step',
+    sizes: usd([[5, 28], [10, 59], [25, 138], [50, 218], [100, 468], [200, 949], [400, 1999], [500, 2469]]),
+    profitTargets: [6], dailyLossPct: 2.5, maxLossPct: 6, maxLossType: 'static', minTradingDays: null,
+    payoutFrequency: 'Daily, minimum 1% of the account', newsTrading: 'yes',
+    notes: ['Once funded, only 2% of the account per day counts as profit, and half of the profit stays in the account as a buffer.', ...E8_NOTES] },
+  { ...E8_BASE, id: 'e8-classic', program: 'E8 Classic', stepType: '1step',
+    sizes: usd([[2, 29], [5, 59], [10, 119], [25, 229], [50, 449]]),
+    profitTargets: [8], dailyLossPct: 2, dailyLossBasis: 'of initial balance, from the higher of balance or equity at the start of the day',
+    maxLossPct: 5, maxLossType: 'static', minTradingDays: null, profitSplitMaxPct: 90,
+    payoutFrequency: 'Daily, minimum $100 profit',
+    notes: ['Once funded, only 40% of profit made within 5 minutes of high-impact news counts.', ...E8_NOTES] },
+];
+
+export const verifiedPrograms: ChallengeProgram[] = [...fundedWealth, ...ftmo, ...fundedNext, ...the5ers, ...fundingPips, ...maven, ...fundedSquad, ...sharkFunded, ...funderPro, ...blueGuardian, ...e8Markets, ...verifiedIndianPrograms];

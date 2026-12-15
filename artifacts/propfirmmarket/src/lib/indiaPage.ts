@@ -28,6 +28,13 @@ interface IndiaFacts {
 
 const INDIA_FACTS: IndiaFacts[] = [
   {
+    firmId: 14,
+    markets: 'Forex, CFDs and crypto (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://help.e8markets.com/en/',
+  },
+  {
     firmId: 72,
     markets: 'Forex and CFDs (simulated)',
     payWith: 'UPI, Google Pay, Apple Pay, PayPal, cards, crypto',
