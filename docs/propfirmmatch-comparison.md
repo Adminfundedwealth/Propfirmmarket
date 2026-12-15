@@ -156,17 +156,17 @@ Priority: **P1** = do first (biggest effect), **P2** = next, **P3** = later.
 
 ## 3. The 10 to do first
 
-| # | Point | Who |
-|---|---|---|
-| 1 | Send the firm emails (1) | You |
-| 2 | Make http:// redirect permanent in Coolify (72) | You |
-| 3 | Rebuild the India page for "best prop firm in india" (13) | Claude |
-| 4 | Point "cheapest prop firm" to the cheapest page (14) | Claude |
-| 5 | Homepage structured data (73) | Claude |
-| 6 | Google India questions on our pages (15, 16, 40) | Claude |
-| 7 | Compare pages for popular pairs (51, 86) | Claude |
-| 8 | Filters on /challenges (52) | Claude |
-| 9 | 14 more international firms (26, 27) | Claude |
-| 10 | Pitch the fees report (2) and the "Cite this data" box (3) | You + Claude |
+| # | Point | Who | Status |
+|---|---|---|---|
+| 1 | Send the firm emails (1) | You | Waiting |
+| 2 | Make http:// redirect permanent in Coolify (72) | You | Waiting |
+| 3 | Rebuild the India page for "best prop firm in india" (13) | Claude | Done 16 Dec: quick answer and "top 3" FAQ |
+| 4 | Point "cheapest prop firm" to the cheapest page (14) | Claude | Done 16 Dec: direct answer, cost and free-firm FAQs |
+| 5 | Homepage structured data (73) | Claude | Done 16 Dec: Organization and WebSite |
+| 6 | Google India questions on our pages (15, 16, 40) | Claude | Done 16 Dec: "Is X legit?", "Does X pay out?", "top 3 in India" |
+| 7 | Compare pages for popular pairs (51, 86) | Claude | Done 16 Dec: 7 international pairs, linked from firm pages |
+| 8 | Filters on /challenges (52) | Claude | Done 16 Dec: daily loss, split and refund filters added |
+| 9 | 14 more international firms (26, 27) | Claude | 6 of 20 done |
+| 10 | Pitch the fees report (2) and the "Cite this data" box (3) | You + Claude | Drafts ready |
 
 Rules that stay: no bought links, no fake reviews, no paid articles passed off as news, FundedWealth keeps the "Promoted" label and is never called our firm.

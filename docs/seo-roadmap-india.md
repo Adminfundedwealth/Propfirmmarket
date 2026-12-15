@@ -53,12 +53,12 @@ FundedNext coupon searches (720) are skipped: we don't promote firms on the RBI 
 ## 4. The plan
 
 ### Phase 1: Get found and measured (week 1)
-- [ ] Request indexing for the India, Cheapest, Challenges and Blog pages
-- [ ] Send all pages to Bing through IndexNow, which other search engines also use
+- [x] Request indexing for the India, Cheapest, Challenges and Blog pages
+- [x] Send all pages to Bing through IndexNow, which other search engines also use
 - [x] Turn on Google Analytics page views
-- [ ] Check that clicks to firms, comparisons and tool use arrive in Google Analytics
-- [ ] Rewrite firm page titles, e.g. "PropaTrade Review 2026: Fees, Rules and Payouts"
-- [ ] Link the India and Cheapest pages from the main menu and every Indian firm page
+- [x] Check that clicks to firms, comparisons and tool use arrive in Google Analytics
+- [x] Rewrite firm page titles, e.g. "PropaTrade Review 2026: Fees, Rules and Payouts"
+- [x] Link the India and Cheapest pages from the main menu and every Indian firm page
 - [ ] Make `http://` links redirect permanently (today it is a temporary redirect)
 - [ ] Compress the 4 large images and check mobile speed
 
