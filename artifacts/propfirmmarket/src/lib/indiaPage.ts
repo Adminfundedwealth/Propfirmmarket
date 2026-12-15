@@ -28,6 +28,34 @@ interface IndiaFacts {
 
 const INDIA_FACTS: IndiaFacts[] = [
   {
+    firmId: 72,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'UPI, Google Pay, Apple Pay, PayPal, cards, crypto',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://fundedsquad.com/1-step',
+  },
+  {
+    firmId: 70,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://sharkfunded.com/',
+  },
+  {
+    firmId: 7,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Cards, PayPal, Klarna, Skrill, crypto',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://funderpro.com/checkout/?mode=challenge',
+  },
+  {
+    firmId: 13,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://blueguardian.com/',
+  },
+  {
     firmId: 41,
     markets: 'Forex and CFDs (simulated)',
     payWith: 'Not confirmed',

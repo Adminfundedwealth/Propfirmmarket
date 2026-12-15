@@ -107,7 +107,7 @@ For a new site this is likely to be the slowest part.
 - [x] No bought links, fake reviews or paid articles passed off as news (written into the outreach rules)
 
 ### Phase 7: Grow beyond India (month 3 onwards)
-- [ ] Reviews and size-by-size data for the next 20 international firms (1 of 20 done: Maven Trading, 15 Dec 2026. FundedSquad, SharkFunded, Funder Pro and Blue Guardian load prices with scripts, and E8 Markets blocks automated reading, so these need a browser check)
+- [ ] Reviews and size-by-size data for the next 20 international firms (5 of 20 done on 15 Dec 2026: Maven Trading, FundedSquad, SharkFunded, Funder Pro, Blue Guardian. E8 Markets prices change with options you pick, so it needs a decision on which setup to list)
 - [ ] Futures, crypto, instant funding and one-step list pages
 - [ ] Confirmed coupon codes, managed from the backend
 

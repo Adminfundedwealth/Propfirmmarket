@@ -1009,4 +1009,210 @@ const maven: ChallengeProgram[] = [
   },
 ];
 
-export const verifiedPrograms: ChallengeProgram[] = [...fundedWealth, ...ftmo, ...fundedNext, ...the5ers, ...fundingPips, ...maven, ...verifiedIndianPrograms];
+// ---------------------------------------------------------------------------
+// FundedSquad (72), SharkFunded (70), Funder Pro (7), Blue Guardian (13).
+// Prices were read in a browser on 2026-12-15 by picking each account size, since the
+// pages load them with scripts. All four show a standing discount code; the price here is
+// the full price shown next to it.
+// ---------------------------------------------------------------------------
+const BATCH_CHECKED = '2026-12-15';
+const K = 1000;
+const usd = (pairs: [number, number][]) => pairs.map(([size, price]) => ({ accountSize: size * K, price }));
+type Base = Omit<ChallengeProgram, 'id' | 'program' | 'stepType' | 'sizes' | 'profitTargets' | 'dailyLossPct' | 'maxLossPct' | 'maxLossType' | 'minTradingDays'>;
+
+const FS_BASE: Base = {
+  firmId: 72,
+  accountCurrency: 'USD',
+  priceCurrency: 'USD',
+  maxTradingDays: null,
+  profitSplitPct: null,
+  profitSplitMaxPct: 100,
+  payoutFrequency: null,
+  firstPayoutDays: null,
+  leverage: null,
+  newsTrading: 'unknown',
+  weekendHolding: 'unknown',
+  eaAllowed: 'yes',
+  copyTrading: 'unknown',
+  consistencyRule: null,
+  refundableFee: true,
+  refundTiming: 'with the third payout',
+  platforms: ['MT5', 'cTrader'],
+  availableInIndia: true,
+  sourceUrl: 'https://fundedsquad.com/1-step',
+  verifiedAt: BATCH_CHECKED,
+};
+const FS_NOTES = [
+  'The split is advertised as "up to 100%"; the starting split is not stated.',
+  'Rewards are processed within 48 hours. India is not on its restricted list, and it takes UPI.',
+];
+const fundedSquad: ChallengeProgram[] = [
+  { ...FS_BASE, id: 'fundedsquad-1step-lite', program: '1 Step Lite', stepType: '1step',
+    sizes: usd([[5, 89], [10, 139], [25, 289], [50, 469], [100, 729], [200, 1299]]),
+    profitTargets: [8], dailyLossPct: 3, maxLossPct: 7, maxLossType: 'static', minTradingDays: null,
+    leverage: '1:100', payoutFrequency: 'On demand (paid add-on)', notes: FS_NOTES },
+  { ...FS_BASE, id: 'fundedsquad-1step-flex', program: '1 Step Flex', stepType: '1step',
+    sizes: usd([[5, 89], [10, 139], [25, 319], [50, 519], [100, 799], [200, 1399]]),
+    profitTargets: [9], dailyLossPct: 3, maxLossPct: 10, maxLossType: 'static', minTradingDays: 3,
+    leverage: '1:50', payoutFrequency: 'Every 2 weeks',
+    notes: ['Pays a 20% share of the challenge-phase profit with the first reward.', ...FS_NOTES] },
+  { ...FS_BASE, id: 'fundedsquad-2step-lite', program: '2 Step Lite', stepType: '2step', sourceUrl: 'https://fundedsquad.com/2-step',
+    sizes: usd([[5, 79], [10, 129], [25, 279], [50, 399], [100, 649], [200, 1199]]),
+    profitTargets: [6, 6], dailyLossPct: 4, maxLossPct: 8, maxLossType: 'static', minTradingDays: null,
+    leverage: '1:100', payoutFrequency: 'Weekly (paid add-on)', notes: FS_NOTES },
+  { ...FS_BASE, id: 'fundedsquad-2step-flex', program: '2 Step Flex', stepType: '2step', sourceUrl: 'https://fundedsquad.com/2-step',
+    sizes: usd([[5, 79], [10, 129], [25, 309], [50, 449], [100, 719], [200, 1299]]),
+    profitTargets: [8, 6], dailyLossPct: 4, maxLossPct: 12, maxLossType: 'static', minTradingDays: 3,
+    leverage: '1:100', payoutFrequency: 'Every 2 weeks',
+    notes: ['Pays a 20% share of the challenge-phase profit with the first reward.', ...FS_NOTES] },
+  { ...FS_BASE, id: 'fundedsquad-instant-lite', program: 'Instant Lite', stepType: 'instant', sourceUrl: 'https://fundedsquad.com/instant',
+    sizes: usd([[2.5, 69], [5, 119], [10, 219], [25, 479], [50, 779], [100, 1299], [200, 2399]]),
+    profitTargets: [], dailyLossPct: 3, maxLossPct: 6, maxLossType: 'trailing', minTradingDays: 5,
+    leverage: '1:50', payoutFrequency: 'On demand, no minimum', weekendHolding: 'restricted', refundableFee: false, refundTiming: undefined,
+    notes: ['Holding over the weekend is a paid add-on.', ...FS_NOTES] },
+  { ...FS_BASE, id: 'fundedsquad-instant-flex', program: 'Instant Flex', stepType: 'instant', sourceUrl: 'https://fundedsquad.com/instant',
+    sizes: usd([[2.5, 69], [5, 119], [10, 219], [25, 479], [50, 779], [100, 1299], [200, 2399]]),
+    profitTargets: [], dailyLossPct: 3, maxLossPct: 5, maxLossType: 'static', minTradingDays: 4, profitSplitMaxPct: 90,
+    leverage: '1:50', payoutFrequency: 'On demand', newsTrading: 'restricted', weekendHolding: 'restricted', refundableFee: false, refundTiming: undefined,
+    notes: ['News trading and weekend holding are paid add-ons.', ...FS_NOTES] },
+];
+
+const SF_BASE: Base = {
+  firmId: 70,
+  accountCurrency: 'USD',
+  priceCurrency: 'USD',
+  maxTradingDays: null,
+  profitSplitPct: null,
+  profitSplitMaxPct: null,
+  payoutFrequency: null,
+  firstPayoutDays: null,
+  leverage: null,
+  newsTrading: 'restricted',
+  weekendHolding: 'yes',
+  eaAllowed: 'unknown',
+  copyTrading: 'unknown',
+  consistencyRule: null,
+  refundableFee: false,
+  platforms: ['MT5'],
+  availableInIndia: true,
+  sourceUrl: 'https://sharkfunded.com/',
+  verifiedAt: BATCH_CHECKED,
+};
+const SF_NOTES = [
+  'Fees are refunded only before your first trade and within 14 days of buying.',
+  'India is not on its prohibited country list (USA, North Korea, Pakistan, Vietnam, UAE and sanctioned countries).',
+];
+const SF_FLOAT = 'An open loss of more than 1% of the account at any time breaks the rules.';
+const sharkFunded: ChallengeProgram[] = [
+  { ...SF_BASE, id: 'sharkfunded-prime-instant', program: 'Prime Instant', stepType: 'instant',
+    sizes: usd([[5, 49], [10, 83], [25, 199], [50, 350], [100, 487]]),
+    profitTargets: [], dailyLossPct: 4, maxLossPct: 7, maxLossType: null, minTradingDays: null,
+    leverage: '1:30', payoutFrequency: 'Weekly', newsTrading: 'no',
+    consistencyRule: 'Has a consistency rule; the pricing page does not give its wording',
+    notes: [SF_FLOAT, ...SF_NOTES] },
+  { ...SF_BASE, id: 'sharkfunded-prime-2step', program: 'Prime 2 Step', stepType: '2step',
+    sizes: usd([[5, 39], [10, 70], [25, 170], [50, 356], [100, 641]]),
+    profitTargets: [9, 6], dailyLossPct: 4, maxLossPct: 10, maxLossType: null, minTradingDays: null,
+    payoutFrequency: 'Daily',
+    notes: ['The maximum loss is 10% in the challenge and 7% once funded.', 'News trading is allowed in the challenge only.', SF_FLOAT, ...SF_NOTES] },
+  { ...SF_BASE, id: 'sharkfunded-lite-1step', program: 'Lite 1 Step', stepType: '1step',
+    sizes: usd([[5, 34], [10, 63], [25, 141], [50, 299], [100, 570]]),
+    profitTargets: [9], dailyLossPct: 3, maxLossPct: 6, maxLossType: null, minTradingDays: null,
+    profitSplitPct: 80, payoutFrequency: 'Weekly',
+    notes: ['News trading is allowed in the challenge only.', ...SF_NOTES] },
+  { ...SF_BASE, id: 'sharkfunded-lite-2step', program: 'Lite 2 Step', stepType: '2step',
+    sizes: usd([[5, 24], [10, 47], [25, 113], [50, 213], [100, 356]]),
+    profitTargets: [6, 6], dailyLossPct: 3, maxLossPct: 6, maxLossType: null, minTradingDays: null,
+    payoutFrequency: 'Weekly',
+    notes: ['News trading is allowed in the challenge only.', SF_FLOAT, ...SF_NOTES] },
+];
+
+const FP_BASE: Base = {
+  firmId: 7,
+  accountCurrency: 'USD',
+  priceCurrency: 'USD',
+  dailyLossBasis: 'of balance at the start of the day (5 pm New York)',
+  maxTradingDays: null,
+  profitSplitPct: 80,
+  profitSplitMaxPct: 90,
+  payoutFrequency: 'Every 2 weeks, minimum $100',
+  firstPayoutDays: null,
+  leverage: null,
+  newsTrading: 'yes',
+  weekendHolding: 'restricted',
+  eaAllowed: 'yes',
+  copyTrading: 'unknown',
+  consistencyRule: null,
+  refundableFee: true,
+  refundTiming: 'with the first payout',
+  platforms: ['MT5', 'cTrader', 'TradeLocker'],
+  availableInIndia: true,
+  sourceUrl: 'https://funderpro.com/checkout/?mode=challenge',
+  verifiedAt: BATCH_CHECKED,
+};
+const FP_SIZES = [5, 10, 25, 50, 100, 150, 200];
+const FPRO_NOTES = [
+  'The 90% split, a first payout after 7 days and weekend holding are paid add-ons.',
+  'India is not on its list of countries it cannot serve.',
+];
+const funderPro: ChallengeProgram[] = [
+  { ...FP_BASE, id: 'funderpro-1phase', program: 'One Phase', stepType: '1step',
+    sizes: usd(FP_SIZES.map((s, i): [number, number] => [s, [69, 109, 219, 319, 539, 799, 989][i]])),
+    profitTargets: [10], dailyLossPct: 3, maxLossPct: 6, maxLossType: 'static', minTradingDays: 1,
+    leverage: '1:50 forex, 1:10 metals, oil and indices', consistencyRule: '40% (the checkout gives the figure only)', notes: FPRO_NOTES },
+  { ...FP_BASE, id: 'funderpro-classic', program: 'Classic (2 Phase)', stepType: '2step',
+    sizes: usd(FP_SIZES.map((s, i): [number, number] => [s, [69, 109, 219, 319, 539, 799, 989][i]])),
+    profitTargets: [10, 5], dailyLossPct: 5, maxLossPct: 10, maxLossType: 'static', minTradingDays: 4,
+    leverage: '1:100 forex, 1:30 metals, oil and indices', notes: ['The fee is taken with the first payout.', ...FPRO_NOTES] },
+  { ...FP_BASE, id: 'funderpro-instant', program: 'Instant', stepType: 'instant', sourceUrl: 'https://funderpro.com/checkout/?mode=instant',
+    sizes: usd([[5, 79], [10, 169], [25, 339], [50, 499], [100, 799]]),
+    profitTargets: [], dailyLossPct: 3, maxLossPct: 6, maxLossType: 'trailing', minTradingDays: null,
+    leverage: '1:30', consistencyRule: '15% (the checkout gives the figure only)', refundableFee: false, refundTiming: undefined, notes: FPRO_NOTES },
+];
+
+const BG_BASE: Base = {
+  firmId: 13,
+  accountCurrency: 'USD',
+  priceCurrency: 'USD',
+  maxTradingDays: null,
+  profitSplitPct: 85,
+  profitSplitMaxPct: 90,
+  payoutFrequency: 'Every 14 days (7 with a paid add-on); minimum $100 in crypto',
+  firstPayoutDays: 14,
+  leverage: '1:50 forex, 1:10 indices and commodities',
+  newsTrading: 'restricted',
+  weekendHolding: 'yes',
+  eaAllowed: 'yes',
+  copyTrading: 'restricted',
+  consistencyRule: null,
+  refundableFee: null,
+  platforms: [],
+  availableInIndia: true,
+  sourceUrl: 'https://blueguardian.com/faq/collections/19810140-cfd-plans',
+  verifiedAt: BATCH_CHECKED,
+};
+const BG_NOTES = [
+  'Prices are the crossed-out full price; the site shows them with a 40% code applied.',
+  'Once funded, a 2% open loss closes all trades and cuts the split to 50%; a second time ends the account.',
+  'India is not on its restricted country list.',
+];
+const BG_DAILY = 'of the starting balance, from the higher of balance or equity at 5 pm New York';
+const blueGuardian: ChallengeProgram[] = [
+  { ...BG_BASE, id: 'blueguardian-1step', program: '1 Step Standard', stepType: '1step',
+    sourceUrl: 'https://blueguardian.com/faq/articles/18426782-1-step-standard-rules',
+    sizes: usd([[5, 46.67], [10, 77], [25, 156.33], [50, 233.33], [100, 464.33], [200, 858.67]]),
+    profitTargets: [9], dailyLossPct: 4, dailyLossBasis: BG_DAILY, maxLossPct: 6, maxLossType: 'eod_trailing', minTradingDays: 3,
+    notes: ['The loss limit trails the highest closed balance and locks at the starting balance once 6% up.', 'Needs 3 days with at least 0.5% profit, in the challenge and in every payout cycle.', 'No trading 5 minutes either side of high-impact news once funded.', ...BG_NOTES] },
+  { ...BG_BASE, id: 'blueguardian-2step', program: '2 Step Standard', stepType: '2step',
+    sourceUrl: 'https://blueguardian.com/faq/articles/18426783-2-step-standard-rules',
+    sizes: usd([[5, 37.33], [10, 87.5], [25, 179.67], [50, 270.67], [100, 540.17], [200, 1085]]),
+    profitTargets: [8, 4], dailyLossPct: 4, dailyLossBasis: BG_DAILY, maxLossPct: 8, maxLossType: 'static', minTradingDays: 3,
+    notes: ['Needs 3 days with at least 0.5% profit.', 'No trading 5 minutes either side of high-impact news once funded.', ...BG_NOTES] },
+  { ...BG_BASE, id: 'blueguardian-instant', program: 'Instant Standard', stepType: 'instant', sourceUrl: 'https://blueguardian.com/',
+    sizes: usd([[5, 84], [10, 116.67], [25, 242.67], [50, 378], [100, 726.83], [200, 1213.33], [400, 2566.67]]),
+    profitTargets: [], dailyLossPct: 3, dailyLossBasis: 'of the day\'s starting balance', maxLossPct: 6, maxLossType: 'trailing', minTradingDays: null,
+    profitSplitPct: null, payoutFrequency: 'On demand', firstPayoutDays: null, leverage: '1:30', newsTrading: 'no', copyTrading: 'yes',
+    consistencyRule: '20%', notes: ['The loss limit follows the highest balance.', ...BG_NOTES] },
+];
+
+export const verifiedPrograms: ChallengeProgram[] = [...fundedWealth, ...ftmo, ...fundedNext, ...the5ers, ...fundingPips, ...maven, ...fundedSquad, ...sharkFunded, ...funderPro, ...blueGuardian, ...verifiedIndianPrograms];
