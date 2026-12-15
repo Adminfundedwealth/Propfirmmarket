@@ -92,7 +92,7 @@ FundedNext coupon searches (720) are skipped: we don't promote firms on the RBI 
 Covers Google AI Overviews, ChatGPT, Gemini, Perplexity, Copilot and Claude.
 - [x] Start every key page with a 2-3 sentence direct answer that includes the number and the date checked
 - [x] Keep facts in tables and plain text, with a link to the official source
-- [ ] Publish how we check data (done, on /about) and who runs the site (ask the owner for the wording; do not state any link with FundedWealth)
+- [x] Publish how we check data (on /about). Who runs the site: the owner chose to keep "run by the PropFirmMarket team" (2026-12-15)
 - [ ] Verify the site in Bing Webmaster Tools
 - [x] Add `/llms.txt`. It is quick to do, but Google does not use it, so expect little from it
 - [ ] Every month, ask 20 fixed questions in each assistant and record whether we are named (questions and log: `docs/ai-answer-check.md`)
