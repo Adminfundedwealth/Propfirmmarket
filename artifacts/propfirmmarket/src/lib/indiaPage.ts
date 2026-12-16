@@ -28,6 +28,27 @@ interface IndiaFacts {
 
 const INDIA_FACTS: IndiaFacts[] = [
   {
+    firmId: 15,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://fxify.com/faqs/all-faqs/what-are-the-rules-for-the-assessment-account/',
+  },
+  {
+    firmId: 12,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://alphacapitalgroup.uk/product/alpha-one',
+  },
+  {
+    firmId: 19,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://www.goatfundedtrader.com/',
+  },
+  {
     firmId: 14,
     markets: 'Forex, CFDs and crypto (simulated)',
     payWith: 'Not confirmed',
