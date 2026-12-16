@@ -88,6 +88,21 @@ export function FirmDetailPage() {
     });
   }, [state.status, firm, slug]);
   const visitHref = firm ? visitUrl(firm) : '';
+  const trackVisit = (placement: string) => {
+    analytics.track('affiliate_click', {
+      firm: firm?.slug ?? firm?.name,
+      firm_id: firm?.id,
+      firm_slug: slug,
+      destination_type: 'firm_website',
+      placement,
+      page: `/firm/${slug}`,
+    });
+    analytics.track('cta_click', {
+      cta_id: 'view_firm',
+      page: `/firm/${slug}`,
+      destination_type: 'external_website',
+    });
+  };
 
   useEffect(() => {
     if (!firm) {
@@ -239,7 +254,23 @@ export function FirmDetailPage() {
                   {firm.indiaBanned && <p className="pf-caution-note">The current record marks this firm as unavailable in India.</p>}
                 </section>
 
-                <FirmVerifiedChallenges firmId={firm.id} firmName={firm.name} />
+                <FirmVerifiedChallenges
+                  firmId={firm.id}
+                  firmName={firm.name}
+                  visitAction={visitHref ? (
+                    <div className="pf-detail-actions">
+                      <a
+                        className="btn btn-g"
+                        href={visitHref}
+                        target="_blank"
+                        rel={`${OUTBOUND_FIRM_REL} noreferrer`}
+                        onClick={() => trackVisit('firm_fee_table')}
+                      >
+                        Visit {firm.name} website
+                      </a>
+                    </div>
+                  ) : null}
+                />
 
                 <section className="pf-detail-panel" aria-labelledby="pf-rules-title">
                   <h2 id="pf-rules-title">Program notes</h2>
@@ -298,21 +329,7 @@ export function FirmDetailPage() {
                     href={visitHref}
                     target="_blank"
                     rel={`${OUTBOUND_FIRM_REL} noreferrer`}
-                    onClick={() => {
-                      analytics.track('affiliate_click', {
-                        firm: firm?.slug ?? firm?.name,
-                        firm_id: firm?.id,
-                        firm_slug: slug,
-                        destination_type: 'firm_website',
-                        placement: 'firm_detail_cta',
-                        page: `/firm/${slug}`,
-                      });
-                      analytics.track('cta_click', {
-                        cta_id: 'view_firm',
-                        page: `/firm/${slug}`,
-                        destination_type: 'external_website',
-                      });
-                    }}
+                    onClick={() => trackVisit('firm_detail_cta')}
                   >
                     Visit firm website
                   </a>

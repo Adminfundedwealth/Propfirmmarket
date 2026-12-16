@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import { ChallengeSizeTable } from '@/components/ChallengeSizeTable';
 import { useFaqJsonLd } from '@/components/useFaqJsonLd';
@@ -14,7 +14,7 @@ import { GuideSections } from '@/components/GuideSections';
 import { buildFuturesFaq, buildFuturesSections, getFuturesProgramsByFirmId } from '@/lib/futuresData';
 
 /** Account sizes, per-program rules and an FAQ for firms with verified challenge data. */
-export function FirmVerifiedChallenges({ firmId, firmName }: { firmId: number; firmName: string }) {
+export function FirmVerifiedChallenges({ firmId, firmName, visitAction }: { firmId: number; firmName: string; visitAction?: ReactNode }) {
   const programs = useMemo(() => getProgramsByFirmId(firmId), [firmId]);
   const futures = useMemo(() => getFuturesProgramsByFirmId(firmId), [firmId]);
   const faq = useMemo(
@@ -31,6 +31,7 @@ export function FirmVerifiedChallenges({ firmId, firmName }: { firmId: number; f
           <h2 id="pf-futures-title">{firmName} futures accounts and fees</h2>
           <p className="pf-detail-copy">Every account size {firmName} currently sells, read from its official website.</p>
           <GuideSections sections={buildFuturesSections(firmName, futures)} className="pf-program-block" />
+          {visitAction}
         </section>
         <section className="pf-detail-panel" aria-labelledby="pf-faq-title">
           <h2 id="pf-faq-title">{firmName} FAQ</h2>
@@ -52,6 +53,7 @@ export function FirmVerifiedChallenges({ firmId, firmName }: { firmId: number; f
           Every account size {firmName} currently sells, read from its official website. Sort by any column.
         </p>
         <ChallengeSizeTable programs={programs} compact />
+        {visitAction}
         <Link className="pf-back-link" href="/challenges#sizes">Compare with other firms' account sizes →</Link>
         {getIntlComparisonLinks(firmId).map((l) => (
           <p key={l.href}><Link className="pf-back-link" href={l.href}>{l.label}: fees and rules side by side →</Link></p>
