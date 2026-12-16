@@ -72,6 +72,7 @@ export interface GuidePage {
 export const STOCK_MARKET_PATH = '/indian-stock-market-prop-firms';
 export const INSTANT_PATH = '/instant-funding-prop-firms-india';
 export const UPI_PATH = '/prop-firms-accept-upi';
+export const ONE_STEP_PATH = '/one-step-prop-firms';
 
 const checked = formatVerified(PROFILE_CHECKED);
 const firmById = new Map(firms.map((f) => [f.id, f]));
@@ -169,6 +170,7 @@ const BASE_LINKS: SourceLink[] = [
   { label: 'Instant funding prop firms in India', href: INSTANT_PATH },
   { label: 'Prop firms that accept UPI', href: UPI_PATH },
   { label: 'Cheapest prop firms', href: CHEAPEST_PATH },
+  { label: 'One-step prop firms compared', href: ONE_STEP_PATH },
   { label: 'Find a prop firm that suits you', href: '/prop-firm-finder' },
 ];
 const linksExcept = (path: string) => BASE_LINKS.filter((l) => l.href !== path);
@@ -733,6 +735,144 @@ function buildComparisonPage(c: Comparison): GuidePage {
 }
 
 // ---------------------------------------------------------------------------
+// One-step challenges, every checked firm
+// ---------------------------------------------------------------------------
+const median = (values: number[]): number => {
+  const v = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(v.length / 2);
+  return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+};
+
+function buildOneStepPage(): GuidePage {
+  const rows = toRows().filter((r) => r.program.stepType === '1step').sort(byFee);
+  const programRows = rows.filter((row, i) => rows.findIndex((r) => r.program.id === row.program.id) === i);
+  const firmList = [...new Map(rows.map((r) => [r.program.firmId, rowFirm(r)!])).values()];
+  const cheapest = rows[0];
+  const usd = rows.filter((r) => r.program.accountCurrency === 'USD');
+  const hundredK = usd.find((r) => r.size.accountSize === 100000);
+  const listed = firmList.filter((f) => RBI_ALERT_LIST_FIRM_IDS.includes(f.id));
+  const date = formatVerified(rows.map((r) => r.program.verifiedAt).sort().at(-1)!);
+  const alert = (id: number) => (RBI_ALERT_LIST_FIRM_IDS.includes(id) ? ' · On RBI Alert List' : '');
+
+  // Firms that sell both types at $100K: the cheapest of each, side by side.
+  const pairs = firmList.flatMap((firm) => {
+    const one = intlCheapestAt(firm.id, '1step', 100000);
+    const two = intlCheapestAt(firm.id, '2step', 100000);
+    return one && two ? [{ firm, one, two }] : [];
+  });
+  const oneCheaper = pairs.filter((p) => p.one.priceInr < p.two.priceInr).length;
+  const programsOf = (step: ProgramStepType) => [...new Map(toRows().filter((r) => r.program.stepType === step).map((r) => [r.program.id, r.program])).values()];
+  const maxOf = (step: ProgramStepType) => median(programsOf(step).flatMap((p) => (p.maxLossPct === null ? [] : [p.maxLossPct])));
+  const [oneMax, twoMax] = [maxOf('1step'), maxOf('2step')];
+  const sizes = [5000, 10000, 25000, 50000, 100000, 200000];
+
+  return {
+    path: ONE_STEP_PATH,
+    label: 'One-step prop firms',
+    eyebrow: 'ONE PHASE TO PASS',
+    title: 'One-Step Prop Firms 2026: Fees in ₹ and Rules Compared',
+    description: `${programRows.length} one-step prop firm challenges from ${firmList.length} firms compared: fees in ₹ and $, profit target, loss limits and split. Checked ${date}.`,
+    h1: 'One-step prop firm challenges, compared',
+    intro: [
+      `A one-step challenge has a single phase: reach one profit target without breaking the loss limits, and you get a funded account. We have checked ${programRows.length} one-step programs at ${firmList.length} firms. The lowest fee is ${describeRow(cheapest)}.${tieText(cheapest, rows)}`,
+      `The trade-off is room to lose: the median maximum loss is ${oneMax}% on the one-step programs we checked, against ${twoMax}% on two-step programs.${
+        listed.length ? ` ${joinNames(listed)} ${listed.length === 1 ? 'is' : 'are'} named on the RBI Alert List, which matters if you live in India.` : ''
+      }`,
+    ],
+    sections: [
+      {
+        id: 'programs',
+        heading: 'Every one-step program we have checked',
+        paragraphs: ['Ordered by lowest fee. Rules are for the program as a whole; a few firms change them by account size, so check the firm page too.'],
+        table: {
+          columns: ['Firm / program', 'Fees from', 'Profit target', 'Daily loss', 'Max loss', 'Split', 'Fee refunded'],
+          rows: programRows.map((r) => {
+            const firm = rowFirm(r)!;
+            return [
+              { text: firm.name, href: getFirmPath(firm), small: `${r.program.program}${alert(firm.id)}` },
+              cell(`${feeText(r)} for ${formatAccountSize(r.size.accountSize, r.program.accountCurrency)}`),
+              cell(formatTargets(r.program)),
+              cell(dailyLossText(r)),
+              cell(maxLossText(r)),
+              cell(formatSplit(r.program)),
+              cell(refundText(r)),
+            ];
+          }),
+          note: `List prices before sales and codes, read on each firm's own website. Last checked ${date}.`,
+        },
+      },
+      {
+        id: 'by-size',
+        heading: 'One-step fees by account size',
+        paragraphs: ['The cheapest one-step program each firm sells at that dollar size. A dash means the firm does not sell it.'],
+        table: {
+          columns: ['Firm', ...sizes.map((s) => formatAccountSize(s, 'USD'))],
+          rows: firmList
+            .filter((f) => sizes.some((s) => intlCheapestAt(f.id, '1step', s)))
+            .map((firm) => [firmCell(firm), ...sizes.map((s) => {
+              const r = intlCheapestAt(firm.id, '1step', s);
+              return cell(r ? feeText(r) : '–');
+            })]),
+        },
+      },
+      ...(pairs.length
+        ? [{
+            id: 'vs-two-step',
+            heading: 'One-step or two-step at the same firm, $100K',
+            paragraphs: [`At ${pairs.length} firms that sell both at $100K, the one-step account is cheaper at ${oneCheaper} and the two-step at ${pairs.length - oneCheaper}.`],
+            table: {
+              columns: ['Firm', 'One-step fee', 'Two-step fee', 'One-step max loss', 'Two-step max loss'],
+              rows: pairs.map(({ firm, one, two }) => [firmCell(firm), cell(feeText(one)), cell(feeText(two)), cell(maxLossText(one)), cell(maxLossText(two))]),
+            },
+          }]
+        : []),
+      {
+        id: 'before-you-buy',
+        heading: 'Check this before you buy a one-step challenge',
+        items: [
+          'The loss limit. One-step accounts often allow less total loss, and some trail your highest balance.',
+          'The daily limit, and whether it is measured from your balance or your equity.',
+          'Minimum trading days and any consistency or best-day rule before a payout.',
+          'Whether the fee comes back with your first payout.',
+          'It is usually simulated. "Funded" describes the payout deal, not real money in a trading account.',
+        ],
+      },
+    ],
+    faqHeading: 'One-step prop firms FAQ',
+    faq: [
+      {
+        q: 'What is a one-step prop firm challenge?',
+        a: 'A challenge with one evaluation phase. You reach a single profit target within the loss limits, then you get a funded account. A two-step challenge has two targets in a row, usually with more room to lose.',
+      },
+      {
+        q: 'What is the cheapest one-step prop firm?',
+        a: `Among the ${firmList.length} firms we have checked, the lowest one-step fee is ${describeRow(cheapest)}.${tieText(cheapest, rows)}${
+          hundredK ? ` For a $100K account it is ${describeRow(hundredK)}, with a ${dailyLossText(hundredK)} daily and ${maxLossText(hundredK)} maximum loss limit.` : ''
+        }`,
+      },
+      {
+        q: 'Is a one-step challenge better than a two-step challenge?',
+        a: `It is quicker, not easier. The median maximum loss is ${oneMax}% on the one-step programs we checked and ${twoMax}% on two-step programs.${
+          pairs.length ? ` At ${pairs.length} firms selling both at $100K, one-step is cheaper at ${oneCheaper}.` : ''
+        }`,
+      },
+      {
+        q: 'Which one-step prop firms allow Indian traders?',
+        a: `${joinNames(firmList.filter((f) => rows.some((r) => r.program.firmId === f.id && r.program.availableInIndia === true)))} do not list India as restricted for their one-step programs.${
+          listed.length ? ` ${joinNames(listed)} ${listed.length === 1 ? 'is' : 'are'} on the RBI Alert List.` : ''
+        } A firm's own policy is not approval from an Indian regulator.`,
+      },
+    ],
+    links: [
+      { label: 'Cheapest prop firms by account size', href: CHEAPEST_PATH },
+      { label: 'Instant funding prop firms', href: INSTANT_PATH },
+      { label: 'Best prop firms in India', href: INDIA_PATH },
+      { label: 'All challenges, with filters', href: '/challenges' },
+    ],
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Side-by-side pages for international firms, built only from the checked records
 // ---------------------------------------------------------------------------
 interface IntlComparison {
@@ -1018,6 +1158,7 @@ export const guidePages: GuidePage[] = [
   buildStockMarketPage(),
   buildInstantPage(),
   buildUpiPage(),
+  buildOneStepPage(),
   ...COMPARISONS.map(buildComparisonPage),
   ...INTL_COMPARISONS.map(buildIntlComparisonPage),
 ];

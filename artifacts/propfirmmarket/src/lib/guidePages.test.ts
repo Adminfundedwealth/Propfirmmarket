@@ -28,7 +28,7 @@ describe('guide pages', () => {
   });
 
   it('link only to pages that exist', () => {
-    const known = new Set([...guidePages.map((p) => p.path), ...blogGuides.map((g) => g.path), '/best-prop-firms-india', '/cheapest-prop-firms', '/prop-firm-finder']);
+    const known = new Set([...guidePages.map((p) => p.path), ...blogGuides.map((g) => g.path), '/best-prop-firms-india', '/cheapest-prop-firms', '/prop-firm-finder', '/challenges']);
     for (const p of guidePages) {
       for (const l of p.links.filter((x) => !x.href.startsWith('/firm/'))) expect(known.has(l.href), l.href).toBe(true);
     }
