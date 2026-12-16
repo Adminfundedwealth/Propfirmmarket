@@ -108,7 +108,7 @@ For a new site this is likely to be the slowest part.
 
 ### Phase 7: Grow beyond India (month 3 onwards)
 - [ ] Reviews and size-by-size data for the next 20 international firms (6 of 20 done on 15 Dec 2026: Maven Trading, FundedSquad, SharkFunded, Funder Pro, Blue Guardian, E8 Markets with its default setup per size)
-- [ ] Futures, crypto, instant funding and one-step list pages (one-step live on 16 Dec 2026 at /one-step-prop-firms; instant funding is covered by /instant-funding-prop-firms-india. Futures waits until the futures firms are checked on their own sites, because the directory listing has wrong markets for some firms. Crypto waits until we list more than 2 crypto firms)
+- [ ] Futures, crypto, instant funding and one-step list pages (one-step live on 16 Dec 2026 at /one-step-prop-firms; instant funding is covered by /instant-funding-prop-firms-india. Futures live on 17 Dec 2026 at /futures-prop-firms with 6 firms checked on their own sites: Topstep, Apex, Bulenox, TradeDay, Tradeify, Alpha Futures. Take Profit Trader, My Funded Futures and Lucid not added: prices hidden, incomplete or blocked. Crypto waits until we list more than 2 crypto firms)
 - [ ] Confirmed coupon codes, managed from the backend
 
 ### Every week
