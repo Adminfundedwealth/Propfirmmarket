@@ -53,8 +53,11 @@ describe('Indian-market firms', () => {
     }
   });
 
-  it('names a firm that ties for the lowest fee', () => {
-    expect(page.picks.items[0]).toMatch(/IndieFunded.*₹999.*NiftyProp charges the same/);
+  it('names the firm with the lowest fee first', () => {
+    const lowest = Math.min(...rows.map((r) => r.priceInr));
+    const cheapest = page.firmTable.rows[0];
+    expect(cheapest.cheapest.priceInr).toBe(lowest);
+    expect(page.picks.items[0]).toContain(cheapest.firm.name);
   });
 });
 

@@ -28,6 +28,13 @@ interface IndiaFacts {
 
 const INDIA_FACTS: IndiaFacts[] = [
   {
+    firmId: 21,
+    markets: 'Forex, CFDs and futures (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://holaprime.com/forex/faq/',
+  },
+  {
     firmId: 15,
     markets: 'Forex and CFDs (simulated)',
     payWith: 'Not confirmed',
