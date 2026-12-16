@@ -1,3 +1,4 @@
+import { getFuturesProgramsByFirmId } from './futuresData';
 import { describe, expect, it } from 'vitest';
 import { firms } from '../data/firms';
 import { getProgramsByFirmId } from './challengeData';
@@ -8,7 +9,7 @@ describe('getFirmSeo', () => {
   it('calls a page a review only when the firm data was checked and it is not the promoted firm', () => {
     for (const firm of firms) {
       const isReview = /review/i.test(getFirmSeo(firm).title);
-      expect(isReview, firm.name).toBe(getProgramsByFirmId(firm.id).length > 0 && !isPromotedFirm(firm));
+      expect(isReview, firm.name).toBe((getProgramsByFirmId(firm.id).length > 0 || getFuturesProgramsByFirmId(firm.id).length > 0) && !isPromotedFirm(firm));
     }
   });
 

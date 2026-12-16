@@ -60,11 +60,12 @@ import {
   type GuidePage,
   type GuideSection,
 } from "../../../propfirmmarket/src/lib/guidePages";
+import { buildFuturesFaq, buildFuturesSections, getFuturesProgramsByFirmId } from "../../../propfirmmarket/src/lib/futuresData";
 import { FINDER_PATH, POSITION_PATH, getToolPage, type ToolPage } from "../../../propfirmmarket/src/lib/toolPages";
 import { REPORT_CSV_PATH, REPORT_PATH, buildFeesReport } from "../../../propfirmmarket/src/lib/feesReport";
 import { directorySummary, getAboutPage, siteSummary } from "../../../propfirmmarket/src/lib/siteFacts";
 import { RBI_ALERT_LIST_URL, getRbiWarning } from "../../../propfirmmarket/src/lib/rbiAlert";
-import { BLOG_INTRO, BLOG_START_LINKS, BLOG_TITLE, FIRM_CHECKLIST, TRUST_CHECKS, getFeatureLabels, getFirmAboutParagraphs } from "../../../propfirmmarket/src/lib/firmContent";
+import { BLOG_INTRO, BLOG_START_LINKS, BLOG_TITLE, FIRM_CHECKLIST, TRUST_CHECKS, getFeatureLabels, getFirmAboutParagraphs, hasCheckedData } from "../../../propfirmmarket/src/lib/firmContent";
 import {
   AD_PRODUCTS,
   INFO_PAGES,
@@ -426,8 +427,10 @@ async function firmPage(slug: string): Promise<PageData | null> {
   const challenges = await challengeService.listByFirmId(firm.id);
   const path = getFirmPath(firm);
   const programs = getProgramsByFirmId(firm.id);
-  const faq = buildFirmFaq(firm.name, programs);
+  const futures = programs.length ? [] : getFuturesProgramsByFirmId(firm.id);
+  const faq = programs.length ? buildFirmFaq(firm.name, programs) : buildFuturesFaq(firm.name, futures);
   const rbiWarning = getRbiWarning(firm);
+  const checked = hasCheckedData(firm.id);
   const seo = getFirmSeo(firm);
   const review = buildFirmReview(firm);
   return {
@@ -450,28 +453,29 @@ ${paragraphs(getFirmAboutParagraphs(firm))}`
 }
 <h2>Overview</h2>
 ${facts([
-  ["Market", MARKET_LABELS[firm.market]],
-  ["Challenge type", TYPE_LABELS[firm.ctype]],
-  ["Listed price", firm.price === 0 ? "No challenge fee" : `$${firm.price} (₹${firm.inrPrice})`],
-  ["Profit split", `${firm.split}%`],
+  ["Market", checked ? null : MARKET_LABELS[firm.market]],
+  ["Challenge type", checked ? null : TYPE_LABELS[firm.ctype]],
+  ["Listed price", checked ? null : firm.price === 0 ? "No challenge fee" : `$${firm.price} (₹${firm.inrPrice})`],
+  ["Profit split", checked ? null : `${firm.split}%`],
   ["Maximum account", firm.maxAccount],
   ["Maximum allocation", firm.maxAllocation],
-  ["Payout interval", firm.payoutDays ? `${firm.payoutDays} days` : null],
+  ["Payout interval", !checked && firm.payoutDays ? `${firm.payoutDays} days` : null],
   ["Founded", getIndianFirmProfile(firm.id)?.registered ?? (firm.founded || null)],
-  ["Platforms", firm.platforms.join(", ")],
+  ["Platforms", checked ? null : firm.platforms.join(", ")],
   ["Payment methods", firm.payment.map((p) => p.toUpperCase()).join(", ")],
   ["Free demo", firm.freeDemo ? "Yes" : "No"],
 ])}
-${firm.tags.length ? `<p>Listed attributes: ${escapeHtml(firm.tags.join(", "))}</p>` : ""}
-${getFeatureLabels(firm).length ? `<p>Listed features: ${escapeHtml(getFeatureLabels(firm).join(", "))}</p>` : ""}
+${!checked && firm.tags.length ? `<p>Listed attributes: ${escapeHtml(firm.tags.join(", "))}</p>` : ""}
+${!checked && getFeatureLabels(firm).length ? `<p>Listed features: ${escapeHtml(getFeatureLabels(firm).join(", "))}</p>` : ""}
 ${firmVerifiedSections(firm.name, programs)}
+${futures.length ? `<h2>${escapeHtml(firm.name)} futures accounts and fees</h2>\n${buildFuturesSections(firm.name, futures).map(guideSection).join("\n")}\n<h2>${escapeHtml(firm.name)} FAQ</h2>\n<dl>${faq.map((f) => `<dt>${escapeHtml(f.q)}</dt><dd>${escapeHtml(f.a)}</dd>`).join("")}</dl>` : ""}
 <h2>Program notes</h2>
 <p>${escapeHtml(firm.scalingPlan || "No scaling plan is listed.")}</p>
 <h2>Before you buy from ${escapeHtml(firm.name)}</h2>
 ${bullets(FIRM_CHECKLIST)}
 <h2>Reviews &amp; trust status</h2>
 <p>No verified user reviews are currently available in the public repository for this firm. ${link("/reviews", "Read the review policy")}.</p>
-${challenges.length ? `<h2>${escapeHtml(firm.name)} challenge rules</h2>${challengeListItems(challenges)}` : ""}
+${challenges.length && !futures.length ? `<h2>${escapeHtml(firm.name)} challenge rules</h2>${challengeListItems(challenges)}` : ""}
 <p>${link(INDIA_PATH, "Best prop firms in India")} · ${link(CHEAPEST_PATH, "Cheapest prop firms")} · ${link("/firms", "Back to all prop firms")}</p>`,
   };
 }

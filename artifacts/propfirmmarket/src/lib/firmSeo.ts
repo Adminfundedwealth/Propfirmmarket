@@ -1,6 +1,7 @@
 import type { Firm } from '../data/firms';
 import { formatMoney, formatVerified, getProgramsByFirmId, toRows } from './challengeData';
 import { isPromotedFirm } from './firmContent';
+import { cheapestFutures, futuresFeeText, getFuturesProgramsByFirmId } from './futuresData';
 
 const TYPE_TEXT: Record<Firm['ctype'], string> = {
   '1step': '1-step',
@@ -23,6 +24,18 @@ export interface FirmSeo {
 export function getFirmSeo(firm: Firm): FirmSeo {
   const programs = getProgramsByFirmId(firm.id);
   const rows = toRows(programs);
+
+  const futures = getFuturesProgramsByFirmId(firm.id);
+  const best = rows.length === 0 ? cheapestFutures(futures) : null;
+  if (best && !isPromotedFirm(firm)) {
+    const checked = futures.map((p) => p.verifiedAt).reduce((a, b) => (b > a ? b : a));
+    const sizes = futures.reduce((n, p) => n + p.sizes.length, 0);
+    return {
+      title: `${firm.name} Review ${checked.slice(0, 4)}: Fees, Rules & Payouts`,
+      heading: `${firm.name} review: fees, rules and payouts`,
+      description: `${firm.name} futures accounts start at ${futuresFeeText(best.program, best.size)}. Compare ${sizes} account options, profit targets, loss limits and activation fees, checked on ${formatVerified(checked)}.`,
+    };
+  }
 
   if (rows.length === 0) {
     const market = firm.market === 'india' ? 'Indian market' : firm.market;

@@ -1,3 +1,4 @@
+import { getFuturesProgramsByFirmId } from '@/lib/futuresData';
 import { useEffect, useState } from 'react';
 import { FirmVerifiedChallenges } from '@/components/FirmVerifiedChallenges';
 import { getProgramsByFirmId } from '@/lib/challengeData';
@@ -16,7 +17,7 @@ import { getFirmSeo } from '@/lib/firmSeo';
 import { GuideSections } from '@/components/GuideSections';
 import { buildFirmReview } from '@/lib/guidePages';
 import { getIndianFirmProfile } from '@/data/indianFirmProfiles';
-import { FIRM_CHECKLIST, getFeatureLabels, getFirmAboutParagraphs } from '@/lib/firmContent';
+import { FIRM_CHECKLIST, getFeatureLabels, getFirmAboutParagraphs, hasCheckedData } from '@/lib/firmContent';
 import { PROMOTION_PAUSED_NOTE, RBI_ALERT_LIST_URL, getRbiWarning, isPromotionPaused } from '@/lib/rbiAlert';
 import { PlatformChip } from '../components/PlatformIcon';
 import { trackCopy, visitUrl } from '@/lib/track';
@@ -204,14 +205,19 @@ export function FirmDetailPage() {
                 <section className="pf-detail-panel" aria-labelledby="pf-overview-title">
                   <h2 id="pf-overview-title">Overview</h2>
                   <dl className="pf-detail-facts">
-                    <Fact label="Market">{MARKET_LABELS[firm.market]}</Fact>
-                    <Fact label="Challenge type">{CHALLENGE_LABELS[firm.ctype]}</Fact>
-                    <Fact label="Listed price (USD)">{formatPrice(firm.price, 'USD')}</Fact>
-                    <Fact label="Listed price (INR)">{formatPrice(firm.inrPrice, 'INR')}</Fact>
-                    <Fact label="Profit split">{firm.split}%</Fact>
+                    {/* Listing figures are left out where the firm's own fees and rules are shown below. */}
+                    {!hasCheckedData(firm.id) && (
+                      <>
+                        <Fact label="Market">{MARKET_LABELS[firm.market]}</Fact>
+                        <Fact label="Challenge type">{CHALLENGE_LABELS[firm.ctype]}</Fact>
+                        <Fact label="Listed price (USD)">{formatPrice(firm.price, 'USD')}</Fact>
+                        <Fact label="Listed price (INR)">{formatPrice(firm.inrPrice, 'INR')}</Fact>
+                        <Fact label="Profit split">{firm.split}%</Fact>
+                      </>
+                    )}
                     <Fact label="Maximum account">{firm.maxAccount}</Fact>
                     <Fact label="Maximum allocation">{firm.maxAllocation}</Fact>
-                    <Fact label="Payout interval in listing">{firm.payoutDays} day{firm.payoutDays === 1 ? '' : 's'}</Fact>
+                    {!hasCheckedData(firm.id) && <Fact label="Payout interval in listing">{firm.payoutDays} day{firm.payoutDays === 1 ? '' : 's'}</Fact>}
                     <Fact label="Founded (listed)">{getIndianFirmProfile(firm.id)?.registered ?? (firm.founded || 'Not stated')}</Fact>
                     <Fact label="Free demo listed">{firm.freeDemo ? 'Yes' : 'No'}</Fact>
                   </dl>
@@ -220,15 +226,15 @@ export function FirmDetailPage() {
                 <section className="pf-detail-panel" aria-labelledby="pf-platforms-title">
                   <h2 id="pf-platforms-title">Platforms and payments</h2>
                   <div className="pf-detail-columns">
-                    <div><h3>Platforms</h3><div className="pf-chip-row">{firm.platforms.map((item) => <PlatformChip key={item} p={item} className="pf-chip plat-chip" />)}</div></div>
+                    {!hasCheckedData(firm.id) && <div><h3>Platforms</h3><div className="pf-chip-row">{firm.platforms.map((item) => <PlatformChip key={item} p={item} className="pf-chip plat-chip" />)}</div></div>}
                     <div><h3>Payment methods listed</h3><div className="pf-chip-row">{firm.payment.length > 0 ? firm.payment.map((item) => <span className="pf-chip" key={item}>{item.toUpperCase()}</span>) : 'Not listed'}</div></div>
                   </div>
                 </section>
 
                 <section className="pf-detail-panel" aria-labelledby="pf-attributes-title">
                   <h2 id="pf-attributes-title">Listed attributes</h2>
-                  {firm.tags.length > 0 && <div className="pf-chip-row">{firm.tags.map((tag) => <span className="pf-chip" key={tag}>{tag}</span>)}</div>}
-                  {getFeatureLabels(firm).length > 0 && <p className="pf-detail-copy">Listed features: {getFeatureLabels(firm).join(', ')}</p>}
+                  {!hasCheckedData(firm.id) && firm.tags.length > 0 && <div className="pf-chip-row">{firm.tags.map((tag) => <span className="pf-chip" key={tag}>{tag}</span>)}</div>}
+                  {!hasCheckedData(firm.id) && getFeatureLabels(firm).length > 0 && <p className="pf-detail-copy">Listed features: {getFeatureLabels(firm).join(', ')}</p>}
                   <p className="pf-detail-copy">Regions listed: {firm.countries.map((country) => country.toUpperCase()).join(', ') || 'Not listed'}</p>
                   {firm.indiaBanned && <p className="pf-caution-note">The current record marks this firm as unavailable in India.</p>}
                 </section>
@@ -259,6 +265,7 @@ export function FirmDetailPage() {
                   </div>
                 </section>
 
+                {getFuturesProgramsByFirmId(firm.id).length === 0 && (
                 <section className="pf-detail-panel" aria-labelledby="pf-firm-challenges-title">
                   <h2 id="pf-firm-challenges-title">Challenge rule profiles</h2>
                   {challengesLoading && <p className="pf-detail-copy" role="status">Loading available rule profiles…</p>}
@@ -273,6 +280,7 @@ export function FirmDetailPage() {
                   )}
                   <Link className="pf-back-link" href="/challenges">Browse all challenge profiles →</Link>
                 </section>
+                )}
 
               </div>
 

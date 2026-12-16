@@ -10,13 +10,37 @@ import {
   programRuleFacts,
 } from '@/lib/challengeData';
 import { getIntlComparisonLinks } from '@/lib/guidePages';
+import { GuideSections } from '@/components/GuideSections';
+import { buildFuturesFaq, buildFuturesSections, getFuturesProgramsByFirmId } from '@/lib/futuresData';
 
 /** Account sizes, per-program rules and an FAQ for firms with verified challenge data. */
 export function FirmVerifiedChallenges({ firmId, firmName }: { firmId: number; firmName: string }) {
   const programs = useMemo(() => getProgramsByFirmId(firmId), [firmId]);
-  const faq = useMemo(() => buildFirmFaq(firmName, programs), [firmName, programs]);
+  const futures = useMemo(() => getFuturesProgramsByFirmId(firmId), [firmId]);
+  const faq = useMemo(
+    () => (programs.length ? buildFirmFaq(firmName, programs) : buildFuturesFaq(firmName, futures)),
+    [firmName, programs, futures],
+  );
 
   useFaqJsonLd(faq);
+
+  if (!programs.length && futures.length) {
+    return (
+      <>
+        <section className="pf-detail-panel" aria-labelledby="pf-futures-title">
+          <h2 id="pf-futures-title">{firmName} futures accounts and fees</h2>
+          <p className="pf-detail-copy">Every account size {firmName} currently sells, read from its official website.</p>
+          <GuideSections sections={buildFuturesSections(firmName, futures)} className="pf-program-block" />
+        </section>
+        <section className="pf-detail-panel" aria-labelledby="pf-faq-title">
+          <h2 id="pf-faq-title">{firmName} FAQ</h2>
+          <dl className="pf-faq">
+            {faq.map((item) => <div key={item.q}><dt>{item.q}</dt><dd>{item.a}</dd></div>)}
+          </dl>
+        </section>
+      </>
+    );
+  }
 
   if (!programs.length) return null;
 

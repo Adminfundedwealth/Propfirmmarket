@@ -3,6 +3,8 @@
  * Shared by the React page and the server prerender so both show the same text.
  */
 import type { Firm } from '../data/firms';
+import { verifiedPrograms } from '../data/verifiedChallenges';
+import { futuresPrograms } from '../data/futuresAccounts';
 
 const MARKET_TEXT: Record<Firm['market'], string> = {
   forex: 'forex and CFD',
@@ -45,8 +47,25 @@ function joinList(items: string[]): string {
 }
 
 /** Paragraphs that describe the firm in plain language, using only fields from its listing. */
+/** True when we have read this firm's own fees and rules (forex or futures). */
+export function hasCheckedData(firmId: number): boolean {
+  return verifiedPrograms.some((p) => p.firmId === firmId) || futuresPrograms.some((p) => p.firmId === firmId);
+}
+
 export function getFirmAboutParagraphs(firm: Firm): string[] {
   const founded = firm.founded ? `, founded in ${firm.founded}` : '';
+  // Where we have read the firm's own fees and rules, the older listing figures are left out
+  // so the page never shows two different prices or splits for the same firm.
+  const checkedForex = verifiedPrograms.some((p) => p.firmId === firm.id);
+  const checkedFutures = futuresPrograms.some((p) => p.firmId === firm.id);
+  if (checkedForex || checkedFutures) {
+    const market = checkedFutures ? 'a futures' : firm.market === 'india' ? 'an Indian market' : 'a forex and CFD';
+    const paragraphs = [
+      `${firm.name} is ${market} prop trading firm${founded}. The fees, account sizes and rules on this page were read on its own website, so they replace any older listing figures.`,
+    ];
+    if (firm.indiaBanned) paragraphs.push(`The current record marks ${firm.name} as unavailable to traders in India.`);
+    return paragraphs;
+  }
   const price =
     firm.price === 0 && firm.inrPrice === 0
       ? 'with no listed entry fee'
