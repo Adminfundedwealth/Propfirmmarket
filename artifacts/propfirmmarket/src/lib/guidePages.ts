@@ -29,6 +29,8 @@ import {
 import { CHEAPEST_PATH, describeRow as describeFee, feeText, rowFirm, tieText } from './cheapestPage';
 import { isPromotedFirm } from './firmContent';
 import { getFirmPath } from './firmService';
+import { futuresPrograms, type FuturesProgram } from '../data/futuresAccounts';
+import { futuresFeeText } from './futuresData';
 import { INDIA_PATH, SEBI_SOURCE, SEBI_SUMMARY, getIndiaFacts } from './indiaPage';
 import { RBI_ALERT_LIST_FIRM_IDS } from './rbiAlert';
 
@@ -73,6 +75,7 @@ export const STOCK_MARKET_PATH = '/indian-stock-market-prop-firms';
 export const INSTANT_PATH = '/instant-funding-prop-firms-india';
 export const UPI_PATH = '/prop-firms-accept-upi';
 export const ONE_STEP_PATH = '/one-step-prop-firms';
+export const FUTURES_PATH = '/futures-prop-firms';
 
 const checked = formatVerified(PROFILE_CHECKED);
 const firmById = new Map(firms.map((f) => [f.id, f]));
@@ -171,6 +174,7 @@ const BASE_LINKS: SourceLink[] = [
   { label: 'Prop firms that accept UPI', href: UPI_PATH },
   { label: 'Cheapest prop firms', href: CHEAPEST_PATH },
   { label: 'One-step prop firms compared', href: ONE_STEP_PATH },
+  { label: 'Futures prop firms compared', href: FUTURES_PATH },
   { label: 'Find a prop firm that suits you', href: '/prop-firm-finder' },
 ];
 const linksExcept = (path: string) => BASE_LINKS.filter((l) => l.href !== path);
@@ -1153,12 +1157,144 @@ export function buildFirmReview(firm: Firm): GuideSection[] {
   ];
 }
 
+// ---------------------------------------------------------------------------
+// Futures prop firms, every checked firm
+// ---------------------------------------------------------------------------
+const FUTURES_DRAWDOWN: Record<FuturesProgram['drawdown'], string> = {
+  eod_trailing: 'end-of-day trailing',
+  intraday_trailing: 'intraday trailing',
+  static: 'static',
+};
+
+function buildFuturesPage(): GuidePage {
+  const usdText = (n: number) => formatMoney(n, 'USD');
+  const firmOf = (p: FuturesProgram) => firms.find((f) => f.id === p.firmId)!;
+  const firmList = [...new Map(futuresPrograms.map((p) => [p.firmId, firmOf(p)])).values()];
+  const date = formatVerified(futuresPrograms.map((p) => p.verifiedAt).sort().at(-1)!);
+  const at50 = futuresPrograms
+    .flatMap((p) => p.sizes.filter((s) => s.accountSize === 50000).map((s) => ({ p, s })))
+    .sort((a, b) => a.s.fee - b.s.fee);
+  const cheapest50 = at50[0];
+  const cheapestOneTime = at50.find((r) => r.p.billing === 'one-time')!;
+  const cheapestMonthly = at50.find((r) => r.p.billing === 'monthly');
+  const monthlyFirms = firmList.filter((f) => futuresPrograms.some((p) => p.firmId === f.id && p.billing === 'monthly'));
+  const noActivation = firmList.filter((f) => futuresPrograms.some((p) => p.firmId === f.id && p.activationFee === 0));
+  const indiaOk = firmList.filter((f) => futuresPrograms.some((p) => p.firmId === f.id && p.availableInIndia === true));
+  const indiaUnknown = firmList.filter((f) => !indiaOk.includes(f));
+  const describe = (r: (typeof at50)[number]) => `${futuresFeeText(r.p, r.s)} for the ${firmOf(r.p).name} ${r.p.program}`;
+  const activation = (p: FuturesProgram) => (p.activationFee === null ? 'Not confirmed' : p.activationFee === 0 ? 'None' : usdText(p.activationFee));
+  const minDays = (p: FuturesProgram) => (p.minDays === 0 ? 'None' : p.minDays === null ? 'Not confirmed' : String(p.minDays));
+
+  return {
+    path: FUTURES_PATH,
+    label: 'Futures prop firms',
+    eyebrow: 'CME FUTURES ACCOUNTS',
+    title: 'Futures Prop Firms 2026: Fees in ₹ and Rules Compared',
+    description: `${futuresPrograms.length} futures prop firm accounts from ${firmList.length} firms compared: monthly and one-time fees in ₹ and $, drawdown, activation fees. Checked ${date}.`,
+    h1: 'Futures prop firms, compared',
+    intro: [
+      `Quick answer: for a $50,000 futures account, the lowest first payment we found is ${describe(cheapest50)}. The cheapest one-time fee is ${describe(cheapestOneTime)}${
+        cheapestMonthly && cheapestMonthly !== cheapest50 ? `, and the cheapest monthly plan is ${describe(cheapestMonthly)}` : ''
+      }. We read every price on the firm's own website, as of ${date}.`,
+      `Futures firms are priced differently from forex challenges. ${joinNames(monthlyFirms)} bill every month until you pass, and some firms charge an activation fee once you pass. So compare the total you are likely to pay, not just the first fee. These accounts trade simulated CME futures, such as the E-mini S&P 500 and Nasdaq, in US dollars.`,
+    ],
+    sections: [
+      {
+        id: 'fifty-k',
+        heading: 'Every $50K futures account we have checked',
+        paragraphs: ['Ordered by first payment. A monthly fee repeats every month until you pass or cancel.'],
+        table: {
+          columns: ['Firm / account', 'Fee', 'Profit target', 'Maximum loss', 'Min days', 'Consistency to pass', 'Activation after passing'],
+          rows: at50.map(({ p, s }) => {
+            const firm = firmOf(p);
+            return [
+              { text: firm.name, href: getFirmPath(firm), small: p.program },
+              cell(futuresFeeText(p, s)),
+              cell(usdText(s.profitTarget)),
+              cell(`${usdText(s.maxLoss)}, ${FUTURES_DRAWDOWN[p.drawdown]}`),
+              cell(minDays(p)),
+              cell(p.evalConsistency ?? 'None'),
+              cell(activation(p)),
+            ];
+          }),
+          note: `List prices before sales and discount codes, read on each firm's own website. Last checked ${date}.`,
+        },
+      },
+      {
+        id: 'firms',
+        heading: 'The firms at a glance',
+        table: {
+          columns: ['Firm', 'Billing', 'Sizes', 'Profit split', 'Platforms', 'India'],
+          rows: firmList.map((firm) => {
+            const ps = futuresPrograms.filter((p) => p.firmId === firm.id);
+            const all = [...new Set(ps.flatMap((p) => p.sizes.map((s) => s.accountSize)))].sort((a, b) => a - b);
+            const billing = [...new Set(ps.map((p) => (p.billing === 'monthly' ? 'Monthly' : 'One-time')))].join(' / ');
+            return [
+              firmCell(firm),
+              cell(billing),
+              cell(`${formatAccountSize(all[0], 'USD')} to ${formatAccountSize(all.at(-1)!, 'USD')}`),
+              cell(ps[0].split),
+              cell(ps[0].platforms.join(', ')),
+              cell(ps.some((p) => p.availableInIndia === true) ? 'Not restricted' : 'Not confirmed'),
+            ];
+          }),
+          note: '"Not restricted" means India is not on the firm\'s list of restricted countries. It is not an approval by any Indian regulator.',
+        },
+      },
+      {
+        id: 'drawdown',
+        heading: 'End-of-day or intraday drawdown',
+        paragraphs: [
+          'Almost every futures account has a trailing maximum loss: the limit moves up as your balance makes new highs. An intraday trailing limit follows your highest balance during the session, open profits included, so a winning trade that turns around can end the account. An end-of-day limit only moves at the close, which gives more room during the day.',
+          'Most firms stop trailing once the limit reaches the starting balance. Some end-of-day plans add a daily loss limit instead, which pauses trading for the day rather than closing the account. Read the rules for the exact plan before you buy.',
+        ],
+      },
+      {
+        id: 'before-you-buy',
+        heading: 'Check this before you buy',
+        items: [
+          'Work out the real cost: a monthly fee times the months you may need, plus any activation fee after you pass.',
+          'Find out whether the drawdown is end-of-day or intraday, and whether a daily loss limit applies.',
+          'Check the payout rules: many firms need several winning days, cap each payout, or apply a consistency rule before you can withdraw.',
+          'Data fees: if you declare yourself a professional trader when you sign the exchange data agreement, CME data can cost extra every month.',
+          'Paying from India: these fees are paid abroad in dollars, usually by card. Check your bank\'s rules and charges for overseas payments.',
+        ],
+      },
+    ],
+    faqHeading: 'Futures prop firm FAQ',
+    faq: [
+      {
+        q: 'What is the cheapest futures prop firm?',
+        a: `For a $50,000 account, the lowest first payment we found is ${describe(cheapest50)}. The cheapest one-time fee is ${describe(cheapestOneTime)}. Prices were read on each firm's website on ${date}, before sales and discount codes.`,
+      },
+      {
+        q: 'Is a monthly or a one-time futures evaluation cheaper?',
+        a: `It depends on how long you take to pass. A monthly plan is cheaper if you pass in the first month or two; a one-time fee is cheaper if you need longer. ${joinNames(monthlyFirms)} bill monthly; the others charge once.`,
+      },
+      {
+        q: 'Which futures prop firms have no activation fee?',
+        a: `${joinNames(noActivation)} sell at least one account with no activation fee after you pass. Check the exact plan, because some firms charge one on other plans.`,
+      },
+      {
+        q: 'Can Indian traders use futures prop firms?',
+        a: `${joinNames(indiaOk)} do not list India as a restricted country${indiaUnknown.length ? `; ${joinNames(indiaUnknown)} ${indiaUnknown.length === 1 ? 'does' : 'do'} not publish a country list we could check` : ''}. These are simulated accounts on US futures; fees are paid abroad in dollars, so check your bank's rules for overseas payments. This is general information, not legal advice.`,
+      },
+      {
+        q: 'What is the difference between end-of-day and intraday drawdown?',
+        a: 'An intraday trailing drawdown follows your highest balance during the session, open profits included. An end-of-day drawdown moves only at the close, so swings during the day do not raise it.',
+      },
+    ],
+    links: [...firmList.map((f) => ({ label: `${f.name} fees and rules`, href: getFirmPath(f) })), ...linksExcept(FUTURES_PATH)],
+  };
+}
+
 /** Every guide page, in sitemap order. */
 export const guidePages: GuidePage[] = [
   buildStockMarketPage(),
   buildInstantPage(),
   buildUpiPage(),
   buildOneStepPage(),
+  buildFuturesPage(),
   ...COMPARISONS.map(buildComparisonPage),
   ...INTL_COMPARISONS.map(buildIntlComparisonPage),
 ];

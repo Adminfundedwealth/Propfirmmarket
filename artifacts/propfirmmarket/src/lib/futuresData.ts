@@ -41,7 +41,7 @@ export function buildFuturesSections(firmName: string, programs: FuturesProgram[
     heading: `${firmName} ${p.program}`,
     paragraphs: [
       `${p.billing === 'monthly' ? 'Billed monthly' : 'One-time fee'}. Activation fee after passing: ${activationText(p)}. Maximum loss: ${DRAWDOWN_LABELS[p.drawdown].toLowerCase()}. Daily loss limit: ${p.dailyLossNote ?? 'none listed'}.`,
-      `Minimum days to pass: ${p.minDays ?? 'Not confirmed'}. Consistency rule to pass: ${p.evalConsistency ?? 'none'}. Profit split: ${p.split}. Payouts: ${p.payoutRule}. Platforms: ${p.platforms.join(', ')}.`,
+      `Minimum days to pass: ${p.minDays === 0 ? 'none' : p.minDays ?? 'Not confirmed'}. Consistency rule to pass: ${p.evalConsistency ?? 'none'}. Profit split: ${p.split}. Payouts: ${p.payoutRule}. Platforms: ${p.platforms.join(', ')}.`,
       ...(p.notes ?? []),
     ],
     table: {
@@ -55,7 +55,7 @@ export function buildFuturesSections(firmName: string, programs: FuturesProgram[
       ]),
       note: `List prices before discount codes, read on ${firmName}'s website on ${formatVerified(p.verifiedAt)}.`,
     },
-    sources: [{ label: `${firmName} official page`, href: p.sourceUrl }],
+    sources: [{ label: `${firmName} official page`, href: p.sourceUrl }, { label: 'All futures prop firms compared', href: '/futures-prop-firms' }],
   }));
 }
 
