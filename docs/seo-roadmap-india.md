@@ -60,7 +60,7 @@ FundedNext coupon searches (720) are skipped: we don't promote firms on the RBI 
 - [x] Rewrite firm page titles, e.g. "PropaTrade Review 2026: Fees, Rules and Payouts"
 - [x] Link the India and Cheapest pages from the main menu and every Indian firm page
 - [ ] Make `http://` links redirect permanently (today it is a temporary redirect)
-- [ ] Compress the 4 large images and check mobile speed
+- [x] Compress the large images (done 16 Dec 2026: site images and 12 firm logos resized to twice their display size). A full mobile speed score still needs PageSpeed Insights, which was over its free daily limit that day
 
 ### Phase 2: Win India (weeks 2-3)
 - [x] New page: prop firms for the Indian stock market (NIFTY, BANK NIFTY, SENSEX, stocks): `/indian-stock-market-prop-firms`
@@ -108,7 +108,7 @@ For a new site this is likely to be the slowest part.
 
 ### Phase 7: Grow beyond India (month 3 onwards)
 - [ ] Reviews and size-by-size data for the next 20 international firms (6 of 20 done on 15 Dec 2026: Maven Trading, FundedSquad, SharkFunded, Funder Pro, Blue Guardian, E8 Markets with its default setup per size)
-- [ ] Futures, crypto, instant funding and one-step list pages
+- [ ] Futures, crypto, instant funding and one-step list pages (one-step live on 16 Dec 2026 at /one-step-prop-firms; instant funding is covered by /instant-funding-prop-firms-india. Futures waits until the futures firms are checked on their own sites, because the directory listing has wrong markets for some firms. Crypto waits until we list more than 2 crypto firms)
 - [ ] Confirmed coupon codes, managed from the backend
 
 ### Every week
