@@ -59,7 +59,7 @@ FundedNext coupon searches (720) are skipped: we don't promote firms on the RBI 
 - [x] Check that clicks to firms, comparisons and tool use arrive in Google Analytics
 - [x] Rewrite firm page titles, e.g. "PropaTrade Review 2026: Fees, Rules and Payouts"
 - [x] Link the India and Cheapest pages from the main menu and every Indian firm page
-- [ ] Make `http://` links redirect permanently (today it is a temporary redirect)
+- [x] Make `http://` links redirect permanently (301 since 18 Dec 2026, set in the Coolify labels)
 - [x] Compress the large images (done 16 Dec 2026: site images and 12 firm logos resized to twice their display size). A full mobile speed score still needs PageSpeed Insights, which was over its free daily limit that day
 
 ### Phase 2: Win India (weeks 2-3)
