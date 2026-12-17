@@ -9,7 +9,10 @@ const page = buildIndiaPage(rows)!;
 describe('buildIndiaPage', () => {
   it('shows every checked firm once, ordered by lowest fee', () => {
     const ids = page.firmTable.rows.map((r) => r.firm.id);
-    expect([...ids].sort((a, b) => a - b)).toEqual([...getVerifiedFirmIds()].sort((a, b) => a - b));
+    // Firms that do not serve India (e.g. Fintokei) are left out.
+    const servesIndia = (id: number) => rows.some((r) => r.program.firmId === id && r.program.availableInIndia === true);
+    expect([...ids].sort((a, b) => a - b)).toEqual(getVerifiedFirmIds().filter(servesIndia).sort((a, b) => a - b));
+    expect(ids).not.toContain(56);
     const fees = page.firmTable.rows.map((r) => r.cheapest.priceInr);
     expect(fees).toEqual([...fees].sort((a, b) => a - b));
   });

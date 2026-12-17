@@ -1839,4 +1839,317 @@ const topOneTrader: ChallengeProgram[] = [
       'Maximum 5 soft breaches. The minimum payout is 2% of the account.', ...TOT_NOTES] },
 ];
 
-export const verifiedPrograms: ChallengeProgram[] = [...fundedWealth, ...ftmo, ...fundedNext, ...the5ers, ...fundingPips, ...maven, ...fundedSquad, ...sharkFunded, ...funderPro, ...blueGuardian, ...e8Markets, ...fxify, ...alphaCapital, ...goatFundedTrader, ...holaPrime, ...aquaFunded, ...qtFunded, ...topOneTrader, ...verifiedIndianPrograms];
+// Instant Funding (firm 10): read on instantfunding.com on 2026-12-17. Only programs the trading-rules page lists as
+// current, plus IF Micro Lite (newer than that page; its own help article and the store treat it as current).
+// Prices are list prices from the site's own store (MT5); the site showed codes IF35 and IF30.
+const IF_BASE: Base = {
+  firmId: 10, accountCurrency: 'USD', priceCurrency: 'USD', maxTradingDays: null,
+  profitSplitPct: null, profitSplitMaxPct: null, payoutFrequency: 'On demand', firstPayoutDays: null,
+  leverage: '1:100 forex, 1:20 metals, commodities and indices, 1:2 crypto',
+  newsTrading: 'unknown', weekendHolding: 'unknown',
+  eaAllowed: 'restricted', copyTrading: 'restricted', consistencyRule: null,
+  refundableFee: false,
+  platforms: ['MT5', 'cTrader', 'Match-Trader'], availableInIndia: true,
+  sourceUrl: 'https://instantfunding.com/trading-rules/', verifiedAt: '2026-12-17',
+};
+const IF_NOTES = [
+  'All accounts together are capped at $1,000,000 of starting balance.',
+  'The fee is not refunded with payouts. You can cancel within 14 days if you have not traded; $25 is kept.',
+  'India is not on the restricted-countries list in its AML policy.',
+];
+const IF_EA_COPY = 'Public third-party EAs are banned (your own EAs are allowed). Copy trading only between your own accounts.';
+const IF_SPLIT = 'The profit split is not stated on this program\'s own page; the homepage panel shows 80%, or 90% with an add-on.';
+const IF_DAILY = 'of the higher of balance or equity at 17:00 EST, reset at 17:00 EST';
+const IF_SWING_LEV = '1:100 forex, 1:20 metals, commodities and indices, 1:2 crypto (lower with the Swing add-on)';
+const IF_CLARITY_LEV = '1:30 forex, 1:20 commodities and indices, 1:5 metals, 1:2 crypto';
+const instantFunding: ChallengeProgram[] = [
+  { ...IF_BASE, id: 'instantfunding-pro', program: 'Instant Funding Pro', stepType: 'instant',
+    sourceUrl: 'https://instantfunding.com/help/instant-funding-program/',
+    sizes: usd([[0.625, 44], [1.25, 84], [2.5, 129], [5, 239], [10, 459], [20, 899], [40, 1849], [80, 3699], [120, 5499]]),
+    profitTargets: [], dailyLossPct: null, maxLossPct: 10, maxLossType: 'static', minTradingDays: null,
+    payoutFrequency: 'Every 7 days', firstPayoutDays: 14, leverage: IF_SWING_LEV,
+    newsTrading: 'restricted', weekendHolding: 'restricted',
+    notes: ['No daily loss limit.', 'The 10% limit locks at 5% once you are up 5%, and must be locked in before a payout.',
+      'Max 3% of the starting balance at risk per trade idea. Minimum withdrawal $25.',
+      'News trading and weekend holding need the Swing add-on, which cuts leverage.', IF_SPLIT, IF_EA_COPY, ...IF_NOTES] },
+  { ...IF_BASE, id: 'instantfunding-lite', program: 'Instant Funding Lite', stepType: 'instant',
+    sourceUrl: 'https://instantfunding.com/help/instant-funding-go/',
+    sizes: usd([[1.25, 67], [2.5, 103], [5, 191], [10, 367], [20, 719], [40, 1479], [80, 2959]]),
+    profitTargets: [], dailyLossPct: 4, dailyLossBasis: IF_DAILY, maxLossPct: 10, maxLossType: 'static', minTradingDays: null,
+    payoutFrequency: 'Every 7 days', firstPayoutDays: 14, leverage: IF_SWING_LEV,
+    newsTrading: 'restricted', weekendHolding: 'restricted',
+    notes: ['Formerly Instant Funding GO.', 'The 10% limit locks at 5% once you are up 5%, and must be locked in before a payout.',
+      'Max 2% of the starting balance at risk per trade idea. Minimum withdrawal $25.',
+      'News trading and weekend holding need the Swing add-on.', IF_SPLIT, IF_EA_COPY, ...IF_NOTES] },
+  { ...IF_BASE, id: 'instantfunding-micro-pro', program: 'IF Micro Pro', stepType: 'instant',
+    sourceUrl: 'https://instantfunding.com/help/if-micro/',
+    sizes: usd([[5, 91], [10, 153], [25, 307], [50, 614], [100, 1076], [200, 1199], [300, 1659]]),
+    profitTargets: [], dailyLossPct: 4, dailyLossBasis: IF_DAILY, maxLossPct: 6, maxLossType: 'static', minTradingDays: null,
+    newsTrading: 'yes', weekendHolding: 'yes',
+    consistencyRule: 'Best day no more than 15% of total profit (20% with an add-on)',
+    notes: ['Formerly IF Micro. Payouts need at least 5% net profit and all trades closed.',
+      'Max 1% of the starting balance at risk per trade idea. News straddling is not allowed.', IF_SPLIT, IF_EA_COPY, ...IF_NOTES] },
+  { ...IF_BASE, id: 'instantfunding-micro-lite', program: 'IF Micro Lite', stepType: 'instant',
+    sourceUrl: 'https://instantfunding.com/help/if-micro-lite/',
+    sizes: usd([[5, 82], [10, 115], [25, 248], [50, 398], [100, 798]]),
+    profitTargets: [], dailyLossPct: 3, dailyLossBasis: 'of account value per day', maxLossPct: 6, maxLossType: 'static', minTradingDays: null,
+    profitSplitPct: 80, profitSplitMaxPct: 90, payoutFrequency: 'Every 14 days', leverage: IF_CLARITY_LEV,
+    newsTrading: 'no', weekendHolding: 'no', eaAllowed: 'unknown', copyTrading: 'unknown',
+    consistencyRule: 'Best day no more than 15% of total profit',
+    notes: ['The 6% limit locks at 3% once the closed balance is up 3%, and must be locked in before a payout.',
+      'Payouts need at least 5% net profit. 90% split with a paid add-on.',
+      'A trade within 4 minutes of major news is a strike: the first drops the split to 50%, the second ends the account.', ...IF_NOTES] },
+  { ...IF_BASE, id: 'instantfunding-1step-lite', program: 'One-Phase Lite', stepType: '1step',
+    sourceUrl: 'https://instantfunding.com/help/one-phase-clarity/',
+    sizes: usd([[5, 57], [10, 100], [25, 185], [50, 284], [100, 500]]),
+    profitTargets: [9], dailyLossPct: 4, dailyLossBasis: IF_DAILY, maxLossPct: 6, maxLossType: 'trailing', minTradingDays: 0,
+    profitSplitPct: 80, profitSplitMaxPct: 90, payoutFrequency: 'First payout on demand, then every 7 days',
+    leverage: IF_CLARITY_LEV, newsTrading: 'yes', weekendHolding: 'yes',
+    notes: ['Formerly One-Phase Clarity. No consistency rule.', 'The max loss trails the highest closed balance and never moves down.',
+      'Minimum payout 1.5%. 90% split with an add-on.', IF_EA_COPY, ...IF_NOTES] },
+  { ...IF_BASE, id: 'instantfunding-evolve', program: 'IF Evolve', stepType: '1step',
+    sourceUrl: 'https://instantfunding.com/help/instant-funding-evolve/',
+    sizes: usd([[10, 49], [25, 69], [50, 99]]),
+    profitTargets: [6], dailyLossPct: null, maxLossPct: 4, maxLossType: 'eod_trailing', minTradingDays: 5,
+    profitSplitPct: 80, profitSplitMaxPct: 80, leverage: '1:30 forex, 1:20 commodities and indices, 1:2 crypto',
+    newsTrading: 'yes', weekendHolding: 'no',
+    consistencyRule: 'Best day no more than 40% of total profit (for payouts)',
+    notes: ['No daily loss limit. The max loss trails the end-of-day balance and stops at the starting balance.',
+      'Needs 5 days with at least 0.25% profit, both to pass and before each payout.',
+      'All trades close automatically at 4:55 pm EST every day, so nothing is held overnight.',
+      'Minimum withdrawal $250.', IF_EA_COPY, ...IF_NOTES] },
+];
+
+// FTUK (firm 73): read on ftuk.com and faq.ftuk.com on 2026-12-17. Only the two Instant Funding programs are
+// sold for forex (One-Step and Two-Step stopped on 14 Sept 2026; FLEX is pay-after-you-pass). Prices are the full
+// prices; the site applied code FTUK30 (Instant) and showed PRO50 (Instant PRO).
+const FTUK_BASE: Base = {
+  firmId: 73, accountCurrency: 'USD', priceCurrency: 'USD', maxTradingDays: null,
+  profitSplitPct: 65, profitSplitMaxPct: 90, payoutFrequency: 'On demand', firstPayoutDays: null,
+  leverage: '1:30 forex, 1:10 indices and metals, 1:5 other commodities, 1:2 crypto', newsTrading: 'yes', weekendHolding: 'yes',
+  eaAllowed: 'yes', copyTrading: 'restricted', consistencyRule: null,
+  refundableFee: false,
+  platforms: ['MT5', 'TradeLocker', 'Match-Trader'], availableInIndia: true,
+  sourceUrl: 'https://faq.ftuk.com/en/articles/12333477-program-rules', verifiedAt: '2026-12-17',
+};
+const FTUK_NOTES = [
+  'Fees are not refundable.',
+  'If open trades go past the Account Protector loss limit they are closed; the second time, the account is closed.',
+  'Banned: martingale, grid, tick scalping, arbitrage, and trades opened and closed within 30 seconds.',
+  'Copy trading only from your own personal non-FTUK account; copying between FTUK accounts is banned.',
+  'The account is closed after 30 days with no trade.',
+  'Payouts are made through RiseWorks or crypto (USDT/USDC).',
+  'India is not on the list of countries it does not serve.',
+];
+const FTUK_DAILY = 'of the higher of balance or equity at 22:00 UTC';
+const ftuk: ChallengeProgram[] = [
+  { ...FTUK_BASE, id: 'ftuk-instant', program: 'Instant Funding', stepType: 'instant',
+    sourceUrl: 'https://ftuk.com/instant',
+    sizes: usd([[5, 109], [10, 179], [25, 349], [50, 649], [100, 1199], [200, 2220]]),
+    profitTargets: [], dailyLossPct: 5, dailyLossBasis: FTUK_DAILY, maxLossPct: 6, maxLossType: 'trailing', minTradingDays: null,
+    consistencyRule: 'Best day under 20% of profit at levels 1-2, rising to 30% and then 40% at higher levels',
+    notes: ['Prices are the full price; the site showed them 30% lower with code FTUK30.',
+      'The split starts at 65% and rises 5% at each 10% profit level, up to 90% at level 6. Small withdrawals under 10% pay 65%.',
+      'Two FTUK help articles disagree on the consistency limit at level 5 (30% or 40%).',
+      'The 6% max loss trails the balance and locks at the starting balance.',
+      'Account Protector: a 2% open loss.', ...FTUK_NOTES] },
+  { ...FTUK_BASE, id: 'ftuk-instant-pro', program: 'Instant Funding PRO', stepType: 'instant',
+    sourceUrl: 'https://ftuk.com/instant-pro',
+    sizes: usd([[5, 198], [10, 298], [25, 598], [50, 898], [100, 1498], [200, 2698]]),
+    profitTargets: [], dailyLossPct: 3, dailyLossBasis: FTUK_DAILY, maxLossPct: 5, maxLossType: 'trailing', minTradingDays: null,
+    payoutFrequency: 'Every 7 profitable trading days',
+    notes: ['Prices are the full price; the site showed them at half price with code PRO50.',
+      'Each payout needs 7 trading days with at least 0.5% closed profit.',
+      'The first 3% of profit stays in the account as a buffer.',
+      'The split rises with each payout: 65%, 70%, 80%, then 90% from the 4th payout.',
+      'The 5% max loss trails the balance and locks at the starting balance.',
+      'Account Protector: a 1% open loss.', ...FTUK_NOTES] },
+];
+
+// Fintokei (firm 56): read on fintokei.com and support.fintokei.com on 2026-12-17. USD list prices; no crossed-out
+// prices were shown. India is on Fintokei's list of countries it does not serve.
+const FTK_BASE: Base = {
+  firmId: 56, accountCurrency: 'USD', priceCurrency: 'USD', maxTradingDays: null,
+  profitSplitPct: 80, profitSplitMaxPct: 80, payoutFrequency: 'Every 14 days', firstPayoutDays: 14,
+  leverage: '1:100 forex, gold and silver; 1:50 indices; 1:20 other', newsTrading: 'yes', weekendHolding: 'yes',
+  eaAllowed: 'restricted', copyTrading: 'restricted', consistencyRule: null,
+  refundableFee: false,
+  platforms: ['TradingView', 'MT5', 'cTrader'], availableInIndia: false,
+  sourceUrl: 'https://www.fintokei.com/programs/', verifiedAt: '2026-12-17',
+};
+const FTK_NOTES = [
+  'Not available in India: India is on the list of countries Fintokei does not serve, and payouts to residents or citizens of those countries can be refused at the identity check.',
+  'A single trade may not risk more than 3% of the account; repeated cases can bring rules that cut the profit share.',
+  'Only EAs you built or set up yourself. Copying other people\'s signals, trades under 5 seconds, HFT and hedging across accounts are banned.',
+  'Open or close at least one trade every 30 days, or the account is closed.',
+  'The fee is not refunded with a payout; a refund is possible within 14 days only if you have not traded.',
+  'The minimum withdrawal is $100.',
+];
+const FTK_DAILY_EQ = 'of equity at midnight UTC, including open trades';
+const FTK_LOW_LEV = '1:25 forex, gold and silver; 1:20 indices; 1:10 other';
+const fintokei: ChallengeProgram[] = [
+  { ...FTK_BASE, id: 'fintokei-protrader', program: 'ProTrader', stepType: '2step',
+    sourceUrl: 'https://www.fintokei.com/protrader/',
+    sizes: usd([[5, 49], [10, 99], [20, 159], [50, 329], [100, 549], [200, 1249], [400, 2599]]),
+    profitTargets: [8, 6], dailyLossPct: 5, dailyLossBasis: FTK_DAILY_EQ, maxLossPct: 10, maxLossType: 'static', minTradingDays: 3,
+    notes: ['The first payout is 14 days after your first trade, then every 14 days, with all trades closed.', ...FTK_NOTES] },
+  { ...FTK_BASE, id: 'fintokei-protrader-swing', program: 'ProTrader Swing', stepType: '2step',
+    sourceUrl: 'https://www.fintokei.com/protrader-swing/', leverage: FTK_LOW_LEV,
+    sizes: usd([[5, 69], [10, 119], [20, 199], [50, 419], [100, 679], [200, 1499]]),
+    profitTargets: [8, 6], dailyLossPct: 5, dailyLossBasis: 'of the closed balance at midnight UTC', maxLossPct: 10, maxLossType: 'static', minTradingDays: 3,
+    notes: ['No swap fees on overnight trades.', ...FTK_NOTES] },
+  { ...FTK_BASE, id: 'fintokei-protrader-scalp', program: 'ProTrader Scalp', stepType: '2step',
+    sourceUrl: 'https://www.fintokei.com/protrader-scalp/', platforms: ['MT5', 'MT4'],
+    sizes: usd([[5, 69], [10, 119], [20, 199], [50, 419], [100, 679], [200, 1499], [400, 3099]]),
+    profitTargets: [8, 6], dailyLossPct: 5, dailyLossBasis: FTK_DAILY_EQ, maxLossPct: 10, maxLossType: 'static', minTradingDays: 3,
+    notes: ['Raw spreads on 16 major pairs, with $3 per lot commission.', ...FTK_NOTES] },
+  { ...FTK_BASE, id: 'fintokei-swifttrader', program: 'SwiftTrader', stepType: '1step',
+    sourceUrl: 'https://www.fintokei.com/swifttrader/', leverage: FTK_LOW_LEV,
+    maxTradingDays: 60, profitSplitPct: 90, profitSplitMaxPct: 90,
+    consistencyRule: 'In the challenge, no more than 3% profit (of the starting balance) from one day',
+    sizes: usd([[5, 44], [10, 89], [20, 144], [50, 299], [100, 499], [200, 1099]]),
+    profitTargets: [6], dailyLossPct: 2, dailyLossBasis: FTK_DAILY_EQ, maxLossPct: 3, maxLossType: 'static', minTradingDays: 3,
+    notes: ['Each payout needs at least 3% profit and 14 days since the last payout or your first trade.', ...FTK_NOTES] },
+];
+
+// City Traders Imperium (firm 20): read on citytradersimperium.com and its help centre on 2026-12-17. One price per
+// size was shown, with no crossed-out price or promo code.
+const CTI_BASE: Base = {
+  firmId: 20, accountCurrency: 'USD', priceCurrency: 'USD', maxTradingDays: null,
+  profitSplitPct: 80, profitSplitMaxPct: 100,
+  payoutFrequency: 'Monthly (last 5 days of the month); weekly or any time with VIP status', firstPayoutDays: null,
+  leverage: '1:30 forex, 1:10 indices and commodities, 1:1 crypto', newsTrading: 'yes', weekendHolding: 'yes',
+  eaAllowed: 'restricted', copyTrading: 'restricted', consistencyRule: null,
+  refundableFee: true, refundTiming: 'when the funded account first reaches 10% profit',
+  platforms: ['MT5', 'Match-Trader'], availableInIndia: true,
+  sourceUrl: 'https://citytradersimperium.com/', verifiedAt: '2026-12-17',
+};
+const CTI_NOTES = [
+  'Every trade needs a stop loss within 1 minute; otherwise it is closed and its profit does not count.',
+  'Place at least one trade every 30 days or the account is suspended.',
+  'Grid, hedging, HFT and arbitrage are banned. Copying trades into a CTI account is not allowed.',
+  'Drawdown is measured on balance, not equity.',
+  'India is not on the list of countries it does not serve.',
+];
+const CTI_PAYOUT = (days: number) => `The first payout needs ${days} profitable days (0.5% or more) and at least 2% profit or $100, whichever is higher.`;
+const cityTradersImperium: ChallengeProgram[] = [
+  { ...CTI_BASE, id: 'cti-1step', program: '1-Step Challenge', stepType: '1step',
+    sourceUrl: 'https://citytradersimperium.com/1-step-challenge/',
+    sizes: usd([[2.5, 29], [5, 49], [10, 79], [25, 159], [50, 299], [100, 449]]),
+    profitTargets: [8], dailyLossPct: null, maxLossPct: 5, maxLossType: 'trailing', minTradingDays: 3, eaAllowed: 'yes',
+    notes: ['No daily loss limit. The 5% max loss trails your highest balance and stays on once funded.',
+      'Third-party EAs and martingale are allowed on this program only.', CTI_PAYOUT(7), ...CTI_NOTES] },
+  { ...CTI_BASE, id: 'cti-2step', program: '2-Step Challenge', stepType: '2step',
+    sourceUrl: 'https://citytradersimperium.com/2-step-challenge/',
+    sizes: usd([[2.5, 39], [5, 59], [10, 99], [25, 199], [50, 329], [100, 549]]),
+    profitTargets: [10, 5], dailyLossPct: 5,
+    dailyLossBasis: 'of the starting balance, below the start-of-day balance or equity; resets at midnight platform time',
+    maxLossPct: 10, maxLossType: 'static', minTradingDays: 3,
+    notes: ['3 profitable days (0.5% or more) in each phase.', 'Only your own EA, with source code shown if asked.', CTI_PAYOUT(7), ...CTI_NOTES] },
+  { ...CTI_BASE, id: 'cti-instant', program: 'Instant Funding', stepType: 'instant',
+    sourceUrl: 'https://citytradersimperium.com/instant-funding/',
+    sizes: usd([[2.5, 79], [5, 139], [10, 259], [20, 449], [40, 849], [80, 1599]]),
+    profitTargets: [], dailyLossPct: null, maxLossPct: 6, maxLossType: 'static', minTradingDays: null,
+    profitSplitPct: 50, payoutFrequency: 'Twice a month; weekly or any time with VIP status',
+    consistencyRule: 'A 20% consistency score is needed only to scale, not to get paid',
+    refundableFee: false, refundTiming: undefined,
+    notes: ['The size shown is the fully funded size: you start on half of it, and it doubles when you make 10%.',
+      'The split is 50% on the first level, 70% once fully funded and 80% from Level 3; VIP status raises it to 90% and 100%.',
+      CTI_PAYOUT(5), 'The fee is not refunded. Only your own EA.', ...CTI_NOTES] },
+  { ...CTI_BASE, id: 'cti-direct', program: 'Direct Funding', stepType: 'instant',
+    sourceUrl: 'https://citytradersimperium.com/direct-funding/',
+    sizes: usd([[5, 229], [10, 399], [20, 999], [40, 1999], [80, 3999]]),
+    profitTargets: [], dailyLossPct: null, maxLossPct: 6, maxLossType: 'static', minTradingDays: null,
+    profitSplitPct: 70, payoutFrequency: 'The program page says on demand; the help centre says twice a month after the first payout',
+    consistencyRule: 'None for payouts; a 20% consistency score is needed to scale',
+    refundableFee: false, refundTiming: undefined,
+    notes: ['You trade the full balance from day one at a 70% split, rising to 80% at Level 3, then 90% and 100% with VIP status.',
+      CTI_PAYOUT(5), 'The fee is not refunded. Only your own EA.', ...CTI_NOTES] },
+];
+
+// The Trading Pit (firm 18): read on thetradingpit.com, its help centre and its public checkout page data on
+// 2026-12-17. USD list prices; no crossed-out price or promo code was shown.
+const TTP_BASE: Base = {
+  firmId: 18, accountCurrency: 'USD', priceCurrency: 'USD', maxTradingDays: null,
+  profitSplitPct: 80, profitSplitMaxPct: 80, payoutFrequency: 'Every 14 days', firstPayoutDays: 14,
+  leverage: '1:50 forex, 1:15 indices, 1:10 metals, energies and commodities', newsTrading: 'yes', weekendHolding: 'yes',
+  eaAllowed: 'yes', copyTrading: 'restricted', consistencyRule: null,
+  refundableFee: true, refundTiming: 'after the 3rd approved payout',
+  platforms: ['MT5', 'cTrader'], availableInIndia: true,
+  sourceUrl: 'https://www.thetradingpit.com/cfds-prop-trading', verifiedAt: '2026-12-17',
+};
+const TTP_INTRADAY = {
+  leverage: '1:100 major forex, 1:50 exotic forex and indices, 1:40 metals and energies',
+  newsTrading: 'restricted' as const, weekendHolding: 'no' as const,
+};
+const TTP_DAILY = 'of the end-of-day closed balance, reset at 16:15 CT';
+const TTP_DAYS = 'Needs 3 profitable days, each at least 0.5% of the starting balance.';
+const TTP_TRAIL = 'The max loss trails the end-of-day balance until it reaches the starting balance, then stops.';
+const TTP_HALF = 'Best day no more than 50% of total profit (losing days count); it does not fail the account';
+const TTP_NOTES = [
+  'A 1% fee is taken from each payout; the minimum payout is $100.',
+  'Grid, martingale, HFT, gap trading and hedging across accounts are banned. Copy trading only between your own accounts.',
+  'The account is breached after 21 days with no trade.',
+  'India is not on the list of countries it does not serve.',
+];
+const TTP_INTRADAY_NOTES = [
+  'Intraday: every trade must be closed 10 minutes before market close, so nothing is held overnight or over the weekend.',
+  'Intraday: news trading is allowed in the challenge but blocked 2 minutes either side of major news once funded.',
+];
+const tradingPit: ChallengeProgram[] = [
+  { ...TTP_BASE, ...TTP_INTRADAY, id: 'tradingpit-1step-intraday', program: 'CFD Intraday 1-Phase', stepType: '1step',
+    sourceUrl: 'https://support.thetradingpit.com/en/articles/882551-cfd-intraday-rules',
+    sizes: usd([[5, 32], [10, 75], [25, 189], [50, 303]]),
+    profitTargets: [10], dailyLossPct: 3, dailyLossBasis: TTP_DAILY, maxLossPct: 6, maxLossType: 'static', minTradingDays: 3,
+    notes: [TTP_DAYS, ...TTP_INTRADAY_NOTES, ...TTP_NOTES] },
+  { ...TTP_BASE, ...TTP_INTRADAY, id: 'tradingpit-1step-intraday-large', program: 'CFD Intraday 1-Phase ($100K-$200K)', stepType: '1step',
+    sourceUrl: 'https://support.thetradingpit.com/en/articles/882551-cfd-intraday-rules',
+    sizes: usd([[100, 474], [200, 949]]),
+    profitTargets: [10], dailyLossPct: 3, dailyLossBasis: TTP_DAILY, maxLossPct: 10, maxLossType: 'eod_trailing', minTradingDays: 3,
+    consistencyRule: TTP_HALF,
+    notes: [TTP_TRAIL, 'Needs 3 trading days (they do not have to be profitable).', ...TTP_INTRADAY_NOTES, ...TTP_NOTES] },
+  { ...TTP_BASE, ...TTP_INTRADAY, id: 'tradingpit-2step-intraday', program: 'CFD Intraday 2-Phase', stepType: '2step',
+    sourceUrl: 'https://support.thetradingpit.com/en/articles/882551-cfd-intraday-rules',
+    sizes: usd([[5, 36], [10, 85], [25, 238], [50, 328], [100, 513]]),
+    profitTargets: [10, 5], dailyLossPct: 5, dailyLossBasis: TTP_DAILY, maxLossPct: 10, maxLossType: 'static', minTradingDays: 3,
+    notes: [TTP_DAYS, ...TTP_INTRADAY_NOTES, ...TTP_NOTES] },
+  { ...TTP_BASE, id: 'tradingpit-1step-swing', program: 'CFD Prime (Swing) 1-Phase', stepType: '1step',
+    sourceUrl: 'https://support.thetradingpit.com/en/articles/835084-cfd-prime-swing-rules',
+    sizes: usd([[5, 49], [10, 99], [25, 249], [50, 349]]),
+    profitTargets: [10], dailyLossPct: 3, dailyLossBasis: TTP_DAILY, maxLossPct: 6, maxLossType: 'static', minTradingDays: 3,
+    notes: ['Swing allows overnight and weekend holding.', TTP_DAYS, ...TTP_NOTES] },
+  { ...TTP_BASE, id: 'tradingpit-1step-swing-large', program: 'CFD Prime (Swing) 1-Phase ($100K-$200K)', stepType: '1step',
+    sourceUrl: 'https://support.thetradingpit.com/en/articles/835084-cfd-prime-swing-rules',
+    sizes: usd([[100, 569], [200, 1139]]),
+    profitTargets: [10], dailyLossPct: 3, dailyLossBasis: TTP_DAILY, maxLossPct: 6, maxLossType: 'eod_trailing', minTradingDays: 3,
+    newsTrading: 'restricted', consistencyRule: TTP_HALF,
+    notes: ['No new trades from 2 minutes before to 2 minutes after high-impact news.',
+      'Risk on one trade idea is capped at 1.5% of the starting balance; a second violation breaches the account.',
+      TTP_TRAIL, 'The 6% figure comes from the checkout page; the rules article does not state it.', ...TTP_NOTES] },
+  { ...TTP_BASE, id: 'tradingpit-2step-swing', program: 'CFD Prime (Swing) 2-Phase', stepType: '2step',
+    sourceUrl: 'https://support.thetradingpit.com/en/articles/835084-cfd-prime-swing-rules',
+    sizes: usd([[5, 49], [10, 99], [25, 249]]),
+    profitTargets: [10, 5], dailyLossPct: 5, dailyLossBasis: TTP_DAILY, maxLossPct: 10, maxLossType: 'static', minTradingDays: 3,
+    notes: ['Swing allows overnight and weekend holding.', TTP_DAYS, ...TTP_NOTES] },
+  { ...TTP_BASE, id: 'tradingpit-2step-swing-large', program: 'CFD Prime (Swing) 2-Phase ($50K-$100K)', stepType: '2step',
+    sourceUrl: 'https://support.thetradingpit.com/en/articles/835084-cfd-prime-swing-rules',
+    sizes: usd([[50, 349], [100, 569]]),
+    profitTargets: [10, 5], dailyLossPct: 4, dailyLossBasis: TTP_DAILY, maxLossPct: 8, maxLossType: 'static', minTradingDays: 3,
+    newsTrading: 'restricted',
+    notes: ['These sizes have a 4% daily and 8% max loss, lower than the smaller 2-Phase sizes.', 'News trading is banned on the $100K size.', TTP_DAYS, ...TTP_NOTES] },
+  { ...TTP_BASE, id: 'tradingpit-instant', program: 'CFD Instant', stepType: 'instant',
+    sourceUrl: 'https://support.thetradingpit.com/en/articles/835380-cfd-instant-rules',
+    sizes: usd([[5, 112], [10, 224], [20, 440], [50, 800], [100, 1440]]),
+    profitTargets: [], dailyLossPct: null, maxLossPct: 6, maxLossType: 'trailing', minTradingDays: null,
+    leverage: null, weekendHolding: 'restricted',
+    consistencyRule: 'Best day no more than 30% of total profit ($5K-$20K), 25% ($50K) or 20% ($100K) before a payout',
+    refundableFee: false, refundTiming: undefined,
+    notes: ['No daily loss limit (the help centre and checkout); the product-page builder shows 3%, which looks out of date.',
+      'The max loss trails the highest balance until it reaches the starting balance, then stops.',
+      'Losses on one symbol are capped at 1% ($5K-$20K) or 0.5% ($50K-$100K) of the starting balance; the third violation closes the account.',
+      'Each payout is capped at the lower of 50% of realised profit or $2,500-$4,500 by size; the minimum payout is $200.',
+      'Commodities, energies, metals and crypto are closed automatically before the weekend.',
+      'The fee is not refunded. Leverage for Instant is not stated.', ...TTP_NOTES] },
+];
+
+export const verifiedPrograms: ChallengeProgram[] = [...fundedWealth, ...ftmo, ...fundedNext, ...the5ers, ...fundingPips, ...maven, ...fundedSquad, ...sharkFunded, ...funderPro, ...blueGuardian, ...e8Markets, ...fxify, ...alphaCapital, ...goatFundedTrader, ...holaPrime, ...aquaFunded, ...qtFunded, ...topOneTrader, ...instantFunding, ...ftuk, ...fintokei, ...cityTradersImperium, ...tradingPit, ...verifiedIndianPrograms];

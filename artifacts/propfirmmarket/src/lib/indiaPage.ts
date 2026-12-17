@@ -28,6 +28,34 @@ interface IndiaFacts {
 
 const INDIA_FACTS: IndiaFacts[] = [
   {
+    firmId: 10,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://instantfunding.com/wp-content/uploads/2026/11/Instant-Funding-AML-Policy.pdf',
+  },
+  {
+    firmId: 73,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://faq.ftuk.com/en/articles/12290623-do-you-onboard-traders-from-my-country',
+  },
+  {
+    firmId: 20,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://citytradersimperium.com/helpcenter/articles/12878754-who-can-sign-up-which-countries-do-you-not-accept',
+  },
+  {
+    firmId: 18,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://www.thetradingpit.com/trading-rules',
+  },
+  {
     firmId: 31,
     markets: 'Forex and CFDs (simulated)',
     payWith: 'Not confirmed',

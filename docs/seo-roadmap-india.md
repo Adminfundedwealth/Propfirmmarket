@@ -107,7 +107,7 @@ For a new site this is likely to be the slowest part.
 - [x] No bought links, fake reviews or paid articles passed off as news (written into the outreach rules)
 
 ### Phase 7: Grow beyond India (month 3 onwards)
-- [ ] Reviews and size-by-size data for the next 20 international firms (13 of 20 done: Maven Trading, FundedSquad, SharkFunded, Funder Pro, Blue Guardian, E8 Markets on 15 Dec 2026; FXIFY, Alpha Capital, Goat Funded Trader, Hola Prime, AquaFunded, QT Funded, Top One Trader on 17 Dec 2026. Instant Funding not added yet: its rules page says several programs it still sells are discontinued, and the profit split is only shown in a homepage panel)
+- [ ] Reviews and size-by-size data for the next 20 international firms (18 of 20 done: Maven Trading, FundedSquad, SharkFunded, Funder Pro, Blue Guardian, E8 Markets on 15 Dec 2026; FXIFY, Alpha Capital, Goat Funded Trader, Hola Prime, AquaFunded, QT Funded, Top One Trader, Instant Funding, FTUK, Fintokei, City Traders Imperium, The Trading Pit on 17 Dec 2026. Fintokei does not serve India, so it is not on the India page)
 - [ ] Futures, crypto, instant funding and one-step list pages (one-step live on 16 Dec 2026 at /one-step-prop-firms; instant funding is covered by /instant-funding-prop-firms-india. Futures live on 17 Dec 2026 at /futures-prop-firms with 6 firms checked on their own sites: Topstep, Apex, Bulenox, TradeDay, Tradeify, Alpha Futures. Take Profit Trader, My Funded Futures and Lucid not added: prices hidden, incomplete or blocked. Crypto waits until we list more than 2 crypto firms)
 - [ ] Confirmed coupon codes, managed from the backend
 
