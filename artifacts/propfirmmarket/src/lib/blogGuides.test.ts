@@ -3,6 +3,7 @@ import { firms } from '../data/firms';
 import { REPLACED_POSTS, blogGuides, getBlogGuide, guideArticleJsonLd } from './blogGuides';
 import { toRows } from './challengeData';
 import { DAILY_EXAMPLE, dailyFloors, stepPairs } from './blogGuidesLimits';
+import { flagSummary, newsRows, splitRows } from './blogGuidesSplit';
 import { getFirmPath } from './firmService';
 import { guidePages } from './guidePages';
 
@@ -150,5 +151,40 @@ describe('daily loss guide', () => {
     const ids = new Set(toRows().filter((r) => r.program.availableInIndia !== false).map((r) => r.program.firmId));
     expect(section(slug, 'firms').table!.rows.length).toBe(ids.size);
     expect(JSON.stringify(section(slug, 'reset').table!.rows)).toContain('5:30 am');
+  });
+});
+
+describe('profit split guide', () => {
+  const slug = 'prop-firm-profit-split';
+  const ids = new Set(toRows().filter((r) => r.program.availableInIndia !== false).map((r) => r.program.firmId));
+
+  it('lists every India-serving firm once with its split', () => {
+    expect(splitRows()).toHaveLength(ids.size);
+    expect(section(slug, 'firms').table!.rows).toHaveLength(ids.size);
+    const indie = section(slug, 'firms').table!.rows.find((r) => r[0].text === 'IndieFunded')!;
+    expect(indie[1].text).toBe('80%');
+    expect(indie[2].text).toBe('90%');
+  });
+
+  it('works the rupee example out', () => {
+    expect(section(slug, 'example').table!.rows.map((r) => r[1].text)).toEqual(['₹35,000', '₹40,000', '₹45,000', '₹50,000']);
+  });
+});
+
+describe('news and weekend guide', () => {
+  const slug = 'prop-firm-news-trading-weekend-holding';
+
+  it('summarises mixed and single rules', () => {
+    expect(flagSummary(['yes', 'yes'])).toBe('Allowed');
+    expect(flagSummary(['unknown'])).toBe('Not confirmed');
+    expect(flagSummary(['no', 'yes', 'unknown'])).toBe('Depends on the account: allowed or not allowed, not confirmed on some');
+  });
+
+  it('lists every India-serving firm once', () => {
+    const ids = new Set(toRows().filter((r) => r.program.availableInIndia !== false).map((r) => r.program.firmId));
+    expect(newsRows()).toHaveLength(ids.size);
+    const rows = section(slug, 'firms').table!.rows;
+    expect(rows.find((r) => r[0].text === 'PropFunded')![2].text).toBe('Not allowed');
+    expect(JSON.stringify(section(slug, 'times').table!.rows)).toContain('7 pm');
   });
 });

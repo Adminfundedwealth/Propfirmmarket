@@ -10,17 +10,17 @@ const DATE = '2026-12-17';
 const indiaRows = feeRows.filter((r) => r.program.availableInIndia !== false);
 
 /** Firms with checked rules that serve India, in alphabetical order. */
-const checkedFirms: Firm[] = firms
+export const checkedFirms: Firm[] = firms
   .filter((f) => indiaRows.some((r) => r.program.firmId === f.id))
   .sort((a, b) => a.name.localeCompare(b.name));
 
-function programsOf(firmId: number): ChallengeProgram[] {
+export function programsOf(firmId: number): ChallengeProgram[] {
   return [...new Map(indiaRows.filter((r) => r.program.firmId === firmId).map((r) => [r.program.id, r.program])).values()];
 }
 
-const pct = (n: number) => `${n}%`;
-const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs.join(''));
-const median = (xs: number[]) => {
+export const pct = (n: number) => `${n}%`;
+export const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs.join(''));
+export const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
   return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
 };

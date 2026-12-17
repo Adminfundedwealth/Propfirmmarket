@@ -13,6 +13,7 @@ import type { SourceLink } from '../data/indianFirmProfiles';
 import { GUIDE_SLUGS, blogPath, cell, feeRows, firmCell, inr, named, programName, type BlogGuide, type GuideDraft } from './blogGuideKit';
 import { buildConsistencyGuide, buildInstantVsEvaluationGuide, buildPayoutGuide } from './blogGuidesRules';
 import { buildDailyLossGuide, buildStepGuide } from './blogGuidesLimits';
+import { buildNewsGuide, buildSplitGuide } from './blogGuidesSplit';
 import { formatAccountSize, formatTargets, formatVerified, type MaxLossType } from './challengeData';
 import { CHEAPEST_PATH, feeText } from './cheapestPage';
 import { INSTANT_PATH, STOCK_MARKET_PATH } from './guidePages';
@@ -489,7 +490,7 @@ function readTime(guide: Draft): number {
 }
 
 /** In display order. */
-export const blogGuides: BlogGuide[] = [buildLegalGuide(), buildWhatGuide(), buildFundedGuide(), buildDrawdownGuide(), buildPayoutGuide(), buildConsistencyGuide(), buildInstantVsEvaluationGuide(), buildStepGuide(), buildDailyLossGuide()].map((g) => ({
+export const blogGuides: BlogGuide[] = [buildLegalGuide(), buildWhatGuide(), buildFundedGuide(), buildDrawdownGuide(), buildPayoutGuide(), buildConsistencyGuide(), buildInstantVsEvaluationGuide(), buildStepGuide(), buildDailyLossGuide(), buildSplitGuide(), buildNewsGuide()].map((g) => ({
   ...g,
   path: blogPath(g.slug),
   readTime: readTime(g),
