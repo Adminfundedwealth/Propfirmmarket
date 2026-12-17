@@ -151,6 +151,8 @@ function nav(): string {
     link(INDIA_PATH, "Best in India"),
     link(STOCK_MARKET_PATH, "Indian stock market"),
     link(CHEAPEST_PATH, "Cheapest"),
+    link("/one-step-prop-firms", "One-step firms"),
+    link("/futures-prop-firms", "Futures firms"),
     link(FINDER_PATH, "Firm finder"),
     link(POSITION_PATH, "Position size calculator"),
     link("/blog", "Guides"),
