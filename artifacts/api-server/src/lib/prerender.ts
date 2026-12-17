@@ -60,6 +60,7 @@ import {
   type GuidePage,
   type GuideSection,
 } from "../../../propfirmmarket/src/lib/guidePages";
+import { getHindiPage, hreflangLinks } from "../../../propfirmmarket/src/lib/hindiPages";
 import { buildFuturesFaq, buildFuturesSections, getFuturesProgramsByFirmId } from "../../../propfirmmarket/src/lib/futuresData";
 import { FINDER_PATH, POSITION_PATH, getToolPage, type ToolPage } from "../../../propfirmmarket/src/lib/toolPages";
 import { REPORT_CSV_PATH, REPORT_PATH, buildFeesReport } from "../../../propfirmmarket/src/lib/feesReport";
@@ -93,6 +94,8 @@ interface PageData {
   description: string;
   path: string;
   noIndex?: boolean;
+  /** Page language; English when unset. */
+  lang?: string;
   jsonLd?: object[];
   body: string;
 }
@@ -592,7 +595,8 @@ function guidePage(page: GuidePage): PageData {
     path: page.path,
     title: page.title,
     description: page.description,
-    jsonLd: [breadcrumb([["Home", "/"], ["Firms", "/firms"], [page.label, page.path]]), faqJsonLd(page.faq)],
+    lang: page.lang,
+    jsonLd: [breadcrumb([[page.lang === "hi" ? "होम" : "Home", "/"], [page.lang === "hi" ? "फर्में" : "Firms", "/firms"], [page.label, page.path]]), faqJsonLd(page.faq)],
     body: `<h1>${escapeHtml(page.h1)}</h1>
 ${paragraphs(page.intro)}
 ${page.sections.map(guideSection).join("\n")}
@@ -889,7 +893,7 @@ async function resolvePage(pathname: string): Promise<PageData> {
   if (decoded === "/reviews") return reviewsPage();
   if (decoded === "/compare") return comparePage();
   if (decoded === "/compare/challenges") return { ...comparePage(), path: "/compare/challenges", title: "Compare Prop Firm Challenges Side by Side | PropFirmMarket" };
-  const guide = getGuidePage(decoded);
+  const guide = getGuidePage(decoded) ?? getHindiPage(decoded);
   if (guide) return guidePage(guide);
   if (decoded === REPORT_PATH) return reportPage();
   const tool = getToolPage(decoded);
@@ -932,6 +936,12 @@ export function injectPage(template: string, page: PageData): string {
   html = setTag(html, /<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${d}" />`);
   html = setTag(html, /<meta name="twitter:title"[^>]*>/, `<meta name="twitter:title" content="${t}" />`);
   html = setTag(html, /<meta name="twitter:description"[^>]*>/, `<meta name="twitter:description" content="${d}" />`);
+
+  html = html.replace(/<html(?:\s+lang="[^"]*")?/, `<html lang="${page.lang ?? "en"}"`);
+  const alternates = hreflangLinks(page.path)
+    .map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${escapeHtml(SITE + l.href)}" />`)
+    .join("\n");
+  if (alternates) html = html.replace("</head>", `${alternates}\n</head>`);
 
   if (page.jsonLd?.length) {
     const scripts = page.jsonLd

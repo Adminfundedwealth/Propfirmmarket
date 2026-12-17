@@ -4,6 +4,7 @@ import { blogsTable } from "@workspace/db/schema";
 import { firms } from "../../../propfirmmarket/src/data/firms";
 import { getFirmSlug } from "../../../propfirmmarket/src/lib/firmService";
 import { guidePages } from "../../../propfirmmarket/src/lib/guidePages";
+import { hindiPages } from "../../../propfirmmarket/src/lib/hindiPages";
 import { toolPages } from "../../../propfirmmarket/src/lib/toolPages";
 import { REPORT_PATH } from "../../../propfirmmarket/src/lib/feesReport";
 import { blogGuides } from "../../../propfirmmarket/src/lib/blogGuides";
@@ -27,7 +28,7 @@ const STATIC_PAGES = [
   { loc: "/challenges", priority: "0.9", changefreq: "daily" },
   { loc: "/cheapest-prop-firms", priority: "0.9", changefreq: "weekly" },
   { loc: "/best-prop-firms-india", priority: "0.9", changefreq: "weekly" },
-  ...guidePages.map((p) => ({ loc: p.path, priority: p.path.startsWith("/compare/") ? "0.7" : "0.9", changefreq: "weekly" })),
+  ...[...guidePages, ...hindiPages].map((p) => ({ loc: p.path, priority: p.path.startsWith("/compare/") ? "0.7" : "0.9", changefreq: "weekly" })),
   ...toolPages.map((p) => ({ loc: p.path, priority: "0.9", changefreq: "weekly" })),
   { loc: REPORT_PATH, priority: "0.8", changefreq: "monthly" },
   { loc: "/blog", priority: "0.8", changefreq: "daily" },

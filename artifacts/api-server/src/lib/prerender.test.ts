@@ -6,6 +6,7 @@ import { prerender } from "./prerender";
 import { getSitemapEntries } from "../routes/sitemap";
 import { blogGuides } from "../../../propfirmmarket/src/lib/blogGuides";
 import { guidePages } from "../../../propfirmmarket/src/lib/guidePages";
+import { hindiPages } from "../../../propfirmmarket/src/lib/hindiPages";
 import { toolPages } from "../../../propfirmmarket/src/lib/toolPages";
 
 const TEMPLATE = `<!doctype html><html><head>
@@ -154,7 +155,20 @@ describe("guide pages", () => {
     expect(page!.html).toContain("<table>");
     expect(jsonLd(page!.html).map((o) => o["@type"])).toEqual("tool" in guide ? ["BreadcrumbList", "WebApplication", "FAQPage"] : ["BreadcrumbList", "FAQPage"]);
     const locs = (await getSitemapEntries()).map((e) => e.loc);
-    expect(locs.filter((loc) => loc.endsWith(guide.path))).toHaveLength(1);
+    expect(locs.filter((loc) => new URL(loc, "https://propfirmmarket.in").pathname === guide.path)).toHaveLength(1);
+  });
+
+  it.each(hindiPages.map((p) => [p.path, p] as const))("%s renders in Hindi with hreflang links both ways", async (route, hi) => {
+    const page = await prerender("localhost", route, indexPath);
+    expect(page?.status).toBe(200);
+    expect(page!.html).toContain('<html lang="hi"');
+    expect(page!.html).toContain("<table>");
+    expect(page!.html).toContain(`<link rel="alternate" hreflang="hi-IN" href="https://propfirmmarket.in${route}" />`);
+    expect(page!.html).toContain(`<link rel="alternate" hreflang="en-IN" href="https://propfirmmarket.in${hi.englishPath}" />`);
+    const en = await prerender("localhost", hi.englishPath!, indexPath);
+    expect(en!.html).toContain('<html lang="en"');
+    expect(en!.html).toContain(`hreflang="hi-IN" href="https://propfirmmarket.in${route}"`);
+    expect((await getSitemapEntries()).map((e) => new URL(e.loc, "https://propfirmmarket.in").pathname)).toContain(route);
   });
 
   it("keeps the old compare pages and returns 404 for an unknown pair", async () => {

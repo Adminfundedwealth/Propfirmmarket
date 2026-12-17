@@ -69,6 +69,10 @@ export interface GuidePage {
   faqHeading: string;
   faq: FaqItem[];
   links: SourceLink[];
+  /** Set on translated pages. */
+  lang?: 'hi';
+  /** The English page a translation was made from. */
+  englishPath?: string;
 }
 
 export const STOCK_MARKET_PATH = '/indian-stock-market-prop-firms';
@@ -315,7 +319,7 @@ function buildInstantPage(): GuidePage {
   const twoStepOneLakh = cheapestAt(lakh(1), oneLakh.program.firmId, '2step');
   const tenLakh = cheapestAt(lakh(10), undefined, 'instant')!;
   const twoStepRef = twoStepOneLakh
-    ? ` The same firm's 2-step account of that size costs ${formatMoney(twoStepOneLakh.size.price, 'INR')} and allows a ${maxLossText(twoStepOneLakh)} maximum loss instead of ${maxLossText(oneLakh)}.`
+    ? ` The same firm's 2-step account of that size costs ${formatMoney(twoStepOneLakh.size.price, 'INR')} ${maxLossText(twoStepOneLakh) === maxLossText(oneLakh) ? `with the same ${maxLossText(oneLakh)} maximum loss` : `and allows a ${maxLossText(twoStepOneLakh)} maximum loss instead of ${maxLossText(oneLakh)}`}.`
     : '';
 
   const ruleTable = (rows: ChallengeRow[]): GuideTable => ({
@@ -429,7 +433,9 @@ function buildUpiPage(): GuidePage {
   const unsure = withFacts.filter((f) => !f.facts.payWith.includes('UPI'));
   const payoutUpi = withFacts.filter((f) => f.facts.paidBy.includes('UPI'));
   const bankOnly = withFacts.filter((f) => !f.facts.paidBy.includes('UPI'));
-  const foreign = firms.filter((f) => getIndiaFacts(f.id) && !getIndianFirmProfile(f.id));
+  const foreignAll = firms.filter((f) => getIndiaFacts(f.id) && !getIndianFirmProfile(f.id));
+  const foreignUpi = foreignAll.filter((f) => getIndiaFacts(f.id)!.payWith.includes('UPI'));
+  const foreign = foreignAll.filter((f) => !foreignUpi.includes(f));
   const cheapest = accept[0].cheapest;
   const names = (list: typeof withFacts) => joinNames(list.map((f) => f.firm));
 
@@ -468,7 +474,9 @@ function buildUpiPage(): GuidePage {
           ...(unsure.length
             ? [`${names(unsure)} does not state its payment methods. Its contact page asks for a UPI transaction reference with payment questions, which suggests it takes UPI, but we have not confirmed it.`]
             : []),
-          `None of the international firms we have checked names UPI: ${joinNames(foreign)}. They take cards, e-wallets or crypto, and your bank may add a currency charge.`,
+          foreignUpi.length
+            ? `Of the international firms we have checked, only ${joinNames(foreignUpi)} ${foreignUpi.length === 1 ? 'lists' : 'list'} UPI for the fee. These do not: ${joinNames(foreign)}. They take cards, e-wallets or crypto, and your bank may add a currency charge.`
+            : `None of the international firms we have checked names UPI: ${joinNames(foreign)}. They take cards, e-wallets or crypto, and your bank may add a currency charge.`,
         ],
       },
       {

@@ -8,6 +8,7 @@ import { formatVerified, toRows } from "../../../propfirmmarket/src/lib/challeng
 import { CHEAPEST_DESCRIPTION, CHEAPEST_PATH, CHEAPEST_TITLE, feeText } from "../../../propfirmmarket/src/lib/cheapestPage";
 import { INDIA_DESCRIPTION, INDIA_PATH, INDIA_TITLE } from "../../../propfirmmarket/src/lib/indiaPage";
 import { guidePages } from "../../../propfirmmarket/src/lib/guidePages";
+import { hindiPages } from "../../../propfirmmarket/src/lib/hindiPages";
 import { toolPages } from "../../../propfirmmarket/src/lib/toolPages";
 import { blogGuides } from "../../../propfirmmarket/src/lib/blogGuides";
 import { buildFeesReport, REPORT_CSV_PATH } from "../../../propfirmmarket/src/lib/feesReport";
@@ -57,6 +58,9 @@ export function renderLlmsTxt(): string {
     "",
     "## Guides",
     ...blogGuides.map((g) => item(g.path, g.title, g.description)),
+    "",
+    "## हिंदी (Hindi)",
+    ...hindiPages.map((p) => item(p.path, p.title, p.description)),
     "",
     "## Optional",
     ...guidePages.filter((p) => p.path.startsWith("/compare/")).map((p) => item(p.path, p.title, p.description)),

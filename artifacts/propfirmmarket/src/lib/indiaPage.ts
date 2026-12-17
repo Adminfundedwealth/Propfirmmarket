@@ -259,7 +259,7 @@ export function getIndiaFacts(firmId: number): IndiaFacts | undefined {
 }
 
 export const SEBI_SUMMARY =
-  'In November 2024 SEBI warned the public about apps that offer virtual trading, paper trading or fantasy games based on the prices of listed companies. It said such activities break securities law, and that users cannot turn to SEBI or exchange complaint systems if there is a dispute. Judge firms that sell simulated NSE or BSE accounts, including our own FundedWealth, with that warning in mind.';
+  'In November 2024 SEBI warned the public about apps that offer virtual trading, paper trading or fantasy games based on the prices of listed companies. It said such activities break securities law, and that users cannot turn to SEBI or exchange complaint systems if there is a dispute. Judge firms that sell simulated NSE or BSE accounts, including FundedWealth, with that warning in mind.';
 export const SEBI_SOURCE = {
   label: 'SEBI advisory, 4 November 2024',
   href: 'https://www.sebi.gov.in/sebi_data/attachdocs/nov-2024/1730717924773.pdf',

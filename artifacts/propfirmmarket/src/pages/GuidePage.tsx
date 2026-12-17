@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link } from 'wouter';
 import { GuideSections } from '@/components/GuideSections';
 import { PageMetadata } from '@/components/PageMetadata';
@@ -8,6 +9,12 @@ import type { GuidePage as GuidePageContent } from '@/lib/guidePages';
 /** `children` is a tool shown between the introduction and the sections. */
 export function GuidePage({ page, children }: { page: GuidePageContent; children?: React.ReactNode }) {
   useFaqJsonLd(page.faq);
+  const hi = page.lang === 'hi';
+  useEffect(() => {
+    if (!hi) return;
+    document.documentElement.lang = 'hi';
+    return () => { document.documentElement.lang = 'en'; };
+  }, [hi]);
 
   return (
     <div className="pf-public-page">
@@ -15,7 +22,7 @@ export function GuidePage({ page, children }: { page: GuidePageContent; children
       <PublicSiteHeader />
       <main className="pf-directory-main">
         <nav className="pf-breadcrumbs" aria-label="Breadcrumb">
-          <Link href="/">Home</Link><span aria-hidden="true">/</span>{!children && <><Link href="/firms">Firms</Link><span aria-hidden="true">/</span></>}<span aria-current="page">{page.label}</span>
+          <Link href="/">{hi ? 'होम' : 'Home'}</Link><span aria-hidden="true">/</span>{!children && <><Link href="/firms">{hi ? 'फर्में' : 'Firms'}</Link><span aria-hidden="true">/</span></>}<span aria-current="page">{page.label}</span>
         </nav>
         <section className="pf-directory-intro">
           <p className="pf-eyebrow">{page.eyebrow}</p>
