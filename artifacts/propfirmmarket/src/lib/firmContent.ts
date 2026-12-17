@@ -154,5 +154,7 @@ export const BLOG_START_LINKS: { href: string; label: string; text: string }[] =
   { href: '/indian-stock-market-prop-firms', label: 'Indian stock market prop firms', text: 'Who allows option selling, futures, stocks and overnight trades, and the company behind each firm.' },
   { href: '/instant-funding-prop-firms-india', label: 'Instant funding in India', text: 'Instant accounts in ₹, with the loss limits and payout rules side by side.' },
   { href: '/prop-firms-accept-upi', label: 'Prop firms that accept UPI', text: 'Who takes UPI for the fee, who pays out by UPI, and how to pay safely.' },
+  { href: '/one-step-prop-firms', label: 'One-step prop firms', text: 'Every checked one-step challenge, with the target, loss limits and fee in ₹.' },
+  { href: '/futures-prop-firms', label: 'Futures prop firms', text: 'Futures evaluations checked on each firm\'s own site, with fees and drawdown rules.' },
   { href: '/reviews', label: 'How we check firms', text: 'Our review policy and five checks to make before you trust any prop firm.' },
 ];

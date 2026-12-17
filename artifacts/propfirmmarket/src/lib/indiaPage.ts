@@ -449,5 +449,6 @@ export const INDIA_MORE_LINKS = [
   { href: '/instant-funding-prop-firms-india', label: 'Instant funding prop firms in India' },
   { href: '/prop-firms-accept-upi', label: 'Prop firms that accept UPI' },
   { href: CHEAPEST_PATH, label: 'Cheapest prop firms by account size' },
+  { href: '/one-step-prop-firms', label: 'One-step prop firms' },
   { href: '/challenges#sizes', label: 'Filter every challenge we have checked' },
 ];

@@ -56,6 +56,8 @@ export function Navbar({ onNavTo, onOpenAI, onOpenSmartFinder }: NavbarProps) {
       { label: '🇮🇳 Indian Stock Market', href: '/indian-stock-market-prop-firms' },
       { label: '⚡ Instant Funding India', href: '/instant-funding-prop-firms-india' },
       { label: '📲 Firms That Accept UPI', href: '/prop-firms-accept-upi' },
+      { label: '1️⃣ One-Step Prop Firms', href: '/one-step-prop-firms' },
+      { label: '📊 Futures Prop Firms', href: '/futures-prop-firms' },
       { label: '💱 Forex Firms', section: 'forex' },
       { label: '📈 Futures Firms', section: 'futures' },
       { label: '₿ Crypto Firms', section: 'all' },

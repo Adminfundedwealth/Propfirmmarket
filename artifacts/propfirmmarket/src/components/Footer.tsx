@@ -33,6 +33,8 @@ export function Footer({ onNavTo, onOpenAI }: Props) {
             <li><a href="/instant-funding-prop-firms-india">Instant in India</a></li>
             <li><a href="/prop-firms-accept-upi">UPI Firms</a></li>
             <li><a href="/cheapest-prop-firms">Cheapest</a></li>
+            <li><a href="/one-step-prop-firms">One-Step Firms</a></li>
+            <li><a href="/futures-prop-firms">Futures Firms</a></li>
             <li><a href="/blog">Guides</a></li>
           </ul>
         </div>

@@ -58,10 +58,14 @@ export function getFirmSeo(firm: Firm): FirmSeo {
   const year = checked.slice(0, 4);
   const sizes = `${rows.length} account size${rows.length === 1 ? '' : 's'}`;
   const own = isPromotedFirm(firm);
+  // Month of the latest check plus the lowest fee in rupees: most searches are a firm name, and this
+  // is what a trader in India wants to see before clicking.
+  const month = new Date(`${checked}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const fromInr = formatMoney(cheapest.priceInr, 'INR');
   return {
     title: own
-      ? `${firm.name} Fees, Rules & Payouts ${year}`
-      : `${firm.name} Review ${year}: Fees, Rules & Payouts`,
+      ? `${firm.name} (${month}): Fees from ${fromInr} & Rules`
+      : `${firm.name} Review (${month}): Fees from ${fromInr} & Rules`,
     heading: own ? `${firm.name} fees, rules and payouts` : `${firm.name} review: fees, rules and payouts`,
     description: `${firm.name} fees start at ${fee}. Compare ${sizes}, profit targets, loss limits and payout rules, checked on its website on ${formatVerified(checked)}.`,
   };
