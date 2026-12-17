@@ -38,6 +38,8 @@ export const GUIDE_SLUGS = {
   consistency: 'prop-firm-consistency-rules',
   instant: 'instant-funding-vs-evaluation',
   payouts: 'how-prop-firm-payouts-work',
+  steps: 'one-step-vs-two-step-prop-firm-challenge',
+  daily: 'prop-firm-daily-loss-limit',
 } as const;
 
 export const blogPath = (slug: string) => `/blog/${slug}`;

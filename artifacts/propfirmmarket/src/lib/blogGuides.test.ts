@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { firms } from '../data/firms';
 import { REPLACED_POSTS, blogGuides, getBlogGuide, guideArticleJsonLd } from './blogGuides';
 import { toRows } from './challengeData';
+import { DAILY_EXAMPLE, dailyFloors, stepPairs } from './blogGuidesLimits';
 import { getFirmPath } from './firmService';
 import { guidePages } from './guidePages';
 
@@ -113,5 +114,41 @@ describe('payout guide', () => {
     expect(rows.length).toBe(new Set(toRows().map((r) => r.program.firmId)).size);
     expect(rows.find((r) => r[0].text === 'IndieFunded')![4].text).toBe('Yes, with the third payout');
     expect(rows.find((r) => r[0].text === 'FundingPips')![4].text).not.toContain('first');
+  });
+});
+
+describe('one-step or two-step guide', () => {
+  const slug = 'one-step-vs-two-step-prop-firm-challenge';
+
+  it('compares the same size at each firm, India-serving firms only', () => {
+    const pairs = stepPairs();
+    expect(pairs.length).toBeGreaterThanOrEqual(10);
+    for (const p of pairs) {
+      expect(p.one.size.accountSize).toBe(p.two.size.accountSize);
+      expect(p.one.program.profitTargets).toHaveLength(1);
+      expect(p.one.program.availableInIndia).not.toBe(false);
+    }
+    expect(pairs.map((p) => p.firm.id)).not.toContain(56);
+    expect(section(slug, 'fees').table!.rows).toHaveLength(pairs.length);
+  });
+});
+
+describe('daily loss guide', () => {
+  const slug = 'prop-firm-daily-loss-limit';
+
+  it('works the example out correctly', () => {
+    expect(DAILY_EXAMPLE).toEqual({ size: 1000000, closed: 1040000, equity: 1060000, limitPct: 4 });
+    expect(dailyFloors().map((f) => [f.floor, f.room])).toEqual([
+      [1000000, 60000],
+      [998400, 61600],
+      [1020000, 40000],
+      [1017600, 42400],
+    ]);
+  });
+
+  it('lists every India-serving firm once and converts reset times', () => {
+    const ids = new Set(toRows().filter((r) => r.program.availableInIndia !== false).map((r) => r.program.firmId));
+    expect(section(slug, 'firms').table!.rows.length).toBe(ids.size);
+    expect(JSON.stringify(section(slug, 'reset').table!.rows)).toContain('5:30 am');
   });
 });
