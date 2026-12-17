@@ -2152,4 +2152,124 @@ const tradingPit: ChallengeProgram[] = [
       'The fee is not refunded. Leverage for Instant is not stated.', ...TTP_NOTES] },
 ];
 
-export const verifiedPrograms: ChallengeProgram[] = [...fundedWealth, ...ftmo, ...fundedNext, ...the5ers, ...fundingPips, ...maven, ...fundedSquad, ...sharkFunded, ...funderPro, ...blueGuardian, ...e8Markets, ...fxify, ...alphaCapital, ...goatFundedTrader, ...holaPrime, ...aquaFunded, ...qtFunded, ...topOneTrader, ...instantFunding, ...ftuk, ...fintokei, ...cityTradersImperium, ...tradingPit, ...verifiedIndianPrograms];
+// Audacity Capital (firm 23): read on audacity.capital (audacitycapital.co.uk redirects there) on 2026-12-17.
+// Prices are the full USD prices from the site's pricing data; a limited-time 20% code (EARLY) was running.
+// Where the funded-trader-program page and the knowledge centre (rules updated 2 Nov 2026) disagree, we follow the knowledge centre.
+const AUD_BASE: Base = {
+  firmId: 23, accountCurrency: 'USD', priceCurrency: 'USD', maxTradingDays: null,
+  profitSplitPct: 75, profitSplitMaxPct: 90, payoutFrequency: 'Every 14 days', firstPayoutDays: 14,
+  leverage: '1:100 forex and indices, 1:50 metals, 1:25 energy, 1:2 crypto', newsTrading: 'restricted', weekendHolding: 'yes',
+  eaAllowed: 'restricted', copyTrading: 'restricted', consistencyRule: null,
+  refundableFee: false,
+  platforms: ['MT5', 'DXtrade'], availableInIndia: true,
+  sourceUrl: 'https://audacity.capital/funded-trader-program/', verifiedAt: '2026-12-17',
+};
+const AUD_DAILY = 'of the higher of balance or equity at midnight MT5 server time';
+const AUD_NOTES = [
+  'No opening, closing or adding to trades from 3 minutes before to 3 minutes after high-impact news.',
+  'Only EAs you built yourself; copy trading only between your own accounts. HFT and hedging are banned.',
+  'Up to $400,000 live in total across all programs.',
+  'India is not on the list of countries it does not serve.',
+];
+const audacityCapital: ChallengeProgram[] = [
+  { ...AUD_BASE, id: 'audacity-2step', program: 'Ability Challenge (2-Step)', stepType: '2step',
+    sourceUrl: 'https://audacity.capital/two-step-prop-firm-ability-challenge/',
+    sizes: usd([[5, 49], [10, 79], [25, 195], [50, 329], [100, 549], [200, 1049]]),
+    profitTargets: [10, 5], dailyLossPct: 7.5, dailyLossBasis: `in Phase 1 (5% in Phase 2 and once funded), ${AUD_DAILY}`,
+    maxLossPct: 15, maxLossType: 'static', minTradingDays: 4,
+    refundableFee: true, refundTiming: 'with the first payout, if the payout is larger than the fee',
+    notes: ['Phase 1 allows 7.5% daily and 15% total loss; Phase 2 and the funded account allow 5% daily and 10% total, from the starting balance.',
+      'At least 4 trading days in each phase, with no time limit.',
+      'The split is 75%, rising to 85% if you withdraw over 10% profit within 30 days, and to 90% after the account has doubled twice.',
+      'No consistency rule.', ...AUD_NOTES] },
+  { ...AUD_BASE, id: 'audacity-1step', program: 'Ability One (1-Step)', stepType: '1step',
+    sourceUrl: 'https://audacity.capital/one-step-prop-firm-ability-one/',
+    sizes: usd([[5, 69], [10, 99], [25, 249], [50, 399], [100, 699]]),
+    profitTargets: [10], dailyLossPct: 3, dailyLossBasis: AUD_DAILY, maxLossPct: 6, maxLossType: 'static', minTradingDays: 0,
+    consistencyRule: 'Funded: best day no more than 50% of total net profit to get paid',
+    notes: ['The split starts at 75%, rises to 85% once profit reaches 10%, and up to 90% through scaling.',
+      'The fee is not refunded (accounts bought from 2 November 2026).',
+      'Gold has a $3 per lot per side commission.', ...AUD_NOTES] },
+  { ...AUD_BASE, id: 'audacity-instant', program: 'FTP (Instant Funding)', stepType: 'instant',
+    sourceUrl: 'https://audacity.capital/instant-funding-prop-firm/',
+    sizes: usd([[5, 119], [10, 279], [25, 449], [50, 1299]]),
+    profitTargets: [], dailyLossPct: 5, dailyLossBasis: 'trailing 5% below the highest equity reached that day; resets at midnight MT5 server time',
+    maxLossPct: 10, maxLossType: 'static', minTradingDays: 0,
+    profitSplitPct: 75, profitSplitMaxPct: 85,
+    leverage: '1:30 forex, metals and indices, 1:60 energy, 1:2 crypto',
+    consistencyRule: 'Best day no more than 35% of total net profit to get paid',
+    notes: ['No evaluation: you trade the funded account straight away.',
+      'The 10% max loss is fixed to the starting balance; once you are up 10%, it locks at the starting balance.',
+      'The split is 75% on the first payout, 80% on the second and 85% from the third.',
+      'Only one FTP account at a time, with no scaling plan.',
+      'Commission is $6 round trip on forex and metals and $10 per lot on indices. The fee is not refunded.', ...AUD_NOTES] },
+];
+
+// For Traders (firm 46): read on fortraders.com and help.fortraders.com on 2026-12-17. Prices are the struck-through
+// regular prices from the site's price tables; the site showed code TRADE15 (15% off) and a 50% Instant offer.
+const FT4_BASE: Base = {
+  firmId: 46, accountCurrency: 'USD', priceCurrency: 'USD', maxTradingDays: null,
+  profitSplitPct: 80, profitSplitMaxPct: 90, payoutFrequency: 'Every 14 days', firstPayoutDays: 14,
+  leverage: '1:125 forex, 1:20 indices, 1:40 commodities in the challenge; 1:30 forex, 1:10 indices and commodities once funded',
+  newsTrading: 'restricted', weekendHolding: 'yes',
+  eaAllowed: 'restricted', copyTrading: 'restricted', consistencyRule: null,
+  refundableFee: true, refundTiming: 'as a bonus added to your 4th reward on the funded account',
+  platforms: ['MT5', 'TradeLocker'], availableInIndia: true,
+  sourceUrl: 'https://fortraders.com/our-rules', verifiedAt: '2026-12-17',
+};
+const FT4_DAILY = 'of the starting balance, from the higher of balance or equity at 00:00 CET, when it resets';
+const FT4_REFUND = 'The help centre says the fee comes back with your 4th reward; the terms say fees are generally not refundable.';
+const FT4_FUNDED = [
+  'Funded: open trades are closed at a 2% open loss; the first time the split drops to 50% for good, the second time the account is closed.',
+  'You need 3 days with at least 0.5% profit between rewards. Maximum $15,000 per reward.',
+];
+const FT4_NOTES = [
+  'News trading is free in the challenge; once funded, no new trades 5 minutes either side of high-impact news.',
+  'EAs only as support tools (no fully automated bots). Copy trading only between your own For Traders accounts.',
+  'Every trade must stay open at least 5 seconds.',
+  'India is not on the list of countries it does not serve.',
+];
+const forTraders: ChallengeProgram[] = [
+  { ...FT4_BASE, id: 'fortraders-fast', program: 'Fast (1-Step)', stepType: '1step',
+    sourceUrl: 'https://help.fortraders.com/en/articles/15360683-fast-account-forex',
+    sizes: usd([[6, 49], [15, 99], [25, 179], [50, 249], [100, 469]]),
+    profitTargets: [9], dailyLossPct: 3, dailyLossBasis: FT4_DAILY, maxLossPct: 6, maxLossType: 'trailing', minTradingDays: 3,
+    notes: ['The 6% max loss trails your highest balance and stops at the starting balance.', 'You can choose a 70% or 90% split at purchase instead of 80%.',
+      'Needs 3 days with at least 0.5% profit.', FT4_REFUND, ...FT4_FUNDED, 'Close at least one trade every 30 days or the account is closed.', ...FT4_NOTES] },
+  { ...FT4_BASE, id: 'fortraders-fast-static', program: 'Fast Static (1-Step)', stepType: '1step',
+    sourceUrl: 'https://help.fortraders.com/en/articles/15376206-fast-static-account-forex',
+    sizes: usd([[6, 69], [15, 139], [25, 229], [50, 389], [100, 639]]),
+    profitTargets: [10], dailyLossPct: 3, dailyLossBasis: 'of the starting balance, from the balance at 00:00 CET, when it resets',
+    maxLossPct: 6, maxLossType: 'static', minTradingDays: 3, profitSplitMaxPct: 80,
+    leverage: '1:20 forex, 1:10 indices and commodities',
+    notes: ['The 6% max loss is fixed to the starting balance.', 'Needs 3 days with at least 0.5% profit.', FT4_REFUND, ...FT4_FUNDED,
+      'Close at least one trade every 30 days or the account is closed.', ...FT4_NOTES] },
+  { ...FT4_BASE, id: 'fortraders-classic', program: 'Classic (2-Step)', stepType: '2step',
+    sourceUrl: 'https://help.fortraders.com/en/articles/15378600-classic-account-forex',
+    sizes: usd([[6, 67], [15, 117], [25, 219], [50, 359], [100, 599]]),
+    profitTargets: [8, 5], dailyLossPct: 4, dailyLossBasis: FT4_DAILY, maxLossPct: 8, maxLossType: 'static', minTradingDays: 3,
+    notes: ['Needs 3 days with at least 0.5% profit in each phase.', 'You can choose a 70% or 90% split at purchase instead of 80%.', FT4_REFUND, ...FT4_FUNDED,
+      'Close at least one trade every 30 days or the account is closed.', ...FT4_NOTES] },
+  { ...FT4_BASE, id: 'fortraders-instant', program: 'Instant', stepType: 'instant',
+    sourceUrl: 'https://help.fortraders.com/en/articles/15379105-instant-account-forex',
+    sizes: usd([[6, 138], [15, 218], [25, 338], [50, 558], [100, 878]]),
+    profitTargets: [], dailyLossPct: 3, dailyLossBasis: FT4_DAILY, maxLossPct: 5, maxLossType: 'trailing', minTradingDays: null,
+    profitSplitPct: 70, profitSplitMaxPct: 90, leverage: '1:30 forex, 1:10 indices and commodities',
+    consistencyRule: 'Best day no more than 15% of total profit before a reward',
+    refundableFee: false, refundTiming: undefined,
+    notes: ['The split starts at 70% and rises 5% with each reward, up to 90%.', 'Needs 7 days with at least 0.5% profit before a reward, and 3% of the starting balance stays as a buffer.',
+      'The max loss locks at the starting balance after your first reward.', 'Open trades are closed at a 2% open loss.',
+      'Close at least one trade every 7 days. The fee is not refunded.', ...FT4_NOTES] },
+  { ...FT4_BASE, id: 'fortraders-instant-pro', program: 'Instant PRO', stepType: 'instant',
+    sourceUrl: 'https://help.fortraders.com/en/articles/15379390-instant-pro-account-forex',
+    sizes: usd([[3, 109], [6, 219], [15, 439], [25, 839]]),
+    profitTargets: [], dailyLossPct: null, maxLossPct: 6, maxLossType: 'trailing', minTradingDays: null,
+    profitSplitPct: 60, profitSplitMaxPct: 100, leverage: '1:10 forex, 1:5 indices and commodities',
+    refundableFee: false, refundTiming: undefined,
+    notes: ['No daily loss limit, no consistency rule and no minimum profitable days.',
+      'The split starts at 60% and rises 10% with each reward; the help centre says up to 100%, the rules page says 90%.',
+      'The max loss locks at the starting balance once you request a reward. The minimum reward is 3% of the starting balance.',
+      'Close at least one trade every 7 days. The fee is not refunded.', ...FT4_NOTES] },
+];
+
+export const verifiedPrograms: ChallengeProgram[] = [...fundedWealth, ...ftmo, ...fundedNext, ...the5ers, ...fundingPips, ...maven, ...fundedSquad, ...sharkFunded, ...funderPro, ...blueGuardian, ...e8Markets, ...fxify, ...alphaCapital, ...goatFundedTrader, ...holaPrime, ...aquaFunded, ...qtFunded, ...topOneTrader, ...instantFunding, ...ftuk, ...fintokei, ...cityTradersImperium, ...tradingPit, ...audacityCapital, ...forTraders, ...verifiedIndianPrograms];

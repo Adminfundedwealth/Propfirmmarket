@@ -28,6 +28,20 @@ interface IndiaFacts {
 
 const INDIA_FACTS: IndiaFacts[] = [
   {
+    firmId: 23,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://audacity.capital/knowledge-center/getting-started/',
+  },
+  {
+    firmId: 46,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://fortraders.com/our-rules',
+  },
+  {
     firmId: 10,
     markets: 'Forex and CFDs (simulated)',
     payWith: 'Not confirmed',
