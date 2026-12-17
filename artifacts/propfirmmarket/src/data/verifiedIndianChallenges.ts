@@ -255,7 +255,7 @@ const DAY_CAP_40 = 'One day counts for at most 40% of the target';
 const propFunded: ChallengeProgram[] = [
   {
     ...PF, id: 'propfunded-2step', program: '2-Step Evaluation', stepType: '2step',
-    sizes: sizes([[100, 2900], [200, 4700], [500, 7500], [1000, 13300], [2000, 18000], [2500, 33000]]),
+    sizes: sizes([[100, 2900], [200, 4700], [500, 7500], [1000, 12600], [2000, 18000], [2500, 33000]]), verifiedAt: '2026-12-17',
     profitTargets: [8, 5], dailyLossPct: 4, maxLossPct: 10, maxTradingDays: 60, consistencyRule: DAY_CAP_40, notes: PF_NOTES,
   },
   {
@@ -335,7 +335,7 @@ const bharathFunded: ChallengeProgram[] = [
   },
   {
     ...BFT, id: 'bharath-instant', program: 'Instant', stepType: 'instant', newsTrading: 'restricted',
-    sizes: sizes([[100, 6000], [200, 10000], [500, 17999], [1000, 29000], [2500, 50000], [5000, 90000]]),
+    sizes: sizes([[100, 6000], [200, 10000], [500, 17999], [1000, 29000], [2500, 50000], [5000, 95000]]), verifiedAt: '2026-12-17',
     profitTargets: [5], dailyLossPct: 3, maxLossPct: 6, consistencyRule: 'One day counts for at most 30% of the target',
     notes: ['News: one part of the site says allowed, another says restricted on Instant. We show the stricter one.', ...BFT_NOTES],
   },
@@ -364,13 +364,8 @@ const PFD_1STEP = {
 
 const propFundDesk: ChallengeProgram[] = [
   {
-    ...PFD, id: 'propfunddesk-2step-50k', program: '2-Step (₹50K)', stepType: '2step', sizes: sizes([[50, 1350]]),
-    profitTargets: [8, 10], dailyLossPct: 2, maxLossPct: 8, maxTradingDays: 60, consistencyRule: pfdDayCap(15),
-    notes: ['This size has tighter limits than the other 2-Step accounts, and a higher target in phase 2 than in phase 1.', ...pfdNotes(2)],
-  },
-  {
-    ...PFD, id: 'propfunddesk-2step', program: '2-Step (₹75K–₹50L)', stepType: '2step',
-    sizes: sizes([[75, 1599], [100, 2699], [200, 4499], [500, 6999], [1000, 10999], [2500, 19999], [5000, 31999]]),
+    ...PFD, id: 'propfunddesk-2step', program: '2-Step', stepType: '2step', verifiedAt: '2026-12-17',
+    sizes: sizes([[50, 1350], [75, 1599], [100, 2699], [200, 4499], [500, 6999], [1000, 10999], [2500, 19999], [5000, 31999]]),
     profitTargets: [10, 8], dailyLossPct: 4, maxLossPct: 10, maxTradingDays: 60, consistencyRule: pfdDayCap(35),
     notes: ['The ₹1L and ₹2L accounts list payouts every 5 days.', ...pfdNotes(3)],
   },

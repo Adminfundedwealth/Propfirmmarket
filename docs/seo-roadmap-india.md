@@ -100,7 +100,7 @@ Covers Google AI Overviews, ChatGPT, Gemini, Perplexity, Copilot and Claude.
 ### Phase 6: Trust and links (week 3 onwards)
 For a new site this is likely to be the slowest part.
 - [x] Monthly "Prop firm fees in India" report from our own data, for journalists and bloggers to cite (`/prop-firm-fees-india-report`, CSV at `/data/prop-firm-fees-india.csv`)
-- [ ] Rule and price change log for each firm (starts with the first weekly re-check; the data was first checked on 12-13 Dec 2026, so there is no history yet)
+- [x] Rule and price change log for each firm (`docs/firm-change-log.md`, first entry 17 Dec 2026)
 - [ ] Ask the Indian firms we list to link to their profile (drafts in `docs/outreach-drafts.md`, waiting for the owner's approval)
 - [ ] Pitch the data to Indian finance sites (draft in `docs/outreach-drafts.md`, waiting for the owner's approval)
 - [ ] Real user reviews with proof of purchase, after the database is connected
