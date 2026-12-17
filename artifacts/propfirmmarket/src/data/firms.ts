@@ -42,7 +42,7 @@ export const firms: Firm[] = [
     id: 100, name: 'FundedWealth', logo: 'FW', color: '#0b3d2a',
     market: 'india', ctype: '24h',
     price: 24, inrPrice: 1999, split: 80, maxAccount: '₹50L', maxAllocation: '₹50L',
-    code: '', aff: 'https://www.fundedwealth.com/plans/',
+    code: '', aff: 'https://fundedwealth.com/ref/FW1CBBA4',
     tags: ['NSE', 'BSE', 'MCX', 'Index & Stock F&O', 'Commodities'],
     features: ['india', 'ea'],
     payment: ['upi', 'card', 'bank', 'crypto'],
