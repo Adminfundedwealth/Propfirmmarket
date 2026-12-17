@@ -40,4 +40,27 @@ record whether PropFirmMarket is named or linked. Keep the questions fixed so mo
 
 | Month | ChatGPT | Google AI | Gemini | Perplexity | Copilot | Claude | Notes |
 |-------|---------|-----------|--------|------------|---------|--------|-------|
-| 2026-12 (baseline) | | | | | | | Write the questions where we are named, e.g. "N: 2, 10" |
+| 2026-12 (baseline) | not run | see below | not run | not run | not run | not run | Only Google checked (17 Dec), via live Google results for India |
+
+### 2026-12 baseline, Google India (17 Dec 2026)
+
+Checked with live Google results (India, English, desktop). The tool shows whether an AI Overview appears, but not which sites it cites, so the column below is our organic rank on page 1. Questions 2, 8 and 17-20 returned no result: the OpenSEO credits ran out. Run them, and the other assistants, at the next check.
+
+| # | AI Overview shown | Our rank (page 1) | Who ranks first |
+|---|---|---|---|
+| 1 | yes | – | propfirmmatch.com |
+| 3 | yes | 6 | propfirmmatch.com |
+| 4 | yes | – | apextraderfunding.com |
+| 5 | yes | – | ftmo.com |
+| 6 | yes | – | propfunded.in |
+| 7 | yes | – | indiefunded.in |
+| 9 | yes | – | fundingpips.com |
+| 10 | yes | – | quantsapp.com |
+| 11 | yes | **1** | propfirmmarket.in |
+| 12 | yes | – | citytradersimperium.com |
+| 13 | yes | – | audacity.capital |
+| 14 | yes | – | apextraderfunding.com |
+| 15 | yes | – | apextraderfunding.com (indifunded.com 6th) |
+| 16 | yes | – | propfirmmatch.com |
+
+What this says: we rank on page 1 for 2 of the 14 questions that returned (lot size: 1st; UPI: 6th). The guides published 13-17 Dec are too new to rank. propfirmmatch.com is the competitor that comes up most.
