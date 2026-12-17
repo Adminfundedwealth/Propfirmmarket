@@ -80,7 +80,7 @@ describe('finder', () => {
   const firmIds = (m: ReturnType<typeof findAccounts>) => new Set(m.map((x) => x.row.program.firmId));
 
   it('never suggests firms on the RBI Alert List', () => {
-    expect(firmIds(findAccounts({ market: 'forex' }))).toEqual(new Set([3, 7, 11, 12, 13, 14, 15, 19, 21, 41, 70, 72]));
+    expect(firmIds(findAccounts({ market: 'forex' }))).toEqual(new Set([3, 7, 11, 12, 13, 14, 15, 19, 21, 31, 41, 44, 45, 70, 72]));
   });
 
   it('follows the option selling rules', () => {

@@ -28,6 +28,27 @@ interface IndiaFacts {
 
 const INDIA_FACTS: IndiaFacts[] = [
   {
+    firmId: 31,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://www.aquafunded.com/help/cfds/general-rules/country-restrictions',
+  },
+  {
+    firmId: 45,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://support.qtfunded.com/support/articles/5295613659039-restricted-countries.html',
+  },
+  {
+    firmId: 44,
+    markets: 'Forex and CFDs (simulated)',
+    payWith: 'Not confirmed',
+    paidBy: 'Not confirmed',
+    sourceUrl: 'https://help.toponetrader.com/en/articles/8477370',
+  },
+  {
     firmId: 21,
     markets: 'Forex, CFDs and futures (simulated)',
     payWith: 'Not confirmed',
