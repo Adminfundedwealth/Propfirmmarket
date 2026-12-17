@@ -72,7 +72,7 @@ FundedNext coupon searches (720) are skipped: we don't promote firms on the RBI 
 ### Phase 3: Blog that deserves to rank (weeks 2-6)
 - [x] Replace the 3 thin posts (old links redirect to the new guides)
 - [x] Stop automatic AI publishing. It is off unless `BLOG_CRON` is set on the server
-- [ ] Publish 2 strong guides a week, each with sources, an author and a last-checked date:
+- [ ] Publish 2 strong guides a week, each with sources, an author and a last-checked date (week of 15 Dec done: one-step vs two-step, daily loss limits):
   1. (live) Is prop firm trading legal in India? RBI, SEBI, FEMA and the Online Gaming Act
   2. (live) What is a prop firm?
   3. (live) Funded account meaning, with a rupee example
@@ -81,7 +81,7 @@ FundedNext coupon searches (720) are skipped: we don't promote firms on the RBI 
   6. (live) Consistency rules, firm by firm
   7. (live) Instant funding or evaluation: real cost compared
   8. (live) How payouts work and why they get rejected
-- [ ] Hindi versions of the top 5 pages, once the English ones are indexed
+- [x] Hindi versions of the top 5 pages (live 17 Dec 2026 under /hi/: best in India, cheapest, UPI, Indian stock market, instant funding; hreflang both ways, in sitemap and llms.txt)
 
 ### Phase 4: Tools people return to (weeks 4-6)
 - [x] Lot size and position size calculator for NIFTY, BANK NIFTY and forex
