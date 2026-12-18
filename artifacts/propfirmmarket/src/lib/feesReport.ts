@@ -163,7 +163,7 @@ export function buildFeesReport(): GuidePage {
         a: `${indianPerLakh < abroadPerLakh ? 'Yes' : 'No'}, if you compare the fee for each rupee of account size. Indian firms charge a median ${inr(indianPerLakh)} per ₹1 lakh, against ${inr(abroadPerLakh)} at the international firms we checked. Indian firms sell smaller accounts for NSE and BSE trading and take payment in rupees.${isIndian(facts.cheapest) ? ' The lowest single fee is at an Indian firm.' : ''}`,
       },
       { q: 'How often is this report updated?', a: 'Every month, after the fees are checked again. The edition and the check dates are shown at the top.' },
-      { q: 'Can I use these figures in an article?', a: 'Yes. Please link to this page as the source, and give the edition month.' },
+      { q: 'Can I use these figures in an article?', a: 'Yes. The figures and the CSV are free to reuse under the Creative Commons Attribution 4.0 licence (CC BY 4.0). Please link to this page as the source, and give the edition month.' },
     ],
     links: [
       { label: 'Cheapest prop firms', href: CHEAPEST_PATH },

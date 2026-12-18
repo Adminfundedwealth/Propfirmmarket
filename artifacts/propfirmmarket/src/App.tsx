@@ -109,8 +109,8 @@ function HomePage() {
         <Ticker />
         <HomeSchema />
         <PageMetadata
-          title="PropFirmMarket: Prop Firm Directory & Challenge Rules"
-          description="Browse listed prop firm profiles, challenge rule profiles, and practical trading guides on PropFirmMarket."
+          title="Compare Prop Firms in India: ₹ Fees, Rules & UPI | PropFirmMarket"
+          description="Compare prop firms by challenge fee in rupees, loss limits, profit split and UPI payment. Every rule is read on the firm's own website, with the date we checked it."
           url="https://propfirmmarket.in/"
         />
         <div className="hero-sponsors-wrap">

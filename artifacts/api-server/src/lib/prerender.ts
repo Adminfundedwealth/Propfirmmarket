@@ -340,9 +340,9 @@ async function homePage(): Promise<PageData> {
   return {
     status: 200,
     path: "/",
-    title: "PropFirmMarket: Prop Firm Directory & Challenge Rules",
+    title: "Compare Prop Firms in India: ₹ Fees, Rules & UPI | PropFirmMarket",
     description:
-      "Browse listed prop firm profiles, challenge rule profiles, and practical trading guides on PropFirmMarket.",
+      "Compare prop firms by challenge fee in rupees, loss limits, profit split and UPI payment. Every rule is read on the firm's own website, with the date we checked it.",
     jsonLd: [
       {
         "@context": "https://schema.org",
@@ -558,6 +558,7 @@ function reportPage(): PageData {
         description: page.description,
         url: SITE + page.path,
         isAccessibleForFree: true,
+        license: "https://creativecommons.org/licenses/by/4.0/",
         creator: { "@type": "Organization", name: "PropFirmMarket", url: SITE },
         spatialCoverage: "India",
         variableMeasured: ["Challenge fee", "Account size", "Profit target", "Daily loss limit", "Maximum loss limit", "Profit split"],
