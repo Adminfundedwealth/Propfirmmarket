@@ -4,6 +4,7 @@ import { REPLACED_POSTS, blogGuides, getBlogGuide, guideArticleJsonLd } from './
 import { toRows } from './challengeData';
 import { DAILY_EXAMPLE, dailyFloors, stepPairs } from './blogGuidesLimits';
 import { flagSummary, newsRows, splitRows } from './blogGuidesSplit';
+import { platformCounts, platformRows, refundPayoutNumber, refundRows } from './blogGuidesPlatforms';
 import { getFirmPath } from './firmService';
 import { guidePages } from './guidePages';
 
@@ -186,5 +187,37 @@ describe('news and weekend guide', () => {
     const rows = section(slug, 'firms').table!.rows;
     expect(rows.find((r) => r[0].text === 'PropFunded')![2].text).toBe('Not allowed');
     expect(JSON.stringify(section(slug, 'times').table!.rows)).toContain('7 pm');
+  });
+});
+
+describe('fee refund guide', () => {
+  const slug = 'prop-firm-fee-refund';
+  const ids = new Set(toRows().filter((r) => r.program.availableInIndia !== false).map((r) => r.program.firmId));
+
+  it('lists every India-serving firm with its refund terms', () => {
+    expect(refundRows()).toHaveLength(ids.size);
+    const rows = section(slug, 'firms').table!.rows;
+    expect(rows.find((r) => r[0].text === 'NiftyProp')![1].text).toBe('Yes, on every account');
+    expect(rows.find((r) => r[0].text === 'NiftyProp')![2].text).toBe('with the third payout');
+    expect(rows.find((r) => r[0].text === 'DhanFunded')![1].text).toBe('No');
+  });
+
+  it('reads payout numbers from the wording', () => {
+    expect(refundPayoutNumber('with the first payout')).toBe(1);
+    expect(refundPayoutNumber('after the 3rd approved payout')).toBe(3);
+    expect(refundPayoutNumber('with the 4th successful payout from the same account')).toBe(4);
+    expect(refundPayoutNumber('when the funded account first reaches 10% profit')).toBeNull();
+  });
+});
+
+describe('trading platforms guide', () => {
+  const slug = 'prop-firm-trading-platforms';
+
+  it('counts MT5 first and lists every firm', () => {
+    const ids = new Set(toRows().filter((r) => r.program.availableInIndia !== false).map((r) => r.program.firmId));
+    expect(platformRows()).toHaveLength(ids.size);
+    expect(platformCounts()[0].name).toBe('MT5');
+    expect(platformCounts().map((c) => c.name)).not.toContain('Zerodha');
+    expect(section(slug, 'firms').table!.rows).toHaveLength(ids.size);
   });
 });
