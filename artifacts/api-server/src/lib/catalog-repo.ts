@@ -282,9 +282,12 @@ export function buildCatalog(rows: CatalogRows, opts: BuildCatalogOptions = {}):
   }
 
   // One rule profile per firm: the headline challenge, else the first published one.
+  // Rows without a maximum loss are placeholders with no rules recorded: no profile, so the
+  // site never links to a rules page it cannot fill (or one the server would 404).
   const chosen = new Map<number, ChallengeRow>();
   for (const c of rows.challenges) {
     if (c.firm_legacy_id === null) continue;
+    if (!(num(c.max_drawdown, 0) > 0)) continue;
     const prev = chosen.get(c.firm_legacy_id);
     if (!prev || (c.is_headline && !prev.is_headline)) chosen.set(c.firm_legacy_id, c);
   }

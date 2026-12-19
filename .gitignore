@@ -48,3 +48,6 @@ Thumbs.db
 .cache/
 .local/
 .config/replit/.semgrep/semgrep_rules.json
+
+# Generated audit reports
+/reports/

@@ -210,8 +210,8 @@ export function Hero({ onNavTo, onOpenAI, onSearch }: Props) {
 
       <div className="hero-pill">✅ Public prop firm comparison platform</div>
       <h1>
-        Compare Prop Firm<br />
-        <span className="grad">Profiles &amp; Challenges</span>
+        Compare Prop Firm{' '}<br />
+        <span className="grad">Profiles &amp; Challenges</span>{' '}
         <span className="hero-year">2026</span>
       </h1>
       <p className="hero-sub">

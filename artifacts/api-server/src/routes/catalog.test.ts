@@ -235,6 +235,19 @@ describe("buildCatalog", () => {
     ]);
   });
 
+  it("gives no rule profile for a placeholder challenge without a maximum loss", () => {
+    const catalog = buildCatalog({
+      firms: [firmRow(), firmRow({ id: "u2", legacy_id: 2, slug: "b", name: "B" })],
+      challenges: [
+        challengeRow({ max_drawdown: null, profit_target_1: null }),
+        challengeRow({ firm_legacy_id: 2, is_headline: true, max_drawdown: "0" }),
+        challengeRow({ firm_legacy_id: 2, is_headline: false, max_drawdown: "8" }),
+      ],
+      codes: [],
+    });
+    expect(catalog.profiles.map((p) => [p.firmId, p.maxDrawdown])).toEqual([[2, 8]]);
+  });
+
   it("aff is empty for a firm with no usable affiliate or website url", () => {
     const catalog = buildCatalog({
       firms: [

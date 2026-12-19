@@ -151,6 +151,17 @@ describe('hydrateCatalog', () => {
     expect(list[0].firmName).toBe('FundingPips Remote');
   });
 
+  it('drops placeholder profiles with no maximum loss, so no rules page is linked', async () => {
+    const { firms, hydrateCatalog } = await load();
+    const [a, b] = [firms[1], firms[2]];
+    const empty = { ...profile(b.id), profitTarget1: 0, profitTarget2: null, dailyDrawdown: 0, maxDrawdown: 0, leverageFx: '' };
+    const fetchImpl = vi.fn(async () => jsonResponse({ firms: [remoteFirm(a), remoteFirm(b)], profiles: [profile(a.id), empty], generatedAt: 'x' }));
+
+    await hydrateCatalog(fetchImpl as unknown as typeof fetch);
+    const { challengeService } = await import('../lib/challengeService');
+    expect((await challengeService.list()).map((c) => c.firmId)).toEqual([a.id]);
+  });
+
   it('leaves the static RichFirm lists untouched', async () => {
     const { forexFirms, futuresFirms, hydrateCatalog, firms } = await load();
     const before = [forexFirms.length, futuresFirms.length, forexFirms[0].name];

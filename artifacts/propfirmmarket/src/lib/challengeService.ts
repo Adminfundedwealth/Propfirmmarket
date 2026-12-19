@@ -149,6 +149,8 @@ function normalizeChallenge(source: ChallengeRuleProfileSource, firm: Firm): Pub
 
 // Evaluated after hydrateCatalog(): main.tsx imports App (and so this module) dynamically.
 const normalizedChallenges = (getRemoteProfiles() ?? challengeRuleProfiles).flatMap((profile) => {
+  // A profile without a maximum loss is a placeholder: no rules recorded, so no rules page.
+  if (!(profile.maxDrawdown > 0)) return [];
   const firm = firms.find((item) => item.id === profile.firmId);
   return firm ? [normalizeChallenge(profile, firm)] : [];
 });
