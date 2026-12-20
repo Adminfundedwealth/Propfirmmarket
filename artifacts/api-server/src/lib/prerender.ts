@@ -147,7 +147,8 @@ function bullets(items: string[]): string {
 }
 
 function nav(): string {
-  return `<nav aria-label="Main">${[
+  // One scrollable line: its height cannot change when the web font loads, so the page below does not shift.
+  return `<nav aria-label="Main" style="white-space:nowrap;overflow-x:auto">${[
     link("/", "Home"),
     link("/firms", "Prop firms"),
     link("/challenges", "Challenges"),
