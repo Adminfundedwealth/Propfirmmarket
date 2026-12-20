@@ -24,7 +24,9 @@ describe('getFirmSeo', () => {
     for (const firm of firms) {
       const seo = getFirmSeo(firm);
       expect(seo.title.length, seo.title).toBeLessThanOrEqual(75);
-      expect(seo.description.length, seo.description).toBeLessThanOrEqual(220);
+      // Google cuts snippets near 160 characters.
+      expect(seo.description.length, seo.description).toBeLessThanOrEqual(160);
+      expect(seo.description.length, seo.description).toBeGreaterThanOrEqual(70);
     }
   });
 });

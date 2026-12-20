@@ -1,5 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700;800&display=swap');
 
+/* Arial sized to match Inter, so text does not reflow (layout shift) when Inter loads. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 107.06%;
+  ascent-override: 90.49%;
+  descent-override: 22.56%;
+  line-gap-override: 0%;
+}
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
@@ -27,7 +37,7 @@
 }
 
 html { scroll-behavior: smooth; }
-body { background: var(--bg); color: var(--t1); font-family: 'Inter', sans-serif; overflow-x: hidden; line-height: 1.6; }
+body { background: var(--bg); color: var(--t1); font-family: 'Inter', 'Inter Fallback', sans-serif; overflow-x: hidden; line-height: 1.6; }
 a { text-decoration: none; color: inherit; }
 button, input, select { font-family: inherit; outline: none; }
 ::-webkit-scrollbar { width: 5px; }
@@ -145,7 +155,7 @@ button, input, select { font-family: inherit; outline: none; }
   font-weight: 700;
   color: #fff;
   letter-spacing: 0.3px;
-  font-family: 'Inter', 'Arial', sans-serif;
+  font-family: 'Inter', 'Inter Fallback', 'Arial', sans-serif;
 }
 .pfm-logo-market {
   font-size: calc(11px * var(--logo-scale, 1));
@@ -153,7 +163,7 @@ button, input, select { font-family: inherit; outline: none; }
   color: var(--g1);
   letter-spacing: 2.5px;
   text-transform: uppercase;
-  font-family: 'Inter', 'Arial', sans-serif;
+  font-family: 'Inter', 'Inter Fallback', 'Arial', sans-serif;
 }
 .nav-links { display: flex; gap: 2px; list-style: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .nav-links a { padding: 8px 12px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--t3); transition: .2s; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 4px; }

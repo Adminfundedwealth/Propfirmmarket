@@ -199,6 +199,23 @@ export function isKnownChallengeId(id: string): boolean {
   return normalizedChallenges.some((challenge) => challenge.id === id);
 }
 
+/** Search description for a challenge rules page: the rule figures a trader compares, in one line. */
+export function getChallengeDescription(challenge: PublicChallenge): string {
+  const typeLabels: Record<Firm['ctype'], string> = {
+    '1step': '1-Step',
+    '2step': '2-Step',
+    instant: 'Instant',
+    '24h': '24-Hour',
+  };
+  const target = challenge.profitTarget.kind === 'phased'
+    ? `profit target ${challenge.profitTarget.percentages.map((p) => `${p}%`).join(' / ')}`
+    : 'no profit target';
+  const daily = challenge.dailyDrawdown.kind === 'percent' ? `daily loss ${challenge.dailyDrawdown.value}%` : 'no daily loss limit';
+  const { usd, inr } = challenge.firmListedPrice;
+  const price = usd === 0 ? 'no challenge fee' : `listed from $${usd.toLocaleString('en-US')} (₹${inr.toLocaleString('en-IN')})`;
+  return `${challenge.firmName} ${typeLabels[challenge.challengeType]} challenge rules: ${target}, maximum loss ${challenge.maximumDrawdownPercent}%, ${daily}, ${price}.`;
+}
+
 export function getChallengeTitle(challenge: PublicChallenge): string {
   const typeLabels: Record<Firm['ctype'], string> = {
     '1step': '1-Step',

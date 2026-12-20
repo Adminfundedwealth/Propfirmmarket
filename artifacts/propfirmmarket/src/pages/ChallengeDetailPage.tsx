@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useRoute } from 'wouter';
 import type { PublicChallenge } from '@/lib/challengeService';
-import { challengeService, getChallengeTitle } from '@/lib/challengeService';
+import { challengeService, getChallengeDescription, getChallengeTitle } from '@/lib/challengeService';
 import { PageMetadata } from '@/components/PageMetadata';
 import { PublicSiteHeader } from '@/components/PublicSiteHeader';
 import { CompareChallengeButton } from '@/components/CompareChallengeButton';
@@ -75,7 +75,7 @@ export function ChallengeDetailPage() {
       {challenge && (
         <PageMetadata
           title={`${challenge.firmName} ${getTypeLabel(challenge.challengeType)} rules | PropFirmMarket`}
-          description={`${challenge.firmName} ${getTypeLabel(challenge.challengeType)} rules profile from current PropFirmMarket listing data.`}
+          description={getChallengeDescription(challenge)}
           url={`https://propfirmmarket.in/challenge/${challenge.slug}`}
         />
       )}

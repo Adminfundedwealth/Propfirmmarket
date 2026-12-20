@@ -33,7 +33,7 @@ export function getFirmSeo(firm: Firm): FirmSeo {
     return {
       title: `${firm.name} Review ${checked.slice(0, 4)}: Fees, Rules & Payouts`,
       heading: `${firm.name} review: fees, rules and payouts`,
-      description: `${firm.name} futures accounts start at ${futuresFeeText(best.program, best.size)}. Compare ${sizes} account options, profit targets, loss limits and activation fees, checked on ${formatVerified(checked)}.`,
+      description: `${/futures$/i.test(firm.name) ? firm.name : `${firm.name} futures`} accounts start at ${futuresFeeText(best.program, best.size)}. Compare ${sizes} accounts: targets, loss limits and activation fees, checked on ${formatVerified(checked)}.`,
     };
   }
 
@@ -46,7 +46,7 @@ export function getFirmSeo(firm: Firm): FirmSeo {
     return {
       title: `${firm.name}: Price, Profit Split & Rules | PropFirmMarket`,
       heading: `${firm.name}: price, profit split and rules`,
-      description: `${firm.name} is listed under ${market} prop firms, with ${/^[aeiou]/.test(type) ? 'an' : 'a'} ${offer}. Listed profit split: ${firm.split}%. Confirm current terms with the firm.`,
+      description: `${firm.name} is listed under ${market} prop firms, with ${/^[aeiou]/.test(type) ? 'an' : 'a'} ${offer}. Listed split: ${firm.split}%. Confirm terms with the firm.`,
     };
   }
 
@@ -67,6 +67,6 @@ export function getFirmSeo(firm: Firm): FirmSeo {
       ? `${firm.name} (${month}): Fees from ${fromInr} & Rules`
       : `${firm.name} Review (${month}): Fees from ${fromInr} & Rules`,
     heading: own ? `${firm.name} fees, rules and payouts` : `${firm.name} review: fees, rules and payouts`,
-    description: `${firm.name} fees start at ${fee}. Compare ${sizes}, profit targets, loss limits and payout rules, checked on its website on ${formatVerified(checked)}.`,
+    description: `${firm.name} fees start at ${fee}. Compare ${sizes}, targets, loss limits and payouts, checked on its website on ${formatVerified(checked)}.`,
   };
 }

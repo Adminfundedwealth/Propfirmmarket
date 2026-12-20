@@ -14,7 +14,7 @@ import { firms, type Firm } from "../../../propfirmmarket/src/data/firms";
 import { findFirmBySlug, getFirmPath } from "../../../propfirmmarket/src/lib/firmService";
 import { getIndianFirmProfile } from "../../../propfirmmarket/src/data/indianFirmProfiles";
 import { getFirmSeo } from "../../../propfirmmarket/src/lib/firmSeo";
-import { challengeService, type PublicChallenge } from "../../../propfirmmarket/src/lib/challengeService";
+import { challengeService, getChallengeDescription, type PublicChallenge } from "../../../propfirmmarket/src/lib/challengeService";
 import {
   FX_DATE,
   LOSS_TYPE_LABELS,
@@ -342,7 +342,7 @@ async function homePage(): Promise<PageData> {
     path: "/",
     title: "Compare Prop Firms in India: ₹ Fees, Rules & UPI | PropFirmMarket",
     description:
-      "Compare prop firms by challenge fee in rupees, loss limits, profit split and UPI payment. Every rule is read on the firm's own website, with the date we checked it.",
+      "Compare prop firms by challenge fee in rupees, loss limits, profit split and UPI payment. Every rule is read on the firm's site, with the date we checked it.",
     jsonLd: [
       {
         "@context": "https://schema.org",
@@ -688,7 +688,7 @@ async function challengePage(slug: string): Promise<PageData | null> {
     status: 200,
     path,
     title: `${name} rules | PropFirmMarket`,
-    description: `${name} rules profile from current PropFirmMarket listing data.`,
+    description: getChallengeDescription(c),
     jsonLd: [breadcrumb([["Home", "/"], ["Challenges", "/challenges"], [name, path]])],
     body: `<h1>${escapeHtml(name)} challenge rules</h1>
 ${facts([
