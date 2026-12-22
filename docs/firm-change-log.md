@@ -15,6 +15,39 @@ The data was first checked on 12-13 Dec 2026 (international firms up to 17 Dec 2
 
 ## Log
 
+### 22 Dec 2026: re-check of the 8 Indian-market firms
+
+Checked on each firm's own site, including the plan data its pricing pages load: IndieFunded, NiftyProp, IndiFunded,
+PropFunded, DhanFunded, Bharath Funded Trader, PropFundDesk and PropaTrade. No programs or sizes were added or withdrawn.
+
+| Firm | Program | Size | What changed | Before | Now | Source |
+|------|---------|------|--------------|--------|-----|--------|
+| PropFunded | Instant Funding | ₹2L | List price | ₹8,200 | ₹9,200 | https://propfunded.in/pricing |
+| PropFunded | Instant Funding | ₹5L | List price | ₹14,500 | ₹16,500 | same |
+| PropFunded | Instant Funding | ₹10L | List price | ₹21,500 | ₹23,500 | same |
+| PropFunded | Instant Funding | ₹20L | List price | ₹35,000 | ₹39,000 | same |
+| PropFunded | Instant Funding | ₹25L | List price | ₹65,000 | ₹48,000 | same |
+| NiftyProp | Options and Equity Instant | all | News trading | not stated | restricted around major events | https://www.niftyprop.com/rules |
+| PropaTrade | ProTrack | all | Max loss type | not stated | static | https://propatrade.com/usage-guidelines |
+| PropaTrade | FastTrack | all | Minimum trading days | not stated | 0 (1 day once funded) | https://propatrade.com/ |
+| PropaTrade | ProTrack | all | Payout frequency | first payout after 25 days | monthly, or every 2 weeks with Boost | https://propatrade.com/usage-guidelines |
+
+Notes added or corrected:
+
+- IndieFunded and NiftyProp refund the fee with the third payout only on accounts bought on or after 14 Sep and 16 Oct 2026.
+- DhanFunded contradicts itself on resets: /how-it-works and /faqs say half the original fee, /pricing says buy a new evaluation.
+- Bharath Funded Trader now lists NSE/BSE shares; its pricing data sets a 2% per-trade loss cap. PropFunded's sets the same.
+- PropaTrade: daily loss is measured from start-of-day equity (12:30 AM IST); option selling allowed from ₹5L; the funded
+  stop-loss and daily profit cap apply to both programs.
+
+Not changed, but noted:
+
+- Sales (list prices unchanged): PropFunded CHRISTMAS20 (20% off, until 18 Jan 2027); Bharath WELCOME10; IndieFunded INDIE10;
+  PropaTrade 25% to 65% off.
+- PropFunded's page text and structured data still say the largest Instant fee is ₹65,000; its live price table says ₹48,000.
+- The pricing data of PropFunded and Bharath also lists 1:100 leverage, which neither firm shows in words, so we leave it out.
+- IndiFunded mentions a "pre-activation fee-refund guarantee" without terms (its /refunds page is a 404). We keep "not refundable".
+
 ### 22 Dec 2026: re-check of FTMO, FundedNext, The 5%ers and FundingPips
 
 The four firms with the oldest data (12 Dec). Every program and account size was read on the firm's own pages.

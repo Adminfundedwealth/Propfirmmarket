@@ -6,7 +6,8 @@ import type { ChallengeProgram, ChallengeSize } from '../lib/challengeData';
  * where the site does not say, and a note where the site contradicts itself.
  * Sizes are written in thousands of rupees: 50 = ₹50K, 100 = ₹1L, 10000 = ₹1Cr.
  */
-const CHECKED = '2026-12-13';
+/** Last re-checked on each firm's own site (see docs/firm-change-log.md). */
+const CHECKED = '2026-12-22';
 
 const sizes = (list: Array<[thousands: number, fee: number]>): ChallengeSize[] =>
   list.map(([thousands, price]) => ({ accountSize: thousands * 1000, price }));
@@ -94,6 +95,7 @@ const INDIE_NOTES = [
   NOTE_OVERNIGHT,
   NOTE_INACTIVE,
   NOTE_REFUND,
+  'The fee refund with the third payout applies to accounts bought on or after 14 September 2026.',
 ];
 
 const indieFunded: ChallengeProgram[] = [
@@ -126,6 +128,7 @@ const NIFTY_NOTES = [
   NOTE_OVERNIGHT,
   NOTE_INACTIVE,
   NOTE_REFUND,
+  'The fee refund with the third payout applies to accounts bought on or after 16 October 2026.',
 ];
 const NIFTY_EQUITY = {
   firmId: 102, platforms: ['NiftyProp web platform'], sourceUrl: 'https://www.niftyprop.com/equity',
@@ -146,11 +149,11 @@ const niftyProp: ChallengeProgram[] = [
   { ...twoStepRules, ...NIFTY, id: 'niftyprop-2step', program: 'Options 2-Step', sizes: NIFTY_2STEP, notes: [NIFTY_LAUNCH, ...NIFTY_NOTES] },
   { ...oneStepRules, ...NIFTY, id: 'niftyprop-1step', program: 'Options 1-Step', sizes: NIFTY_1STEP, notes: NIFTY_NOTES },
   {
-    ...instantRules, ...NIFTY, id: 'niftyprop-instant', program: 'Options Instant (intraday trailing)',
+    ...instantRules, ...NIFTY, id: 'niftyprop-instant', program: 'Options Instant (intraday trailing)', newsTrading: 'restricted',
     sizes: NIFTY_INSTANT, notes: [NOTE_BUFFER, ...NIFTY_NOTES],
   },
   {
-    ...instantRules, ...NIFTY, id: 'niftyprop-instant-eod', program: 'Options Instant (end-of-day trailing)', maxLossType: 'eod_trailing',
+    ...instantRules, ...NIFTY, id: 'niftyprop-instant-eod', program: 'Options Instant (end-of-day trailing)', maxLossType: 'eod_trailing', newsTrading: 'restricted',
     sizes: sizes([[50, 2999], [100, 4999], [200, 9299], [300, 13499], [500, 16499], [1000, 24999]]),
     notes: [NOTE_BUFFER, ...NIFTY_NOTES],
   },
@@ -163,7 +166,7 @@ const niftyProp: ChallengeProgram[] = [
     profitTargets: [8], sizes: NIFTY_1STEP, notes: NIFTY_EQUITY_NOTES,
   },
   {
-    ...instantRules, ...NIFTY_EQUITY, id: 'niftyprop-equity-instant', program: 'Equity Instant (intraday trailing)',
+    ...instantRules, ...NIFTY_EQUITY, id: 'niftyprop-equity-instant', program: 'Equity Instant (intraday trailing)', newsTrading: 'restricted',
     sizes: NIFTY_INSTANT,
     notes: ['An end-of-day trailing version is also sold at a higher price.', NOTE_BUFFER, ...NIFTY_EQUITY_NOTES],
   },
@@ -249,13 +252,14 @@ const PF_NOTES = [
   'Markets: NIFTY, BANKNIFTY and SENSEX. Intraday only, closed at 3:15 PM IST.',
   'A payout needs 5 trading days and 5% profit, with the best day no more than 30% of total profit. The rules PDF caps each payout at 5% of the account size.',
   'The FAQ says the fee benefit is credited back with the first approved payout. The fee is not returned if you fail.',
+  'The pricing table data sets a maximum loss of 2% of the account on any one trade.',
 ];
 const DAY_CAP_40 = 'One day counts for at most 40% of the target';
 
 const propFunded: ChallengeProgram[] = [
   {
     ...PF, id: 'propfunded-2step', program: '2-Step Evaluation', stepType: '2step',
-    sizes: sizes([[100, 2900], [200, 4700], [500, 7500], [1000, 12600], [2000, 18000], [2500, 33000]]), verifiedAt: '2026-12-17',
+    sizes: sizes([[100, 2900], [200, 4700], [500, 7500], [1000, 12600], [2000, 18000], [2500, 33000]]),
     profitTargets: [8, 5], dailyLossPct: 4, maxLossPct: 10, maxTradingDays: 60, consistencyRule: DAY_CAP_40, notes: PF_NOTES,
   },
   {
@@ -266,7 +270,7 @@ const propFunded: ChallengeProgram[] = [
   },
   {
     ...PF, id: 'propfunded-instant', program: 'Instant Funding', stepType: 'instant', newsTrading: 'restricted',
-    sizes: sizes([[100, 5500], [200, 8200], [500, 14500], [1000, 21500], [2000, 35000], [2500, 65000]]),
+    sizes: sizes([[100, 5500], [200, 9200], [500, 16500], [1000, 23500], [2000, 39000], [2500, 48000]]),
     profitTargets: [5], dailyLossPct: 3, maxLossPct: 6, maxTradingDays: 30,
     consistencyRule: 'Profit above 2% of the account in one day is not credited; best day no more than 30% of total profit at payout',
     notes: ['The 5% target is the profit needed before a payout.', 'News: one part of the site says allowed, another says restricted on Instant. We show the stricter one.', ...PF_NOTES],
@@ -286,7 +290,7 @@ const DF = {
     'Markets: NIFTY, BANKNIFTY and SENSEX options. Intraday only, closed at 3:15 PM IST. The FAQ also mentions index futures, but the rules page says no futures.',
     'One trade may lose no more than 2% of the account.',
     'A payout needs 5 trading days and 5% profit, and is capped at 5% of the account size. A funded account runs for 30 days.',
-    'A failed account can be reset for half the original fee.',
+    'Resets: the how-it-works and FAQ pages say a failed account can be reset for half the original fee; the pricing page says trying again means buying a new evaluation.',
   ],
 } satisfies Partial<ChallengeProgram>;
 
@@ -318,7 +322,8 @@ const BFT = {
   refundableFee: false, platforms: ['Bharath Funded Trader web platform', 'Mobile app'],
 } satisfies Partial<ChallengeProgram>;
 const BFT_NOTES = [
-  'Markets: NIFTY, BANKNIFTY and SENSEX futures and options, plus F&O stocks. Intraday only, closed at 3:15 PM IST.',
+  'Markets: NIFTY, BANKNIFTY and SENSEX futures and options, 200+ F&O stocks and NSE/BSE shares. Intraday only, closed at 3:15 PM IST.',
+  'The pricing page data sets a maximum loss of 2% of the account on any one trade, and a stop loss on every trade on the 1-Step and 2-Step.',
   'Pricing lists unlimited time; another page says a challenge stays valid for 365 days.',
 ];
 
@@ -335,7 +340,7 @@ const bharathFunded: ChallengeProgram[] = [
   },
   {
     ...BFT, id: 'bharath-instant', program: 'Instant', stepType: 'instant', newsTrading: 'restricted',
-    sizes: sizes([[100, 6000], [200, 10000], [500, 17999], [1000, 29000], [2500, 50000], [5000, 95000]]), verifiedAt: '2026-12-17',
+    sizes: sizes([[100, 6000], [200, 10000], [500, 17999], [1000, 29000], [2500, 50000], [5000, 95000]]),
     profitTargets: [5], dailyLossPct: 3, maxLossPct: 6, consistencyRule: 'One day counts for at most 30% of the target',
     notes: ['News: one part of the site says allowed, another says restricted on Instant. We show the stricter one.', ...BFT_NOTES],
   },
@@ -364,7 +369,7 @@ const PFD_1STEP = {
 
 const propFundDesk: ChallengeProgram[] = [
   {
-    ...PFD, id: 'propfunddesk-2step', program: '2-Step', stepType: '2step', verifiedAt: '2026-12-17',
+    ...PFD, id: 'propfunddesk-2step', program: '2-Step', stepType: '2step',
     sizes: sizes([[50, 1350], [75, 1599], [100, 2699], [200, 4499], [500, 6999], [1000, 10999], [2500, 19999], [5000, 31999]]),
     profitTargets: [10, 8], dailyLossPct: 4, maxLossPct: 10, maxTradingDays: 60, consistencyRule: pfdDayCap(35),
     notes: ['The ₹1L and ₹2L accounts list payouts every 5 days.', ...pfdNotes(3)],
@@ -392,12 +397,14 @@ const propFundDesk: ChallengeProgram[] = [
 const PT = {
   ...base, firmId: 108, sourceUrl: 'https://propatrade.com/', stepType: '2step',
   profitSplitPct: 70, newsTrading: 'yes', weekendHolding: 'yes', eaAllowed: 'restricted', copyTrading: 'no',
+  maxLossType: 'static', dailyLossBasis: 'of the starting balance, measured from equity at the start of the day (12:30 AM IST), open positions included',
   refundableFee: false, platforms: ['PropaTrade web platform'],
 } satisfies Partial<ChallengeProgram>;
 const PT_NOTES = [
   'Fees up to ₹10L include 18% GST. For ₹25L and above, 18% GST is added at checkout.',
   'Phase 1 lasts up to 90 days and phase 2 up to 45 days.',
-  'Markets: NSE and BSE stocks, and index and stock F&O. Option selling is shown as not allowed on ₹1L and allowed from ₹10L.',
+  'Markets: NSE and BSE stocks, and index and stock F&O. Option selling is shown as not allowed on ₹30K and ₹1L and allowed from ₹5L.',
+  'Funded accounts need a stop-loss within 120 seconds of each trade, and daily profit is capped at 1% below ₹25L and 0.5% from ₹50L (doubled for traders who hold for 3 days or more on average).',
 ];
 
 const propaTrade: ChallengeProgram[] = [
@@ -405,17 +412,17 @@ const propaTrade: ChallengeProgram[] = [
     ...PT, id: 'propatrade-protrack', program: '2-Step ProTrack',
     sizes: sizes([[30, 1699], [100, 4800], [500, 12000], [1000, 23500], [2500, 41542], [5000, 83084], [10000, 166168], [20000, 332337]]),
     profitTargets: [10, 5], dailyLossPct: 5, maxLossPct: 10, minTradingDays: 5, profitSplitMaxPct: 85,
-    payoutFrequency: 'First payout after 25 days, or 10 days with the Boost add-on', firstPayoutDays: 25,
-    notes: ['On sale for 25% to 65% less when we checked, for example ₹3,399 for ₹1L and ₹16,599 for ₹10L.', 'The 85% split needs the paid Boost add-on.', ...PT_NOTES],
+    payoutFrequency: 'Monthly, or every 2 weeks with the Boost add-on; first payout after 25 days, or 10 days with Boost', firstPayoutDays: 25,
+    notes: ['On sale for 25% to 65% less when we checked, for example ₹3,399 for ₹1L and ₹16,599 for ₹10L.', 'The 85% split needs the paid Boost add-on.', 'Funded accounts have a 2% open risk limit.', ...PT_NOTES],
   },
   {
     ...PT, id: 'propatrade-fasttrack', program: '2-Step FastTrack',
     sizes: sizes([[100, 5280], [500, 13200], [1000, 25850], [2500, 45696], [5000, 91392]]),
-    profitTargets: [8, 6], dailyLossPct: 3, dailyLossBasis: 'of starting balance', maxLossPct: 8, maxLossType: 'static',
+    profitTargets: [8, 6], dailyLossPct: 3, maxLossPct: 8, minTradingDays: 0,
     payoutFrequency: 'Every 15 days, or daily with the Boost add-on', firstPayoutDays: 15,
     notes: [
       'On sale for 30% to 55% less when we checked, for example ₹3,739 for ₹1L and ₹18,259 for ₹10L.',
-      'Funded accounts need a stop-loss within 120 seconds, and daily profit is capped at 1% (0.5% from ₹50L).',
+      'Funded accounts: 1 trading day minimum before a payout, and a 1% floating loss is a soft breach. A missed stop-loss delays the next payout by 7 trading days, and the third soft breach closes the account.',
       ...PT_NOTES,
     ],
   },
