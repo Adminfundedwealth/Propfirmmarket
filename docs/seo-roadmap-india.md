@@ -112,7 +112,7 @@ For a new site this is likely to be the slowest part.
 - [ ] Confirmed coupon codes, managed from the backend
 
 ### Every week
-- [ ] Re-check prices and rules for the top firms
+- [ ] Re-check prices and rules for the top firms (22 Dec 2026: FTMO, FundedNext, The 5%ers, FundingPips; 17 Dec: the 8 Indian firms. Log in `docs/firm-change-log.md`)
 - [ ] Fix pages shown often but rarely clicked, and those at positions 5 to 20 (19 Dec 2026: the homepage, not the matching pages, ranks for "cheapest prop firm" and "prop firm india", so its generic directory title became an India title. Firm pages get few clicks on brand searches; their new titles went live after the 15 Dec data, so recheck after 25 Dec)
 - [x] Check that new pages are indexed (19 Dec 2026: guides of 16-18 Dec, Hindi pages, one-step, futures, fees report, finder and calculators all indexed)
 

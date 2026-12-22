@@ -8,6 +8,8 @@ import { verifiedIndianPrograms } from './verifiedIndianChallenges';
  */
 
 const CHECKED = '2026-12-12';
+/** Weekly re-check of FTMO, FundedNext, The 5%ers and FundingPips (see docs/firm-change-log.md). */
+const RECHECKED = '2026-12-22';
 
 // ---------------------------------------------------------------------------
 // FundedWealth (id 100).
@@ -232,7 +234,7 @@ const ftmo: ChallengeProgram[] = [
     availableInIndia: true,
     notes: ['Minimum 4 trading days in each phase. News and weekend limits apply only after you are funded.', ...FTMO_NOTES],
     sourceUrl: 'https://ftmo.com/en/trading-objectives/',
-    verifiedAt: CHECKED,
+    verifiedAt: RECHECKED,
   },
   {
     id: 'ftmo-1step',
@@ -270,7 +272,7 @@ const ftmo: ChallengeProgram[] = [
     availableInIndia: true,
     notes: FTMO_NOTES,
     sourceUrl: 'https://ftmo.com/en/trading-objectives/',
-    verifiedAt: CHECKED,
+    verifiedAt: RECHECKED,
   },
   {
     id: 'ftmo-instant',
@@ -308,7 +310,7 @@ const ftmo: ChallengeProgram[] = [
     availableInIndia: true,
     notes: ['Maximum loss trails the highest closed balance by 10% of initial capital.', ...FTMO_NOTES],
     sourceUrl: 'https://ftmo.com/en/instant-account/',
-    verifiedAt: CHECKED,
+    verifiedAt: RECHECKED,
   },
 ];
 
@@ -360,7 +362,7 @@ const fundedNext: ChallengeProgram[] = [
     availableInIndia: true,
     notes: ['Split rises to 90% with Scale-Up and 95% with the paid Lifetime Reward add-on. Fee refunded with the first reward.', ...FN_NOTES],
     sourceUrl: 'https://fundednext.com/cfds/stellar-2-step',
-    verifiedAt: CHECKED,
+    verifiedAt: RECHECKED,
   },
   {
     id: 'fundednext-stellar-1step',
@@ -399,7 +401,7 @@ const fundedNext: ChallengeProgram[] = [
     availableInIndia: true,
     notes: ['Fee refunded with the 3rd reward.', ...FN_NOTES],
     sourceUrl: 'https://fundednext.com/cfds/stellar-1-step',
-    verifiedAt: CHECKED,
+    verifiedAt: RECHECKED,
   },
   {
     id: 'fundednext-stellar-lite',
@@ -438,7 +440,7 @@ const fundedNext: ChallengeProgram[] = [
     availableInIndia: true,
     notes: ['Fee refunded with the 3rd reward.', ...FN_NOTES],
     sourceUrl: 'https://fundednext.com/cfds/stellar-lite',
-    verifiedAt: CHECKED,
+    verifiedAt: RECHECKED,
   },
   {
     id: 'fundednext-stellar-instant',
@@ -478,7 +480,7 @@ const fundedNext: ChallengeProgram[] = [
       ...FN_NOTES,
     ],
     sourceUrl: 'https://fundednext.com/cfds/stellar-instant',
-    verifiedAt: CHECKED,
+    verifiedAt: RECHECKED,
   },
 ];
 
@@ -513,7 +515,7 @@ function t5HighStakes(version: 'New' | 'Classic', large: boolean, sizes: Challen
     profitSplitPct: 80,
     profitSplitMaxPct: 100,
     payoutFrequency: large
-      ? 'Every 14 days; payout capped at $3,000 ($50K) / $4,000 ($100K) per cycle'
+      ? 'Every 14 days; payout capped at $3,000 ($50K) / $4,000 ($100K) per cycle, minimum $300 / $500'
       : 'Every 14 days; minimum $150 profit to request',
     firstPayoutDays: 14,
     leverage: '1:100',
@@ -527,7 +529,7 @@ function t5HighStakes(version: 'New' | 'Classic', large: boolean, sizes: Challen
     availableInIndia: true,
     notes: ['Split rises with the scaling plan, up to 100%.', ...T5_NOTES],
     sourceUrl: 'https://the5ers.com/high-stakes/',
-    verifiedAt: CHECKED,
+    verifiedAt: RECHECKED,
   };
 }
 
@@ -587,7 +589,7 @@ const the5ers: ChallengeProgram[] = [
     availableInIndia: true,
     notes: ['Minimum 3 profitable days.', ...T5_NOTES],
     sourceUrl: 'https://the5ers.com/hyper-growth/',
-    verifiedAt: CHECKED,
+    verifiedAt: RECHECKED,
   },
   {
     id: 'the5ers-hyper-growth',
@@ -623,7 +625,7 @@ const the5ers: ChallengeProgram[] = [
     availableInIndia: true,
     notes: T5_NOTES,
     sourceUrl: 'https://the5ers.com/hyper-growth/',
-    verifiedAt: CHECKED,
+    verifiedAt: RECHECKED,
   },
   {
     id: 'the5ers-bootcamp',
@@ -663,7 +665,7 @@ const the5ers: ChallengeProgram[] = [
       ...T5_NOTES,
     ],
     sourceUrl: 'https://the5ers.com/bootcamp/',
-    verifiedAt: CHECKED,
+    verifiedAt: RECHECKED,
   },
 ];
 
@@ -702,7 +704,7 @@ function fp(input: FpInput): ChallengeProgram {
     platforms: FP_PLATFORMS,
     availableInIndia: true,
     notes: FP_NOTES,
-    verifiedAt: CHECKED,
+    verifiedAt: RECHECKED,
     ...input,
   };
 }

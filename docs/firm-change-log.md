@@ -15,6 +15,27 @@ The data was first checked on 12-13 Dec 2026 (international firms up to 17 Dec 2
 
 ## Log
 
+### 22 Dec 2026: re-check of FTMO, FundedNext, The 5%ers and FundingPips
+
+The four firms with the oldest data (12 Dec). Every program and account size was read on the firm's own pages.
+No list price, profit target, loss limit, minimum days, profit split or refund rule changed, and no programs or sizes
+were added or withdrawn.
+
+| Firm | Program | Size | What changed | Before | Now | Source |
+|------|---------|------|--------------|--------|-----|--------|
+| The 5%ers | High Stakes (New and Classic) | $50K / $100K | Minimum payout added | not stated | $300 / $500 | https://the5ers.com/high-stakes/ |
+
+Not changed, but noted:
+
+- Sales running (list prices unchanged): FTMO $100K 2-Step €439 and 1-Step €399 "Special Deal"; FundedNext buy-one-get-one code;
+  The 5%ers 20% off $50K (WINTER20); FundingPips 22% off (XMAS22).
+- FundingPips 2 Step Standard: the help centre lists a third payout cycle, weekly at 60%, but the product page and the
+  trading-objectives page show only bi-weekly 80% and on-demand 100%. We keep the product page until the two agree.
+- FundingPips Zero: the help centre says weekend holding is a breach, the trading-objectives page offers it as a paid add-on.
+  We keep "not allowed".
+- The 5%ers Hyper Growth: prices are now shown only at checkout after an email sign-up, so $260 / $450 / $850 could not be
+  re-confirmed. A $50K Hyper Growth column appears on the Growth page without a price.
+
 ### 17 Dec 2026: re-check of the 8 Indian-market firms
 
 Checked on each firm's own site: IndieFunded, NiftyProp, PropFundDesk, PropaTrade, IndiFunded, PropFunded,
