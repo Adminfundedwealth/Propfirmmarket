@@ -44,6 +44,8 @@ export const GUIDE_SLUGS = {
   news: 'prop-firm-news-trading-weekend-holding',
   refund: 'prop-firm-fee-refund',
   platforms: 'prop-firm-trading-platforms',
+  leverage: 'prop-firm-leverage',
+  days: 'prop-firm-minimum-trading-days',
 } as const;
 
 export const blogPath = (slug: string) => `/blog/${slug}`;

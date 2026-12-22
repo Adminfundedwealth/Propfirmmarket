@@ -5,6 +5,7 @@ import { toRows } from './challengeData';
 import { DAILY_EXAMPLE, dailyFloors, stepPairs } from './blogGuidesLimits';
 import { flagSummary, newsRows, splitRows } from './blogGuidesSplit';
 import { platformCounts, platformRows, refundPayoutNumber, refundRows } from './blogGuidesPlatforms';
+import { forexLeverage, leverageRows, lowerWhenFunded, multipleLeverage, profitDayRule, tradingDayRows } from './blogGuidesLeverage';
 import { getFirmPath } from './firmService';
 import { guidePages } from './guidePages';
 
@@ -33,7 +34,7 @@ describe('blog guides', () => {
   });
 
   it('link only to pages that exist', () => {
-    const known = new Set(['/drawdown-calculator', 
+    const known = new Set(['/drawdown-calculator', '/position-size-calculator', 
       ...blogGuides.map((g) => g.path),
       ...guidePages.map((p) => p.path),
       ...firms.map(getFirmPath),
@@ -219,5 +220,48 @@ describe('trading platforms guide', () => {
     expect(platformCounts()[0].name).toBe('MT5');
     expect(platformCounts().map((c) => c.name)).not.toContain('Zerodha');
     expect(section(slug, 'firms').table!.rows).toHaveLength(ids.size);
+  });
+});
+
+describe('leverage guide', () => {
+  const slug = 'prop-firm-leverage';
+
+  it('reads forex leverage from the firm wording', () => {
+    expect(forexLeverage('1:100')).toBe(100);
+    expect(forexLeverage('1:100 (Swing account 1:30)')).toBe(100);
+    expect(forexLeverage('1:30 forex, 1:10 indices and commodities')).toBe(30);
+    expect(forexLeverage('1:100 major forex, 1:50 exotic forex and indices')).toBe(100);
+    expect(forexLeverage('1:50 forex (1:10 exotics), 1:20 commodities')).toBe(50);
+    expect(forexLeverage('1:100 currencies, 1:20 commodities and indices')).toBe(100);
+    expect(forexLeverage('Up to 5x intraday')).toBeNull();
+    expect(forexLeverage(null)).toBeNull();
+    expect(multipleLeverage('Up to 5x intraday')).toBe('5');
+    expect(lowerWhenFunded('1:100 forex in the challenge, 1:50 once funded')).toBe(true);
+    expect(lowerWhenFunded('1:100')).toBe(false);
+  });
+
+  it('lists every firm', () => {
+    const rows = section(slug, 'firms').table!.rows;
+    expect(rows).toHaveLength(leverageRows().length);
+    expect(rows.find((r) => r[0].text === 'FTMO')![1].text).toBe('1:100');
+    expect(rows.find((r) => r[0].text === 'NiftyProp')![1].text).toBe('Up to 5x');
+  });
+});
+
+describe('trading days guide', () => {
+  const slug = 'prop-firm-minimum-trading-days';
+
+  it('reads profitable-day rules', () => {
+    const p = { notes: ['Needs 3 days with at least 0.5% profit.'] } as never;
+    expect(profitDayRule(p)).toBe('3 days of at least 0.5% profit');
+    expect(profitDayRule({ notes: ['Needs 7 profitable days (at least 0.25% each) in every 30 days.'] } as never)).toBe('7 days of at least 0.25% profit');
+    expect(profitDayRule({ notes: [] } as never)).toBeNull();
+  });
+
+  it('lists firms with challenges and their deadlines', () => {
+    const rows = section(slug, 'firms').table!.rows;
+    expect(rows).toHaveLength(tradingDayRows().length);
+    expect(rows.find((r) => r[0].text === 'DhanFunded')![2].text).toBe('45, 60 days on some accounts');
+    expect(rows.find((r) => r[0].text === 'FTMO')![2].text).toBe('None listed');
   });
 });

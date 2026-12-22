@@ -72,7 +72,7 @@ FundedNext coupon searches (720) are skipped: we don't promote firms on the RBI 
 ### Phase 3: Blog that deserves to rank (weeks 2-6)
 - [x] Replace the 3 thin posts (old links redirect to the new guides)
 - [x] Stop automatic AI publishing. It is off unless `BLOG_CRON` is set on the server
-- [ ] Publish 2 strong guides a week, each with sources, an author and a last-checked date (week of 15 Dec done: one-step vs two-step, daily loss limits; week of 22 Dec done early on 18 Dec: profit split, news trading and weekend holding; week of 29 Dec done early on 19 Dec: challenge fee refunds, trading platforms by firm):
+- [ ] Publish 2 strong guides a week, each with sources, an author and a last-checked date (week of 15 Dec done: one-step vs two-step, daily loss limits; week of 22 Dec done early on 18 Dec: profit split, news trading and weekend holding; week of 29 Dec done early on 19 Dec: challenge fee refunds, trading platforms by firm; week of 5 Jan done early on 22 Dec: leverage by firm, minimum trading days and time limits):
   1. (live) Is prop firm trading legal in India? RBI, SEBI, FEMA and the Online Gaming Act
   2. (live) What is a prop firm?
   3. (live) Funded account meaning, with a rupee example

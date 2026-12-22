@@ -15,6 +15,7 @@ import { buildConsistencyGuide, buildInstantVsEvaluationGuide, buildPayoutGuide 
 import { buildDailyLossGuide, buildStepGuide } from './blogGuidesLimits';
 import { buildNewsGuide, buildSplitGuide } from './blogGuidesSplit';
 import { buildPlatformGuide, buildRefundGuide } from './blogGuidesPlatforms';
+import { buildLeverageGuide, buildTradingDaysGuide } from './blogGuidesLeverage';
 import { formatAccountSize, formatTargets, formatVerified, type MaxLossType } from './challengeData';
 import { CHEAPEST_PATH, feeText } from './cheapestPage';
 import { INSTANT_PATH, STOCK_MARKET_PATH } from './guidePages';
@@ -491,7 +492,7 @@ function readTime(guide: Draft): number {
 }
 
 /** In display order. */
-export const blogGuides: BlogGuide[] = [buildLegalGuide(), buildWhatGuide(), buildFundedGuide(), buildDrawdownGuide(), buildPayoutGuide(), buildConsistencyGuide(), buildInstantVsEvaluationGuide(), buildStepGuide(), buildDailyLossGuide(), buildSplitGuide(), buildNewsGuide(), buildRefundGuide(), buildPlatformGuide()].map((g) => ({
+export const blogGuides: BlogGuide[] = [buildLegalGuide(), buildWhatGuide(), buildFundedGuide(), buildDrawdownGuide(), buildPayoutGuide(), buildConsistencyGuide(), buildInstantVsEvaluationGuide(), buildStepGuide(), buildDailyLossGuide(), buildSplitGuide(), buildNewsGuide(), buildRefundGuide(), buildPlatformGuide(), buildLeverageGuide(), buildTradingDaysGuide()].map((g) => ({
   ...g,
   path: blogPath(g.slug),
   readTime: readTime(g),
