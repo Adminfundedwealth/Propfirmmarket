@@ -6,6 +6,7 @@ import { DAILY_EXAMPLE, dailyFloors, stepPairs } from './blogGuidesLimits';
 import { flagSummary, newsRows, splitRows } from './blogGuidesSplit';
 import { platformCounts, platformRows, refundPayoutNumber, refundRows } from './blogGuidesPlatforms';
 import { forexLeverage, leverageRows, lowerWhenFunded, multipleLeverage, profitDayRule, tradingDayRows } from './blogGuidesLeverage';
+import { consistencyKind, noConsistencyRows } from './blogGuidesNoConsistency';
 import { getFirmPath } from './firmService';
 import { guidePages } from './guidePages';
 
@@ -263,5 +264,33 @@ describe('trading days guide', () => {
     expect(rows).toHaveLength(tradingDayRows().length);
     expect(rows.find((r) => r[0].text === 'DhanFunded')![2].text).toBe('45, 60 days on some accounts');
     expect(rows.find((r) => r[0].text === 'FTMO')![2].text).toBe('None listed');
+  });
+});
+
+describe('no consistency rule guide', () => {
+  const slug = 'prop-firms-without-consistency-rule';
+  const prog = (firmName: string, program: string) => {
+    const firm = firms.find((f) => f.name === firmName)!;
+    return toRows().find((r) => r.program.firmId === firm.id && r.program.program === program)!.program;
+  };
+
+  it('sorts rules into kinds', () => {
+    expect(consistencyKind(prog('FTMO', 'FTMO Challenge (2-Step)'))).toBe('none');
+    expect(consistencyKind(prog('FTMO', 'FTMO Instant Account'))).toBe('rule');
+    expect(consistencyKind(prog('GoatFunded Trader', '1 Step'))).toBe('cap');
+    expect(consistencyKind(prog('E8 Markets', 'E8 One'))).toBe('part');
+    expect(consistencyKind(prog('FundingPips', '2 Step Pro'))).toBe('part');
+    // A best-day payout rule in the notes counts, even with a target-only rule.
+    expect(consistencyKind(prog('PropFunded', '2-Step Evaluation'))).toBe('rule');
+    expect(consistencyKind(prog('DhanFunded', '2-Step Evaluation'))).toBe('rule');
+  });
+
+  it('lists only firms with an account that has no rule', () => {
+    const names = noConsistencyRows().map((r) => r.firm.name);
+    expect(names).toContain('FTMO');
+    expect(names).not.toContain('DhanFunded');
+    expect(names).not.toContain('PropFunded');
+    const guide = getBlogGuide(slug)!;
+    expect(guide.sections.find((s) => s.id === 'firms')!.table!.rows).toHaveLength(names.length);
   });
 });

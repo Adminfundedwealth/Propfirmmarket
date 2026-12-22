@@ -125,12 +125,13 @@ export function buildConsistencyGuide(): GuideDraft {
     faq: [
       { q: 'What is a 30% consistency rule?', a: `Your best day may make up no more than 30% of your total profit. If your best day made ${inr(BEST_DAY)}, you need a total profit of at least ${inr(totalFor(30))} before a payout.` },
       { q: 'Does breaking a consistency rule close my account?', a: 'Usually not. Most firms delay the payout until the ratio is back inside the limit. Read the terms, because a firm may treat repeated breaks or a risk limit more strictly.' },
-      { q: 'Which prop firms have no consistency rule?', a: 'The table above shows the accounts where we found none. Check the funded account as well as the challenge, because some firms add the rule only after you pass.' },
+      { q: 'Which prop firms have no consistency rule?', a: 'The table above shows the accounts where we found none, and our guide to prop firms without a consistency rule lists them with their fees. Check the funded account as well as the challenge, because some firms add the rule only after you pass.' },
       { q: 'Do losing days count in the consistency rule?', a: 'They lower your total profit, so your best day becomes a bigger share of it. A losing day can put you over the limit even if you did nothing else wrong.' },
     ],
     links: [
       { href: blogPath(GUIDE_SLUGS.payouts), label: 'How prop firm payouts work' },
       { href: blogPath(GUIDE_SLUGS.drawdown), label: 'Trailing and static drawdown explained' },
+      { href: blogPath(GUIDE_SLUGS.noConsistency), label: 'Prop firms without a consistency rule' },
       { href: '/challenges#sizes', label: 'Filter every challenge we have checked' },
     ],
   };

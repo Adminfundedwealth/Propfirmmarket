@@ -44,7 +44,7 @@ Searches a month are estimates for India. Difficulty runs from 0 (easy) to 100 (
 | Firm reviews | funding pips review 1,300 (7) · goat funded trader review 1,000 (5) · fundednext review 590 (11) · ftmo review 320 (0) | Firm pages | 2 |
 | Beginner guides | what is prop firm 720 (19) · prop trading meaning 390 (9) · funded account meaning 320 (0) · is prop firm legal in india 110 | Blog guides | 2 |
 | Tools | position size calculator 9,900 (25) · lot size calculator 6,600 (14) | New calculators | 2 |
-| Rules | prop firm without consistency rule 320 | New page from our data | 2 |
+| Rules | prop firm without consistency rule 320 | `/blog/prop-firms-without-consistency-rule` (built 22 Dec) | 2 |
 | Coupon codes | fundingpips 720 (8) | Only codes confirmed with the firm | 3 |
 | Global | best prop firm 5,400 (16) · futures prop firm 4,400 (20) · instant funding prop firm 3,600 (52) · crypto prop firm 590 (7) | New list pages | 3 |
 
@@ -72,7 +72,7 @@ FundedNext coupon searches (720) are skipped: we don't promote firms on the RBI 
 ### Phase 3: Blog that deserves to rank (weeks 2-6)
 - [x] Replace the 3 thin posts (old links redirect to the new guides)
 - [x] Stop automatic AI publishing. It is off unless `BLOG_CRON` is set on the server
-- [ ] Publish 2 strong guides a week, each with sources, an author and a last-checked date (week of 15 Dec done: one-step vs two-step, daily loss limits; week of 22 Dec done early on 18 Dec: profit split, news trading and weekend holding; week of 29 Dec done early on 19 Dec: challenge fee refunds, trading platforms by firm; week of 5 Jan done early on 22 Dec: leverage by firm, minimum trading days and time limits):
+- [ ] Publish 2 strong guides a week, each with sources, an author and a last-checked date (week of 15 Dec done: one-step vs two-step, daily loss limits; week of 22 Dec done early on 18 Dec: profit split, news trading and weekend holding; week of 29 Dec done early on 19 Dec: challenge fee refunds, trading platforms by firm; week of 5 Jan done early on 22 Dec: leverage by firm, minimum trading days and time limits; also 22 Dec: prop firms without a consistency rule):
   1. (live) Is prop firm trading legal in India? RBI, SEBI, FEMA and the Online Gaming Act
   2. (live) What is a prop firm?
   3. (live) Funded account meaning, with a rupee example

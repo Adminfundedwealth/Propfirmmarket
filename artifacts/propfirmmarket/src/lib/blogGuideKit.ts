@@ -46,6 +46,7 @@ export const GUIDE_SLUGS = {
   platforms: 'prop-firm-trading-platforms',
   leverage: 'prop-firm-leverage',
   days: 'prop-firm-minimum-trading-days',
+  noConsistency: 'prop-firms-without-consistency-rule',
 } as const;
 
 export const blogPath = (slug: string) => `/blog/${slug}`;
